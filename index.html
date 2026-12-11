@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NetMonitor</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+  <body>
+    <main id="pill" class="pill" aria-label="NetMonitor by Don PELY">
+      <!-- ══════════ COMPACT WIDGET ══════════ -->
+      <section id="compact">
+        <header id="dragbar" class="dragbar" title="Drag to move · Double-click to expand">
+          <span class="brandmark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
+              <polyline points="1,12 7,12 9.5,5 12.5,19 15,12 23,12" stroke="#22d3ee" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand">NetMonitor</span>
+          <span id="ifaceName" class="iface" title="Monitored interface">All interfaces</span>
+          <span class="spacer"></span>
+          <button id="btnLock" class="iconbtn" title="Click-through lock — clicks pass through the widget (unlock from the tray icon)" aria-label="Toggle click-through lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </button>
+          <button id="btnExpand" class="iconbtn" title="Expand statistics & settings" aria-label="Expand">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </header>
+
+        <div class="rates">
+          <div class="rate down">
+            <span class="arrow">▽</span>
+            <span class="rtext"><strong id="downVal">0</strong><small id="downUnit">KB/s</small></span>
+          </div>
+          <div class="rate up">
+            <span class="arrow">△</span>
+            <span class="rtext"><strong id="upVal">0</strong><small id="upUnit">KB/s</small></span>
+          </div>
+        </div>
+
+        <div class="graphwrap">
+          <canvas id="graph" width="264" height="42" aria-label="Live traffic graph"></canvas>
+          <span id="axisMax">0 KB/s</span>
+        </div>
+
+        <footer class="foot">
+          <span id="todayTotals" title="Today's totals">Today ↓ 0 KB &nbsp;↑ 0 KB</span>
+          <span id="quotaPct" title="Share of your internet quota used this cycle"></span>
+        </footer>
+      </section>
+
+      <!-- ══════════ EXPANDED PANEL ══════════ -->
+      <section id="expanded" hidden>
+        <header id="dragbar2" class="dragbar" title="Drag to move">
+          <span class="brandmark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
+              <polyline points="1,12 7,12 9.5,5 12.5,19 15,12 23,12" stroke="#22d3ee" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand">NetMonitor</span>
+          <span class="byline">by Don PELY</span>
+          <span class="spacer"></span>
+          <button id="btnCollapse" class="iconbtn" title="Collapse to widget" aria-label="Collapse">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
+          </button>
+        </header>
+
+        <nav class="tabs" role="tablist">
+          <button id="tabStats" class="tab active" role="tab">Statistics</button>
+          <button id="tabSettings" class="tab" role="tab">Settings</button>
+        </nav>
+
+        <div id="paneStats" class="pane">
+          <div class="todaygrid">
+            <div class="statcell">
+              <label>Downloaded today</label>
+              <strong id="todayDown" class="down-text">0 KB</strong>
+            </div>
+            <div class="statcell">
+              <label>Uploaded today</label>
+              <strong id="todayUp" class="up-text">0 KB</strong>
+            </div>
+            <div class="statcell">
+              <label>Total today</label>
+              <strong id="todayTotal">0 KB</strong>
+            </div>
+            <div class="statcell">
+              <label>Peak today (↓ / ↑)</label>
+              <strong id="todayPeak">—</strong>
+            </div>
+          </div>
+
+          <div class="periodrow"><span>This month</span><small id="monthDetail"></small><b id="monthTotal">0 KB</b></div>
+          <div class="periodrow"><span>This year</span><small id="yearDetail"></small><b id="yearTotal">0 KB</b></div>
+          <div class="periodrow"><span>All tracked</span><small id="allDetail"></small><b id="allTotal">0 KB</b></div>
+
+          <div id="quotaCard" class="quotacard" hidden>
+            <div class="qhead"><span>Internet quota</span><b id="quotaPctBig">0%</b></div>
+            <div class="quotabar"><i id="quotaBarFill" style="width:0%"></i></div>
+            <div class="qdetail" id="quotaDetail"></div>
+          </div>
+
+          <label class="field" style="margin-top:10px">
+            <span>Interface</span>
+            <select id="ifaceSelect"><option value="all">All interfaces</option></select>
+          </label>
+
+          <h3 class="sect">Daily history</h3>
+          <div id="historyList" class="history"></div>
+          <p class="hint" id="sessionInfo">Session —</p>
+        </div>
+
+        <div id="paneSettings" class="pane" hidden>
+          <label class="field">
+            <span>Units</span>
+            <span class="seg" role="radiogroup" aria-label="Units">
+              <button id="unitBytes" class="segbtn active" role="radio" aria-checked="true">Kilobytes <small>KB/s → MB/s</small></button>
+              <button id="unitBits" class="segbtn" role="radio" aria-checked="false">Kilobits <small>Kb/s → Mb/s</small></button>
+            </span>
+          </label>
+          <p class="hint">Bytes mode auto-scales B/s → KB/s → MB/s → GB/s → TB/s (÷1024). Bits mode multiplies by 8 and auto-scales Kb/s → Mb/s → Gb/s (÷1000) — the way ISPs advertise speeds.</p>
+
+          <label class="field range">
+            <span>Widget transparency</span>
+            <input id="opacityRange" type="range" min="25" max="100" step="1" />
+            <b id="opacityVal">92%</b>
+          </label>
+
+          <label class="field">
+            <span>Refresh interval</span>
+            <select id="intervalSelect">
+              <option value="500">0.5 s</option>
+              <option value="1000">1 s</option>
+              <option value="2000">2 s</option>
+              <option value="5000">5 s</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Monthly quota (GB, 0 = off)</span>
+            <input id="quotaGb" type="number" min="0" step="1" placeholder="0" />
+          </label>
+          <label class="field">
+            <span>Quota cycle starts on day</span>
+            <select id="quotaCycleDay"></select>
+          </label>
+          <p class="hint">Set your internet plan size (e.g. 500 for 500 GB/month). NetMonitor shows how much of this cycle’s quota you have used, in the widget footer and here.</p>
+
+          <label class="switchrow">
+            <span>Always on top</span>
+            <input id="optOnTop" type="checkbox" />
+            <i></i>
+          </label>
+          <label class="switchrow">
+            <span>Start with system</span>
+            <input id="optAutostart" type="checkbox" />
+            <i></i>
+          </label>
+          <label class="switchrow">
+            <span>Click-through lock <small class="muted">(unlock via tray icon)</small></span>
+            <input id="optClickThrough" type="checkbox" />
+            <i></i>
+          </label>
+
+          <div class="dangerrow">
+            <button id="btnResetToday" class="ghostbtn">Reset today’s counters</button>
+            <button id="btnQuit" class="ghostbtn danger">Quit NetMonitor</button>
+          </div>
+          <p class="hint">The widget never closes on its own — closing it hides it to the system tray. Use Quit here or in the tray menu to exit.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right-click menu -->
+    <div id="ctxMenu" class="ctxmenu" hidden role="menu">
+      <button data-act="expand">Expand statistics</button>
+      <button data-act="settings">Settings…</button>
+      <button data-act="lock">Toggle click-through lock</button>
+      <hr />
+      <button data-act="hide">Hide to tray</button>
+      <button data-act="quit" class="dangertext">Quit NetMonitor</button>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+  </body>
+</html>

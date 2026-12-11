@@ -1,0 +1,101 @@
+# NetMonitor
+
+**NetMonitor by Don PELY** — a transparent, floating, always-on-top network
+traffic monitor for **Windows, macOS and Linux**.
+
+A small blue-glass widget you can drag anywhere on your desktop. It stays
+above every other window, shows a live heartbeat graph of your traffic, and
+never closes itself — close it and it simply hides to the system tray
+(quit for real from the tray menu or the widget itself).
+
+![NetMonitor logo](assets/logo.png)
+
+## Features
+
+- **Real-time upload & download monitoring** — live rates with a moving
+  waveform graph (cyan = download ▽, pink = upload △).
+- **Auto-scaling units** — speeds climb and fall through the units on their
+  own: `KB/s → MB/s → GB/s → TB/s`. Switch in Settings to **kilobits**
+  (`Kb/s → Mb/s → Gb/s`, the way ISPs advertise) if you prefer.
+- **Historical traffic charts & statistics** — daily history chart in the
+  expanded panel; **today / this month / this year / all tracked** totals,
+  plus daily peak speeds.
+- **Total data transferred** — every byte is counted once, persisted across
+  restarts (no double-counting, no lost days).
+- **Network adapter selection** — monitor all interfaces or one specific
+  adapter (Wi-Fi, Ethernet, VPN…).
+- **Configurable floating window** — drag anywhere, adjust transparency,
+  always-on-top toggle, refresh interval, and an optional click-through lock.
+- **System tray integration** — tray icon with Show/Hide, Statistics,
+  Settings, Start-with-system, Reset counters and Quit. Left-click toggles
+  the widget.
+- **Internet data quota monitoring** — enter your plan size (e.g. 500 GB)
+  and billing-cycle start day; NetMonitor shows % used and remaining quota
+  in the widget and in Statistics.
+- **Starts with your system** (optional toggle) — and a single-instance
+  guarantee: launching twice just shows the existing widget.
+
+## How traffic is measured (native APIs, Rust backend)
+
+All measurement happens in the **Rust backend** — the web frontend only
+displays numbers. Every poll reads the operating system's cumulative
+per-interface byte counters and diffs them against the previous read:
+
+- **Windows:** the native **IP Helper API** — `GetIfTable2` (table snapshot;
+  `GetIfEntry2` per interface) via the `windows` crate. `InOctets` /
+  `OutOctets` counters, loopback adapters excluded by interface type.
+- **macOS / Linux:** the native OS counters via the `sysinfo` crate
+  (`getifaddrs` on macOS, `/proc/net/dev` on Linux), loopback excluded.
+
+Rates = counter difference ÷ elapsed time between polls. Daily/monthly/
+yearly totals and peaks are accumulated in Rust and persisted to
+`netmonitor-state.json` in the app-data folder (about 13 months retained).
+Counter resets (adapter reset, reboot) are detected and never produce
+negative or phantom traffic.
+
+## Technology choice
+
+| Candidate | Why / why not |
+|---|---|
+| **Tauri 2 (Rust + webview)** ✅ chosen | ~10 MB app that can run all day; frameless transparent always-on-top window on all three OSes (`macOSPrivateApi` on macOS); tray + autostart plugins; one codebase. |
+| Electron | Works, but ~150 MB resident for a tiny meter — wrong trade-off for an always-on background widget. |
+| Flutter / Python | Weak or native-only always-on-top transparent widget story; packaging pain. |
+| Separate native apps (Swift / C# / GTK) | Best possible feel, but three apps to build and maintain. |
+
+Linux note: always-on-top/click-through depend on your compositor — full
+support on X11; Wayland compositors restrict these by design.
+
+## Build from source
+
+Prerequisites: [Node.js](https://nodejs.org) 18+, [Rust](https://rustup.rs),
+and Tauri's platform prerequisites (WebView2 on Windows — preinstalled on
+Windows 10/11; GTK/WebKitGTK on Linux; Xcode CLT on macOS).
+
+```bash
+npm install
+npm run tauri dev      # run in development
+npm run tauri build    # produce installers in src-tauri/target/release
+```
+
+## Project structure
+
+```
+index.html                  widget + expanded panel markup
+src/main.ts                 polling, heartbeat graph, settings UI
+src/styles.css              deep-blue glass theme
+src-tauri/src/lib.rs        counters (GetIfTable2 / sysinfo), daily totals,
+                            quota math, tray, autostart, persistence
+assets/logo.png             app logo / icon source (brass gauge with live graph)
+```
+
+## Roadmap
+
+- Monthly/yearly bar charts and CSV export of history
+- Quota alerts at 80 % / 95 % / 100 %
+- Per-interface history views
+- Light theme variant (still blue-first)
+
+## License
+
+GNU General Public License v3.0 — see [LICENSE](LICENSE).
+Copyright © 2026 Don PELY.

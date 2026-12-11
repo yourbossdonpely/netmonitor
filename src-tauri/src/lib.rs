@@ -1,0 +1,612 @@
+// NetMonitor by Don PELY
+// Transparent, floating, always-on-top network traffic monitor.
+// Rust side: reads OS network counters (sysinfo), maintains per-day totals
+// persisted to disk so restarts neither lose nor double-count usage.
+
+use chrono::{Datelike, Duration, Local, NaiveDate};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, HashMap};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+use std::time::Instant;
+use sysinfo::Networks;
+use tauri::{
+    menu::{CheckMenuItem, Menu, MenuItemBuilder, PredefinedMenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    AppHandle, Emitter, Manager, PhysicalPosition, WindowEvent,
+};
+use tauri_plugin_autostart::ManagerExt;
+
+static QUIT_REQUESTED: AtomicBool = AtomicBool::new(false);
+static CLICK_THROUGH: AtomicBool = AtomicBool::new(false);
+
+#[derive(Serialize, Deserialize, Clone, Default)]
+struct DayStat {
+    /// Bytes received today (download).
+    rx: u64,
+    /// Bytes transmitted today (upload).
+    tx: u64,
+    /// Peak rates in bytes/sec today.
+    peak_rx: u64,
+    peak_tx: u64,
+}
+
+#[derive(Serialize, Deserialize, Default)]
+struct Persisted {
+    /// Last cumulative counters per interface: name -> [rx, tx].
+    last: HashMap<String, [u64; 2]>,
+    /// Daily totals keyed by local date "YYYY-MM-DD".
+    days: BTreeMap<String, DayStat>,
+    /// Internet quota in GiB (0 = off), set from Settings.
+    #[serde(default)]
+    quota_gb: f64,
+    /// Billing-cycle start day of month (1..28; 0 in old files means 1).
+    #[serde(default)]
+    quota_cycle_day: u32,
+}
+
+struct Inner {
+    persisted: Persisted,
+    path: PathBuf,
+    last_save: Instant,
+    /// Previous poll snapshot per filter key: key -> (instant, rx_total, tx_total).
+    prev: HashMap<String, (Instant, u64, u64)>,
+}
+
+struct AppState(Mutex<Inner>);
+
+#[derive(Serialize)]
+struct DayEntry {
+    date: String,
+    rx: u64,
+    tx: u64,
+    peak_rx: u64,
+    peak_tx: u64,
+    is_today: bool,
+}
+
+#[derive(Serialize)]
+struct PollResult {
+    /// Instantaneous rates in bytes/sec (frontend converts to KB/bits etc).
+    down_bps: f64,
+    up_bps: f64,
+    today_rx: u64,
+    today_tx: u64,
+    today_peak_rx: u64,
+    today_peak_tx: u64,
+    month_rx: u64,
+    month_tx: u64,
+    year_rx: u64,
+    year_tx: u64,
+    all_rx: u64,
+    all_tx: u64,
+    quota_used_rx: u64,
+    quota_used_tx: u64,
+    quota_total_bytes: u64,
+    quota_pct: Option<f64>,
+    cumulative_rx: u64,
+    cumulative_tx: u64,
+    interfaces: Vec<String>,
+    history: Vec<DayEntry>,
+    today: String,
+}
+
+fn today_key() -> String {
+    Local::now().format("%Y-%m-%d").to_string()
+}
+
+fn is_loopback(name: &str) -> bool {
+    let n = name.to_ascii_lowercase();
+    if n.contains("loopback") {
+        return true;
+    }
+    // Linux "lo", macOS "lo0", BSD "lo1"...
+    if let Some(rest) = n.strip_prefix("lo") {
+        return rest.is_empty() || rest.chars().all(|c| c.is_ascii_digit());
+    }
+    // Windows default loopback adapter name.
+    n.contains("loopback pseudo-interface")
+}
+
+fn save(inner: &Inner) {
+    if let Ok(json) = serde_json::to_string_pretty(&inner.persisted) {
+        let tmp = inner.path.with_extension("json.tmp");
+        if std::fs::write(&tmp, json).is_ok() {
+            let _ = std::fs::rename(&tmp, &inner.path);
+        }
+    }
+}
+
+fn load(path: &PathBuf) -> Persisted {
+    match std::fs::read_to_string(path) {
+        Ok(text) => serde_json::from_str(&text).unwrap_or_default(),
+        Err(_) => Persisted::default(),
+    }
+}
+
+fn read_counters_sysinfo() -> HashMap<String, [u64; 2]> {
+    let networks = Networks::new_with_refreshed_list();
+    let mut map = HashMap::new();
+    for (name, data) in networks.iter() {
+        if is_loopback(name) {
+            continue;
+        }
+        map.insert(name.clone(), [data.received(), data.transmitted()]);
+    }
+    map
+}
+
+/// Windows: native IP Helper API.
+/// `GetIfTable2` enumerates interfaces; each row is then refreshed with
+/// `GetIfEntry2` so InOctets/OutOctets are the freshest OS counters.
+/// Loopback adapters (IF_TYPE_LOOPBACK = 24) are excluded.
+#[cfg(windows)]
+fn windows_counters() -> HashMap<String, [u64; 2]> {
+    use std::ffi::c_void;
+    use windows::Win32::NetworkManagement::IpHelper::{
+        FreeMibTable, GetIfEntry2, GetIfTable2, MIB_IF_ROW2, MIB_IF_TABLE2,
+    };
+
+    fn wide_to_string(w: &[u16]) -> String {
+        let end = w.iter().position(|&c| c == 0).unwrap_or(w.len());
+        String::from_utf16_lossy(&w[..end]).trim().to_string()
+    }
+
+    let mut map: HashMap<String, [u64; 2]> = HashMap::new();
+    unsafe {
+        let mut table: *mut MIB_IF_TABLE2 = std::ptr::null_mut();
+        let err = GetIfTable2(&mut table);
+        if err.0 != 0 || table.is_null() {
+            return map;
+        }
+        let count = (*table).NumEntries as usize;
+        let rows_ptr = &(*table).Table as *const MIB_IF_ROW2;
+        for i in 0..count {
+            let mut row: MIB_IF_ROW2 = std::ptr::read(rows_ptr.add(i));
+            let _ = GetIfEntry2(std::ptr::addr_of_mut!(row));
+            if row.Type == 24 {
+                continue; // loopback pseudo-interface
+            }
+            let mut name = wide_to_string(&row.Description);
+            if name.is_empty() {
+                name = wide_to_string(&row.Alias);
+            }
+            if name.is_empty() || is_loopback(&name) {
+                continue;
+            }
+            let key = if map.contains_key(&name) {
+                format!("{} ({})", name, row.InterfaceIndex)
+            } else {
+                name
+            };
+            map.insert(key, [row.InOctets, row.OutOctets]);
+        }
+        let _ = FreeMibTable(table as *const c_void);
+    }
+    map
+}
+
+#[cfg(windows)]
+fn read_counters() -> HashMap<String, [u64; 2]> {
+    let m = windows_counters();
+    if m.is_empty() {
+        read_counters_sysinfo()
+    } else {
+        m
+    }
+}
+
+#[cfg(not(windows))]
+fn read_counters() -> HashMap<String, [u64; 2]> {
+    read_counters_sysinfo()
+}
+
+#[tauri::command]
+fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResult {
+    let current = read_counters();
+    let today = today_key();
+    let now = Instant::now();
+
+    let mut inner = state.0.lock().expect("state poisoned");
+
+    // Diff cumulative counters against the persisted baseline -> today's totals.
+    let mut fresh: Vec<String> = Vec::new();
+    for (name, counters) in &current {
+        match inner.persisted.last.get(name) {
+            Some(prev) => {
+                let drx = counters[0].saturating_sub(prev[0]);
+                let dtx = counters[1].saturating_sub(prev[1]);
+                let day = inner.persisted.days.entry(today.clone()).or_default();
+                day.rx = day.rx.saturating_add(drx);
+                day.tx = day.tx.saturating_add(dtx);
+            }
+            None => fresh.push(name.clone()),
+        }
+    }
+    for name in fresh {
+        if let Some(c) = current.get(&name).copied() {
+            inner.persisted.last.insert(name, c);
+        }
+    }
+    // Refresh baselines and drop interfaces that disappeared.
+    inner.persisted.last.retain(|k, _| current.contains_key(k));
+    for (name, counters) in &current {
+        inner.persisted.last.insert(name.clone(), *counters);
+    }
+
+    // Selected-interface totals + instantaneous rate.
+    let wanted: Option<String> = match filter.as_deref() {
+        None | Some("") | Some("all") => None,
+        Some(f) => Some(f.to_string()),
+    };
+    let (mut sel_rx, mut sel_tx) = (0u64, 0u64);
+    for (name, counters) in &current {
+        if wanted.as_deref().map_or(true, |w| w == name) {
+            sel_rx += counters[0];
+            sel_tx += counters[1];
+        }
+    }
+    let key = wanted.clone().unwrap_or_else(|| "ALL".to_string());
+    let (down_bps, up_bps) = match inner.prev.get(&key) {
+        Some((t, prx, ptx)) => {
+            let dt = now.duration_since(*t).as_secs_f64();
+            if dt >= 0.05 {
+                (
+                    sel_rx.saturating_sub(*prx) as f64 / dt,
+                    sel_tx.saturating_sub(*ptx) as f64 / dt,
+                )
+            } else {
+                (0.0, 0.0)
+            }
+        }
+        None => (0.0, 0.0),
+    };
+    inner.prev.insert(key, (now, sel_rx, sel_tx));
+
+    // Daily peaks + pruning (>400 days ≈ 13 months, enough for yearly stats).
+    let cutoff = (Local::now() - Duration::days(400))
+        .format("%Y-%m-%d")
+        .to_string();
+    inner.persisted.days.retain(|d, _| d.as_str() >= cutoff.as_str() || d == &today);
+    {
+        let day = inner.persisted.days.entry(today.clone()).or_default();
+        day.peak_rx = day.peak_rx.max(down_bps as u64);
+        day.peak_tx = day.peak_tx.max(up_bps as u64);
+    }
+
+    if inner.last_save.elapsed().as_secs() >= 5 {
+        save(&inner);
+        inner.last_save = now;
+    }
+
+    let today_stat = inner.persisted.days.get(&today).cloned().unwrap_or_default();
+    let mut history: Vec<DayEntry> = inner
+        .persisted
+        .days
+        .iter()
+        .rev()
+        .take(400)
+        .map(|(date, s)| DayEntry {
+            date: date.clone(),
+            rx: s.rx,
+            tx: s.tx,
+            peak_rx: s.peak_rx,
+            peak_tx: s.peak_tx,
+            is_today: date == &today,
+        })
+        .collect();
+    if !history.iter().any(|h| h.is_today) {
+        history.insert(
+            0,
+            DayEntry {
+                date: today.clone(),
+                rx: today_stat.rx,
+                tx: today_stat.tx,
+                peak_rx: today_stat.peak_rx,
+                peak_tx: today_stat.peak_tx,
+                is_today: true,
+            },
+        );
+    }
+    let mut interfaces: Vec<String> = current.keys().cloned().collect();
+    interfaces.sort();
+
+    // Period totals (month / year / all retained) + quota-cycle usage. All in Rust.
+    let (
+        month_rx, month_tx, year_rx, year_tx, all_rx, all_tx,
+        quota_used_rx, quota_used_tx, quota_total_bytes, quota_pct,
+    ) = {
+        let ym = &today[..7];
+        let yr = &today[..4];
+        let now = Local::now();
+        let cycle_day = match inner.persisted.quota_cycle_day {
+            0 => 1,
+            d => d.min(28),
+        };
+        let start_date = if now.day() >= cycle_day {
+            NaiveDate::from_ymd_opt(now.year(), now.month(), cycle_day)
+        } else {
+            let (py, pm) = if now.month() == 1 {
+                (now.year() - 1, 12)
+            } else {
+                (now.year(), now.month() - 1)
+            };
+            NaiveDate::from_ymd_opt(py, pm, cycle_day)
+        };
+        let start_str = start_date
+            .map(|d| d.format("%Y-%m-%d").to_string())
+            .unwrap_or_else(|| today.clone());
+        let (mut m_rx, mut m_tx, mut y_rx, mut y_tx, mut a_rx, mut a_tx, mut q_rx, mut q_tx) =
+            (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+        for (date, s) in &inner.persisted.days {
+            a_rx += s.rx;
+            a_tx += s.tx;
+            if date.starts_with(ym) {
+                m_rx += s.rx;
+                m_tx += s.tx;
+            }
+            if date.starts_with(yr) {
+                y_rx += s.rx;
+                y_tx += s.tx;
+            }
+            if date.as_str() >= start_str.as_str() && date.as_str() <= today.as_str() {
+                q_rx += s.rx;
+                q_tx += s.tx;
+            }
+        }
+        let total = if inner.persisted.quota_gb > 0.0 {
+            (inner.persisted.quota_gb * 1_073_741_824.0) as u64
+        } else {
+            0
+        };
+        let pct = if total > 0 {
+            Some((q_rx + q_tx) as f64 / total as f64 * 100.0)
+        } else {
+            None
+        };
+        (m_rx, m_tx, y_rx, y_tx, a_rx, a_tx, q_rx, q_tx, total, pct)
+    };
+
+    PollResult {
+        down_bps,
+        up_bps,
+        today_rx: today_stat.rx,
+        today_tx: today_stat.tx,
+        today_peak_rx: today_stat.peak_rx,
+        today_peak_tx: today_stat.peak_tx,
+        month_rx,
+        month_tx,
+        year_rx,
+        year_tx,
+        all_rx,
+        all_tx,
+        quota_used_rx,
+        quota_used_tx,
+        quota_total_bytes,
+        quota_pct,
+        cumulative_rx: sel_rx,
+        cumulative_tx: sel_tx,
+        interfaces,
+        history,
+        today,
+    }
+}
+
+#[tauri::command]
+fn reset_today(state: tauri::State<AppState>) -> bool {
+    let today = today_key();
+    let mut inner = state.0.lock().expect("state poisoned");
+    if let Some(day) = inner.persisted.days.get_mut(&today) {
+        *day = DayStat::default();
+    }
+    // Baselines in `last` are untouched, so usage since reset counts from now.
+    save(&inner);
+    inner.last_save = Instant::now();
+    true
+}
+
+#[tauri::command]
+fn set_quota(state: tauri::State<AppState>, gb: f64, cycle_day: u32) -> bool {
+    let mut inner = state.0.lock().expect("state poisoned");
+    inner.persisted.quota_gb = if gb > 0.0 { gb } else { 0.0 };
+    inner.persisted.quota_cycle_day = cycle_day.clamp(1, 28);
+    save(&inner);
+    inner.last_save = Instant::now();
+    true
+}
+
+#[tauri::command]
+fn request_quit(app: AppHandle) {
+    quit_app(&app);
+}
+
+#[tauri::command]
+fn set_click_through(window: tauri::WebviewWindow, enabled: bool) -> bool {
+    CLICK_THROUGH.store(enabled, Ordering::SeqCst);
+    let _ = window.set_ignore_cursor_events(enabled);
+    enabled
+}
+
+fn toggle_window(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = if win.is_visible().unwrap_or(false) {
+            win.hide().map_err(|e| e)
+        } else {
+            win.show().and_then(|_| win.set_focus())
+        };
+    }
+}
+
+fn quit_app(app: &AppHandle) {
+    QUIT_REQUESTED.store(true, Ordering::SeqCst);
+    if let Some(state) = app.try_state::<AppState>() {
+        if let Ok(inner) = state.0.lock() {
+            save(&inner);
+        }
+    }
+    app.exit(0);
+}
+
+fn build_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+    let autostart_on = app.autolaunch().is_enabled().unwrap_or(false);
+
+    let show_hide = MenuItemBuilder::with_id("toggle", "Show / Hide NetMonitor")
+        .build(app)?;
+    let expand = MenuItemBuilder::with_id("expand", "Expand statistics").build(app)?;
+    let settings = MenuItemBuilder::with_id("settings", "Settings…").build(app)?;
+    let autostart =
+        CheckMenuItem::with_id(app, "autostart", "Start with system", true, autostart_on, None::<&str>)?;
+    let click_through = MenuItemBuilder::with_id("click_through", "Toggle click-through lock")
+        .build(app)?;
+    let reset = MenuItemBuilder::with_id("reset_today", "Reset today's counters").build(app)?;
+    let sep1 = PredefinedMenuItem::separator(app)?;
+    let sep2 = PredefinedMenuItem::separator(app)?;
+    let quit = MenuItemBuilder::with_id("quit", "Quit NetMonitor").build(app)?;
+
+    let menu = Menu::with_items(
+        app,
+        &[
+            &show_hide,
+            &expand,
+            &settings,
+            &sep1,
+            &autostart,
+            &click_through,
+            &reset,
+            &sep2,
+            &quit,
+        ],
+    )?;
+
+    let mut builder = TrayIconBuilder::with_id("main-tray")
+        .tooltip("NetMonitor by Don PELY")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id.as_ref() {
+            "toggle" => toggle_window(app),
+            "expand" => {
+                if let Some(win) = app.get_webview_window("main") {
+                    let _ = win.show();
+                    let _ = win.set_focus();
+                }
+                let _ = app.emit_to("main", "netmonitor:expand", ());
+            }
+            "settings" => {
+                if let Some(win) = app.get_webview_window("main") {
+                    let _ = win.show();
+                    let _ = win.set_focus();
+                }
+                let _ = app.emit_to("main", "netmonitor:settings", ());
+            }
+            "autostart" => {
+                let mgr = app.autolaunch();
+                let on = mgr.is_enabled().unwrap_or(false);
+                if on {
+                    let _ = mgr.disable();
+                } else {
+                    let _ = mgr.enable();
+                }
+            }
+            "click_through" => {
+                let enabled = !CLICK_THROUGH.load(Ordering::SeqCst);
+                CLICK_THROUGH.store(enabled, Ordering::SeqCst);
+                if let Some(win) = app.get_webview_window("main") {
+                    let _ = win.set_ignore_cursor_events(enabled);
+                    if enabled {
+                        let _ = win.emit("netmonitor:click-through-on", ());
+                    }
+                }
+            }
+            "reset_today" => {
+                if let Some(state) = app.try_state::<AppState>() {
+                    if let Ok(mut inner) = state.0.lock() {
+                        let t = today_key();
+                        if let Some(day) = inner.persisted.days.get_mut(&t) {
+                            *day = DayStat::default();
+                        }
+                        save(&inner);
+                    }
+                }
+                let _ = app.emit_to("main", "netmonitor:stats-changed", ());
+            }
+            "quit" => quit_app(app),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                toggle_window(tray.app_handle());
+            }
+        });
+
+    if let Some(icon) = app.default_window_icon() {
+        builder = builder.icon(icon.clone());
+    }
+    let _ = builder.build(app);
+    Ok(())
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            toggle_window(app);
+        }))
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
+        .setup(|app| {
+            // ---- persistent state ----
+            let dir: PathBuf = app
+                .path()
+                .app_data_dir()
+                .unwrap_or_else(|_| std::env::temp_dir());
+            let _ = std::fs::create_dir_all(&dir);
+            let state_path = dir.join("netmonitor-state.json");
+            let persisted = load(&state_path);
+            app.manage(AppState(Mutex::new(Inner {
+                persisted,
+                path: state_path,
+                last_save: Instant::now(),
+                prev: HashMap::new(),
+            })));
+
+            // ---- window: bottom-right corner by default ----
+            if let Some(win) = app.get_webview_window("main") {
+                if let Ok(Some(monitor)) = win.current_monitor() {
+                    let _ = win.set_position(PhysicalPosition::new(
+                        (monitor.work_area().size.width as i32) - 292 - 16 + monitor.work_area().position.x,
+                        (monitor.work_area().size.height as i32) - 136 - 16 + monitor.work_area().position.y,
+                    ));
+                }
+                // Closing the window hides to the tray; only tray "Quit" exits.
+                let win_close = win.clone();
+                win.on_window_event(move |event| {
+                    if let WindowEvent::CloseRequested { api, .. } = event {
+                        if !QUIT_REQUESTED.load(Ordering::SeqCst) {
+                            api.prevent_close();
+                            let _ = win_close.hide();
+                        }
+                    }
+                });
+            }
+
+            build_tray(app.handle())?;
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            poll_stats,
+            reset_today,
+            set_click_through,
+            set_quota,
+            request_quit
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running NetMonitor");
+}
