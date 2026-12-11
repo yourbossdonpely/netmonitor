@@ -661,6 +661,32 @@ async function init() {
     }
   });
 
+  // Visibility guard: never start off-screen (e.g. a monitor was unplugged,
+  // or a saved position belongs to a display that no longer exists).
+  try {
+    const m = await currentMonitor();
+    const pos = await win.outerPosition();
+    const size = await win.outerSize();
+    if (m) {
+      const wa = m.workArea;
+      const offscreen =
+        pos.x < wa.position.x ||
+        pos.y < wa.position.y ||
+        pos.x + size.width > wa.position.x + wa.size.width ||
+        pos.y + size.height > wa.position.y + wa.size.height;
+      if (offscreen) {
+        await win.setPosition(
+          new PhysicalPosition(
+            wa.position.x + wa.size.width - size.width - 16,
+            wa.position.y + wa.size.height - size.height - 16,
+          ),
+        );
+      }
+    }
+  } catch {
+    /* non-fatal */
+  }
+
   if (settings.alwaysOnTop !== true) {
     await win.setAlwaysOnTop(settings.alwaysOnTop).catch(() => undefined);
   }

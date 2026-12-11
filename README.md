@@ -10,6 +10,8 @@ never closes itself — close it and it simply hides to the system tray
 
 ![NetMonitor logo](assets/logo.png)
 
+![NetMonitor floating widget](assets/screenshot-widget.png)
+
 ## Features
 
 - **Real-time upload & download monitoring** — live rates with a moving
@@ -51,7 +53,11 @@ Rates = counter difference ÷ elapsed time between polls. Daily/monthly/
 yearly totals and peaks are accumulated in Rust and persisted to
 `netmonitor-state.json` in the app-data folder (about 13 months retained).
 Counter resets (adapter reset, reboot) are detected and never produce
-negative or phantom traffic.
+negative or phantom traffic. **All interfaces** sums your physical
+Ethernet/Wi-Fi adapters only — driver-stack clone rows (Npcap/WFP/QoS filter
+layers), tunnels and miniports that `GetIfTable2` also returns are excluded
+from the total so traffic is never double-counted; any single adapter
+(including VPN/tunnel adapters) can still be selected individually.
 
 ## Technology choice
 

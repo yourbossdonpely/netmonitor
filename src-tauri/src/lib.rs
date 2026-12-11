@@ -125,7 +125,7 @@ fn load(path: &PathBuf) -> Persisted {
     }
 }
 
-fn read_counters_sysinfo() -> HashMap<String, [u64; 2]> {
+fn read_counters_sysinfo() -> (HashMap<String, [u64; 2]>, std::collections::HashSet<String>) {
     let networks = Networks::new_with_refreshed_list();
     let mut map = HashMap::new();
     for (name, data) in networks.iter() {
@@ -134,15 +134,22 @@ fn read_counters_sysinfo() -> HashMap<String, [u64; 2]> {
         }
         map.insert(name.clone(), [data.received(), data.transmitted()]);
     }
-    map
+    let keys: std::collections::HashSet<String> = map.keys().cloned().collect();
+    (map, keys)
 }
 
 /// Windows: native IP Helper API.
 /// `GetIfTable2` enumerates interfaces; each row is then refreshed with
 /// `GetIfEntry2` so InOctets/OutOctets are the freshest OS counters.
 /// Loopback adapters (IF_TYPE_LOOPBACK = 24) are excluded.
+///
+/// The raw table also contains driver-stack clone rows (Npcap / WFP / QoS
+/// filter layers and numbered bindings) that mirror a physical adapter's
+/// counters — counting them would double-count traffic. Those are filtered
+/// out. Returns (selectable interfaces, physical Ethernet/Wi-Fi subset used
+/// for the "All interfaces" total and for daily accrual).
 #[cfg(windows)]
-fn windows_counters() -> HashMap<String, [u64; 2]> {
+fn windows_counters() -> (HashMap<String, [u64; 2]>, std::collections::HashSet<String>) {
     use std::ffi::c_void;
     use windows::Win32::NetworkManagement::IpHelper::{
         FreeMibTable, GetIfEntry2, GetIfTable2, MIB_IF_ROW2, MIB_IF_TABLE2,
@@ -153,12 +160,20 @@ fn windows_counters() -> HashMap<String, [u64; 2]> {
         String::from_utf16_lossy(&w[..end]).trim().to_string()
     }
 
-    let mut map: HashMap<String, [u64; 2]> = HashMap::new();
+    struct Row {
+        name: String,
+        rx: u64,
+        tx: u64,
+        typ: u32,
+        mac_len: u32,
+    }
+
+    let mut rows: Vec<Row> = Vec::new();
     unsafe {
         let mut table: *mut MIB_IF_TABLE2 = std::ptr::null_mut();
         let err = GetIfTable2(&mut table);
         if err.0 != 0 || table.is_null() {
-            return map;
+            return (HashMap::new(), std::collections::HashSet::new());
         }
         let count = (*table).NumEntries as usize;
         let rows_ptr = &(*table).Table as *const MIB_IF_ROW2;
@@ -175,51 +190,100 @@ fn windows_counters() -> HashMap<String, [u64; 2]> {
             if name.is_empty() || is_loopback(&name) {
                 continue;
             }
-            let key = if map.contains_key(&name) {
-                format!("{} ({})", name, row.InterfaceIndex)
-            } else {
-                name
-            };
-            map.insert(key, [row.InOctets, row.OutOctets]);
+            rows.push(Row {
+                name,
+                rx: row.InOctets,
+                tx: row.OutOctets,
+                typ: row.Type,
+                mac_len: row.PhysicalAddressLength,
+            });
         }
         let _ = FreeMibTable(table as *const c_void);
     }
-    map
+
+    // Filter driver-stack clones: filter-driver layers mirror the physical
+    // adapter's counters (names carry the driver tag), and numbered bindings
+    // ("Adapter #2") duplicate an existing plain-named adapter.
+    const CLONE_TAGS: [&str; 9] = [
+        "npcap",
+        "-wfp",
+        "lightweight filter",
+        "qos packet scheduler",
+        "native wifi filter",
+        "virtual filtering platform",
+        "vmswitch extension",
+        "switch extension filter",
+        "packet driver",
+    ];
+    let all_names: std::collections::HashSet<String> =
+        rows.iter().map(|r| r.name.clone()).collect();
+
+    let mut map: HashMap<String, [u64; 2]> = HashMap::new();
+    let mut physical: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for row in rows {
+        let lower = row.name.to_ascii_lowercase();
+        if CLONE_TAGS.iter().any(|t| lower.contains(t)) {
+            continue;
+        }
+        if let Some(hash) = row.name.rfind(" #") {
+            let (prefix, suffix) = row.name.split_at(hash);
+            if suffix[2..].chars().all(|c| c.is_ascii_digit())
+                && !suffix[2..].is_empty()
+                && all_names.contains(prefix)
+            {
+                continue;
+            }
+        }
+        let mut key = row.name.clone();
+        if map.contains_key(&key) {
+            key = format!("{} ({})", row.name, map.len());
+        }
+        // Physical adapters: Ethernet (6) / IEEE 802.11 (71) with a MAC address.
+        if (row.typ == 6 || row.typ == 71) && row.mac_len > 0 {
+            physical.insert(key.clone());
+        }
+        map.insert(key, [row.rx, row.tx]);
+    }
+    (map, physical)
 }
 
 #[cfg(windows)]
-fn read_counters() -> HashMap<String, [u64; 2]> {
-    let m = windows_counters();
+fn read_counters() -> (HashMap<String, [u64; 2]>, std::collections::HashSet<String>) {
+    let (m, phys) = windows_counters();
     if m.is_empty() {
         read_counters_sysinfo()
     } else {
-        m
+        (m, phys)
     }
 }
 
 #[cfg(not(windows))]
-fn read_counters() -> HashMap<String, [u64; 2]> {
+fn read_counters() -> (HashMap<String, [u64; 2]>, std::collections::HashSet<String>) {
     read_counters_sysinfo()
 }
 
 #[tauri::command]
 fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResult {
-    let current = read_counters();
+    let (current, default_keys) = read_counters();
     let today = today_key();
     let now = Instant::now();
 
     let mut inner = state.0.lock().expect("state poisoned");
 
     // Diff cumulative counters against the persisted baseline -> today's totals.
+    // Daily accrual counts physical adapters only (the "All interfaces" set),
+    // so tunnels/virtuals never double-count traffic already seen on the wire.
     let mut fresh: Vec<String> = Vec::new();
     for (name, counters) in &current {
         match inner.persisted.last.get(name) {
             Some(prev) => {
-                let drx = counters[0].saturating_sub(prev[0]);
-                let dtx = counters[1].saturating_sub(prev[1]);
-                let day = inner.persisted.days.entry(today.clone()).or_default();
-                day.rx = day.rx.saturating_add(drx);
-                day.tx = day.tx.saturating_add(dtx);
+                if default_keys.contains(name) {
+                    let drx = counters[0].saturating_sub(prev[0]);
+                    let dtx = counters[1].saturating_sub(prev[1]);
+                    let day = inner.persisted.days.entry(today.clone()).or_default();
+                    day.rx = day.rx.saturating_add(drx);
+                    day.tx = day.tx.saturating_add(dtx);
+                }
             }
             None => fresh.push(name.clone()),
         }
@@ -242,7 +306,11 @@ fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResu
     };
     let (mut sel_rx, mut sel_tx) = (0u64, 0u64);
     for (name, counters) in &current {
-        if wanted.as_deref().map_or(true, |w| w == name) {
+        let include = match &wanted {
+            None => default_keys.contains(name),
+            Some(w) => w == name,
+        };
+        if include {
             sel_rx += counters[0];
             sel_tx += counters[1];
         }
@@ -577,13 +645,17 @@ pub fn run() {
                 prev: HashMap::new(),
             })));
 
-            // ---- window: bottom-right corner by default ----
+            // ---- window: bottom-right corner of the PRIMARY monitor ----
+            // (all math in physical pixels via the window's real outer size,
+            // so display scaling >100% cannot push it off-screen)
             if let Some(win) = app.get_webview_window("main") {
-                if let Ok(Some(monitor)) = win.current_monitor() {
-                    let _ = win.set_position(PhysicalPosition::new(
-                        (monitor.work_area().size.width as i32) - 292 - 16 + monitor.work_area().position.x,
-                        (monitor.work_area().size.height as i32) - 136 - 16 + monitor.work_area().position.y,
-                    ));
+                if let Ok(Some(monitor)) = app.primary_monitor() {
+                    let wa = monitor.work_area();
+                    if let Ok(size) = win.outer_size() {
+                        let x = wa.position.x + wa.size.width as i32 - size.width as i32 - 16;
+                        let y = wa.position.y + wa.size.height as i32 - size.height as i32 - 16;
+                        let _ = win.set_position(PhysicalPosition::new(x, y));
+                    }
                 }
                 // Closing the window hides to the tray; only tray "Quit" exits.
                 let win_close = win.clone();
