@@ -4,12 +4,13 @@
   "author": "Don PELY",
   "license": "GPL-3.0-or-later",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "test": "node --test tests/format.test.ts",
     "tauri": "tauri"
   },
   "dependencies": {
