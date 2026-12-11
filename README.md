@@ -103,5 +103,7 @@ assets/logo.png             app logo / icon source (brass gauge with live graph)
 
 ## License
 
-GNU General Public License v3.0 — see [LICENSE](LICENSE).
-Copyright © 2026 Don PELY.
+**NetMonitor by Don PELY** — Copyright © 2026 Don PELY.
+
+Licensed under the GNU General Public License v3.0 — see [LICENSE](LICENSE)
+(full text) and [COPYRIGHT](COPYRIGHT) (copyright notice).
