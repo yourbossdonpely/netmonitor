@@ -20,6 +20,28 @@ use tauri_plugin_autostart::ManagerExt;
 
 static QUIT_REQUESTED: AtomicBool = AtomicBool::new(false);
 static CLICK_THROUGH: AtomicBool = AtomicBool::new(false);
+/// Handle to the tray "Click-through lock" check item, kept in sync from
+/// every toggle path (widget button, tray menu, Ctrl+Alt+M).
+static CLICK_ITEM: Mutex<Option<CheckMenuItem<tauri::Wry>>> = Mutex::new(None);
+
+fn apply_click_through(app: &AppHandle, enabled: bool) {
+    CLICK_THROUGH.store(enabled, Ordering::SeqCst);
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.set_ignore_cursor_events(enabled);
+        let _ = win.emit("netmonitor:click-through", enabled);
+    }
+    if let Ok(guard) = CLICK_ITEM.lock() {
+        if let Some(item) = guard.as_ref() {
+            let _ = item.set_checked(enabled);
+        }
+    }
+}
+
+fn toggle_click_through(app: &AppHandle) -> bool {
+    let v = !CLICK_THROUGH.load(Ordering::SeqCst);
+    apply_click_through(app, v);
+    v
+}
 
 #[derive(Serialize, Deserialize, Clone, Default)]
 struct DayStat {
@@ -94,6 +116,59 @@ struct PollResult {
 
 fn today_key() -> String {
     Local::now().format("%Y-%m-%d").to_string()
+}
+
+/// Driver-stack clone tags: filter layers (Npcap/WFP/QoS/…) whose IF rows
+/// mirror a physical adapter's counters. Counting them would double-count.
+const CLONE_TAGS: [&str; 9] = [
+    "npcap",
+    "-wfp",
+    "lightweight filter",
+    "qos packet scheduler",
+    "native wifi filter",
+    "virtual filtering platform",
+    "vmswitch extension",
+    "switch extension filter",
+    "packet driver",
+];
+
+fn is_clone_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    CLONE_TAGS.iter().any(|t| lower.contains(t))
+}
+
+/// True for numbered bindings ("Adapter #2") when the plain adapter exists.
+fn is_numbered_clone(
+    name: &str,
+    all_names: &std::collections::HashSet<String>,
+) -> bool {
+    if let Some(hash) = name.rfind(" #") {
+        let (prefix, suffix) = name.split_at(hash);
+        let digits = &suffix[2..];
+        return !digits.is_empty()
+            && digits.chars().all(|c| c.is_ascii_digit())
+            && all_names.contains(prefix);
+    }
+    false
+}
+
+/// Start date of the current quota billing cycle (cycle_day clamped 1..28;
+/// 0 in old state files means 1).
+fn quota_cycle_start(today: NaiveDate, cycle_day: u32) -> NaiveDate {
+    let cd = match cycle_day {
+        0 => 1,
+        d => d.min(28),
+    };
+    if today.day() >= cd {
+        NaiveDate::from_ymd_opt(today.year(), today.month(), cd).unwrap_or(today)
+    } else {
+        let (py, pm) = if today.month() == 1 {
+            (today.year() - 1, 12)
+        } else {
+            (today.year(), today.month() - 1)
+        };
+        NaiveDate::from_ymd_opt(py, pm, cd).unwrap_or(today)
+    }
 }
 
 fn is_loopback(name: &str) -> bool {
@@ -204,35 +279,14 @@ fn windows_counters() -> (HashMap<String, [u64; 2]>, std::collections::HashSet<S
     // Filter driver-stack clones: filter-driver layers mirror the physical
     // adapter's counters (names carry the driver tag), and numbered bindings
     // ("Adapter #2") duplicate an existing plain-named adapter.
-    const CLONE_TAGS: [&str; 9] = [
-        "npcap",
-        "-wfp",
-        "lightweight filter",
-        "qos packet scheduler",
-        "native wifi filter",
-        "virtual filtering platform",
-        "vmswitch extension",
-        "switch extension filter",
-        "packet driver",
-    ];
     let all_names: std::collections::HashSet<String> =
         rows.iter().map(|r| r.name.clone()).collect();
 
     let mut map: HashMap<String, [u64; 2]> = HashMap::new();
     let mut physical: std::collections::HashSet<String> = std::collections::HashSet::new();
     for row in rows {
-        let lower = row.name.to_ascii_lowercase();
-        if CLONE_TAGS.iter().any(|t| lower.contains(t)) {
+        if is_clone_name(&row.name) || is_numbered_clone(&row.name, &all_names) {
             continue;
-        }
-        if let Some(hash) = row.name.rfind(" #") {
-            let (prefix, suffix) = row.name.split_at(hash);
-            if suffix[2..].chars().all(|c| c.is_ascii_digit())
-                && !suffix[2..].is_empty()
-                && all_names.contains(prefix)
-            {
-                continue;
-            }
         }
         let mut key = row.name.clone();
         if map.contains_key(&key) {
@@ -388,23 +442,9 @@ fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResu
         let ym = &today[..7];
         let yr = &today[..4];
         let now = Local::now();
-        let cycle_day = match inner.persisted.quota_cycle_day {
-            0 => 1,
-            d => d.min(28),
-        };
-        let start_date = if now.day() >= cycle_day {
-            NaiveDate::from_ymd_opt(now.year(), now.month(), cycle_day)
-        } else {
-            let (py, pm) = if now.month() == 1 {
-                (now.year() - 1, 12)
-            } else {
-                (now.year(), now.month() - 1)
-            };
-            NaiveDate::from_ymd_opt(py, pm, cycle_day)
-        };
-        let start_str = start_date
-            .map(|d| d.format("%Y-%m-%d").to_string())
-            .unwrap_or_else(|| today.clone());
+        let start_str = quota_cycle_start(now.date_naive(), inner.persisted.quota_cycle_day)
+            .format("%Y-%m-%d")
+            .to_string();
         let (mut m_rx, mut m_tx, mut y_rx, mut y_tx, mut a_rx, mut a_tx, mut q_rx, mut q_tx) =
             (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
         for (date, s) in &inner.persisted.days {
@@ -490,9 +530,8 @@ fn request_quit(app: AppHandle) {
 }
 
 #[tauri::command]
-fn set_click_through(window: tauri::WebviewWindow, enabled: bool) -> bool {
-    CLICK_THROUGH.store(enabled, Ordering::SeqCst);
-    let _ = window.set_ignore_cursor_events(enabled);
+fn set_click_through(app: AppHandle, enabled: bool) -> bool {
+    apply_click_through(&app, enabled);
     enabled
 }
 
@@ -525,8 +564,17 @@ fn build_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let settings = MenuItemBuilder::with_id("settings", "Settings…").build(app)?;
     let autostart =
         CheckMenuItem::with_id(app, "autostart", "Start with system", true, autostart_on, None::<&str>)?;
-    let click_through = MenuItemBuilder::with_id("click_through", "Toggle click-through lock")
-        .build(app)?;
+    let click_through = CheckMenuItem::with_id(
+        app,
+        "click_through",
+        "Click-through lock (Ctrl+Alt+M)",
+        true,
+        CLICK_THROUGH.load(Ordering::SeqCst),
+        None::<&str>,
+    )?;
+    if let Ok(mut slot) = CLICK_ITEM.lock() {
+        *slot = Some(click_through.clone());
+    }
     let reset = MenuItemBuilder::with_id("reset_today", "Reset today's counters").build(app)?;
     let sep1 = PredefinedMenuItem::separator(app)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
@@ -577,14 +625,7 @@ fn build_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             "click_through" => {
-                let enabled = !CLICK_THROUGH.load(Ordering::SeqCst);
-                CLICK_THROUGH.store(enabled, Ordering::SeqCst);
-                if let Some(win) = app.get_webview_window("main") {
-                    let _ = win.set_ignore_cursor_events(enabled);
-                    if enabled {
-                        let _ = win.emit("netmonitor:click-through-on", ());
-                    }
-                }
+                toggle_click_through(app);
             }
             "reset_today" => {
                 if let Some(state) = app.try_state::<AppState>() {
@@ -629,6 +670,16 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
         ))
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _shortcut, event| {
+                    use tauri_plugin_global_shortcut::ShortcutState;
+                    if event.state == ShortcutState::Pressed {
+                        toggle_click_through(app);
+                    }
+                })
+                .build(),
+        )
         .setup(|app| {
             // ---- persistent state ----
             let dir: PathBuf = app
@@ -670,6 +721,13 @@ pub fn run() {
             }
 
             build_tray(app.handle())?;
+
+            // Guaranteed unlock path for click-through lock: Ctrl+Alt+M
+            // toggles it from anywhere, even while the widget ignores clicks.
+            {
+                use tauri_plugin_global_shortcut::GlobalShortcutExt;
+                let _ = app.global_shortcut().register("Ctrl+Alt+M");
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -681,4 +739,74 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running NetMonitor");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    fn d(y: i32, m: u32, day: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(y, m, day).unwrap()
+    }
+
+    #[test]
+    fn quota_cycle_start_within_month() {
+        assert_eq!(quota_cycle_start(d(2026, 12, 11), 1), d(2026, 12, 1));
+        assert_eq!(quota_cycle_start(d(2026, 12, 11), 28), d(2026, 11, 28));
+    }
+
+    #[test]
+    fn quota_cycle_start_crosses_year_boundary() {
+        assert_eq!(quota_cycle_start(d(2026, 1, 5), 10), d(2025, 12, 10));
+        assert_eq!(quota_cycle_start(d(2026, 3, 1), 1), d(2026, 3, 1));
+    }
+
+    #[test]
+    fn quota_cycle_start_clamps_day_range() {
+        // 0 means "unset" -> day 1; >28 clamps to 28.
+        assert_eq!(quota_cycle_start(d(2026, 5, 20), 0), d(2026, 5, 1));
+        assert_eq!(quota_cycle_start(d(2026, 2, 15), 31), d(2026, 1, 28));
+    }
+
+    #[test]
+    fn clone_names_are_detected() {
+        assert!(is_clone_name(
+            "Realtek Gaming 2.5GbE Family Controller-Npcap Packet Driver (NPCAP)-0000"
+        ));
+        assert!(is_clone_name(
+            "WAN Miniport (IP)-WFP Native MAC Layer LightWeight Filter-0000"
+        ));
+        assert!(is_clone_name(
+            "Hyper-V Virtual Switch Extension Adapter-Virtual Filtering Platform VMSwitch Extension-0000"
+        ));
+    }
+
+    #[test]
+    fn real_adapters_are_not_clones() {
+        assert!(!is_clone_name("Realtek Gaming 2.5GbE Family Controller"));
+        assert!(!is_clone_name(
+            "Killer(TM) Wi-Fi 7 BE1750x 320MHz Wireless Network Adapter (BE200NGW)"
+        ));
+        assert!(!is_clone_name("Tailscale Tunnel"));
+        assert!(!is_clone_name("Local Area Connection"));
+    }
+
+    #[test]
+    fn numbered_clone_requires_plain_counterpart() {
+        let names: HashSet<String> = ["Killer Wi-Fi".to_string()].into_iter().collect();
+        assert!(is_numbered_clone("Killer Wi-Fi #2", &names));
+        assert!(!is_numbered_clone("Wi-Fi Direct Virtual Adapter #2", &names));
+        assert!(!is_numbered_clone("Adapter #x", &names));
+        assert!(!is_numbered_clone("Killer Wi-Fi", &names));
+    }
+
+    #[test]
+    fn loopback_names_are_detected() {
+        assert!(is_loopback("lo"));
+        assert!(is_loopback("lo0"));
+        assert!(is_loopback("Loopback Pseudo-Interface 1"));
+        assert!(!is_loopback("Ethernet"));
+        assert!(!is_loopback("Local Area Connection"));
+    }
 }

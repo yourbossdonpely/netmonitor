@@ -1,6 +1,7 @@
 /* NetMonitor by Don PELY — floating widget styles */
 :root {
-  --op: 0.92;
+  color-scheme: dark;
+  --op: 0.82;
   --down: #22d3ee;
   --up: #fb7185;
   --text: #e8f1fb;
@@ -28,7 +29,7 @@ html, body {
   border-radius: 18px;
   border: 1px solid var(--panel-edge);
   background:
-    linear-gradient(150deg, rgb(30 64 140 / calc(var(--op) * 0.5)), transparent 62%),
+    linear-gradient(150deg, rgb(30 64 140 / calc(var(--op) * 0.35)), transparent 62%),
     linear-gradient(180deg, rgb(11 26 56 / var(--op)), rgb(5 11 26 / var(--op)));
   box-shadow: 0 10px 34px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(125 211 252 / 0.14);
   padding: 9px 12px 8px;
@@ -121,11 +122,15 @@ html, body {
 }
 .tab.active { color: var(--text); background: rgb(34 211 238 / 0.14); border-color: rgb(34 211 238 / 0.45); }
 
-.pane { overflow-y: auto; max-height: calc(100vh - 118px); padding-right: 2px; }
-.pane::-webkit-scrollbar { width: 6px; }
-.pane::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.16); border-radius: 3px; }
+/* No scrollbars anywhere: the expanded window is sized to show everything at once. */
+.pane { overflow: visible; padding-right: 0; }
+option { background-color: #0d1626; color: #e8f1fb; }
+.peakline { display: block; }
 
-.todaygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.rate.total .arrow { color: var(--muted); }
+.rate.total strong { color: var(--text); font-size: 15px; text-shadow: none; }
+
+.todaygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px; }
 .statcell {
   border: 1px solid var(--panel-edge); border-radius: 11px;
   background: rgb(255 255 255 / 0.035); padding: 8px 10px;
@@ -137,6 +142,33 @@ html, body {
 
 .field { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; margin-bottom: 10px; }
 .field > span { color: var(--muted); flex-shrink: 0; }
+/* Custom dark dropdowns (native <select> popups render white on Windows). */
+.dd { position: relative; }
+.ddbtn {
+  display: inline-flex; align-items: center; gap: 7px;
+  font: inherit; font-size: 12px; color: var(--text);
+  background: rgb(255 255 255 / 0.06); border: 1px solid var(--panel-edge);
+  border-radius: 8px; padding: 5px 9px; cursor: pointer; min-width: 132px;
+  justify-content: space-between;
+}
+.ddbtn:hover { background: rgb(255 255 255 / 0.1); }
+.ddlist {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 40;
+  width: 238px; max-height: 244px; overflow-y: auto;
+  background: rgb(13 22 38 / 0.98); border: 1px solid rgb(56 189 248 / 0.3);
+  border-radius: 10px; padding: 4px; box-shadow: 0 14px 38px rgb(0 0 0 / 0.55);
+  scrollbar-width: none;
+}
+.ddlist::-webkit-scrollbar { display: none; }
+.ddlist button {
+  display: block; width: 100%; text-align: left; appearance: none; cursor: pointer;
+  font: inherit; font-size: 12px; color: var(--text);
+  background: transparent; border: 0; border-radius: 7px; padding: 6px 9px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ddlist button:hover { background: rgb(34 211 238 / 0.16); }
+.ddlist button.selected { background: rgb(34 211 238 / 0.22); color: #a5f3fc; font-weight: 600; }
+
 .field select {
   font: inherit; font-size: 12px; color: var(--text);
   background: rgb(255 255 255 / 0.06); border: 1px solid var(--panel-edge);
@@ -181,8 +213,8 @@ html, body {
 .ghostbtn.danger { color: #fda4af; border-color: rgb(253 164 175 / 0.35); }
 .ghostbtn.danger:hover { background: rgb(253 164 175 / 0.12); }
 
-.sect { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 0 7px; }
-.history { display: flex; flex-direction: column; gap: 5px; }
+.sect { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 10px 0 5px; }
+.history { display: flex; flex-direction: column; gap: 4px; }
 .histrow {
   display: grid; grid-template-columns: 74px 1fr auto; gap: 8px; align-items: center;
   font-size: 11px; font-variant-numeric: tabular-nums;

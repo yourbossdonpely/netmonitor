@@ -15,6 +15,14 @@ import {
   enable as autostartEnable,
   isEnabled as autostartIsEnabled,
 } from "@tauri-apps/plugin-autostart";
+import {
+  fmtDateShort,
+  fmtRate,
+  fmtTotal,
+  fmtTotalParts,
+  peakLines,
+  type UnitMode,
+} from "./format";
 
 const win = getCurrentWindow();
 
@@ -52,8 +60,6 @@ interface PollResult {
   today: string;
 }
 
-type UnitMode = "bytes" | "bits";
-
 interface Settings {
   unitMode: UnitMode;
   opacity: number; // 0.25..1
@@ -69,14 +75,14 @@ interface Settings {
 }
 
 const COMPACT = { w: 292, h: 136 };
-const EXPANDED = { w: 392, h: 452 };
-const SETTINGS_KEY = "netmonitor.settings.v1";
+const EXPANDED = { w: 392, h: 600 };
+const SETTINGS_KEY = "netmonitor.settings.v2";
 const POS_KEY = "netmonitor.position.v1";
 const MAX_SAMPLES = 110;
 
 const defaults: Settings = {
   unitMode: "bytes",
-  opacity: 0.92,
+  opacity: 0.82,
   intervalMs: 1000,
   interface: "all",
   alwaysOnTop: true,
@@ -116,55 +122,12 @@ const todayTotals = $("todayTotals"), axisMax = $("axisMax"), ifaceName = $("ifa
 const btnLock = $("btnLock") as HTMLButtonElement;
 const btnExpand = $("btnExpand") as HTMLButtonElement;
 const btnCollapse = $("btnCollapse") as HTMLButtonElement;
-const ifaceSelect = $("ifaceSelect") as HTMLSelectElement;
 const historyList = $("historyList");
 const sessionInfo = $("sessionInfo");
 const toastEl = $("toast");
 const ctxMenu = $("ctxMenu");
 
-// ─────────────────────────── formatting ───────────────────────────
-function fmtNum(v: number): string {
-  if (!isFinite(v) || v <= 0) return "0";
-  if (v < 10) return v.toFixed(1);
-  return Math.round(v).toString();
-}
-
-const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB", "PB"];
-const BIT_UNITS = ["b", "Kb", "Mb", "Gb", "Tb", "Pb"];
-
-function scaleTier(v: number, base: number, maxTier: number): [number, number] {
-  let tier = 0;
-  while (v >= base && tier < maxTier) {
-    v /= base;
-    tier++;
-  }
-  return [v, tier];
-}
-
-/** bytes/sec -> {value, unit} auto-scaled: KB/s→MB/s→GB/s… or Kb/s→Mb/s→Gb/s… */
-function fmtRate(bytesPerSec: number, mode: UnitMode): { value: string; unit: string } {
-  if (mode === "bits") {
-    const [v, t] = scaleTier(bytesPerSec * 8, 1000, BIT_UNITS.length - 1);
-    return { value: fmtNum(v), unit: `${BIT_UNITS[t]}/s` };
-  }
-  const [v, t] = scaleTier(bytesPerSec, 1024, BYTE_UNITS.length - 1);
-  return { value: fmtNum(v), unit: `${BYTE_UNITS[t]}/s` };
-}
-
-/** A byte amount (totals are always shown in byte units). */
-function fmtTotal(bytes: number): string {
-  const [v, t] = scaleTier(bytes, 1024, BYTE_UNITS.length - 1);
-  return `${fmtNum(v)} ${BYTE_UNITS[t]}`;
-}
-
-function fmtDateShort(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  if (!y || !m || !d) return iso;
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
-}
+// Formatting helpers live in ./format.ts (unit-tested in tests/format.test.ts).
 
 // ─────────────────────────── toast / menus ───────────────────────────
 let toastTimer: number | undefined;
@@ -182,7 +145,13 @@ document.addEventListener("pointerdown", (e) => {
   if (!ctxMenu.hidden && !(e.target as HTMLElement).closest("#ctxMenu")) hideCtxMenu();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") hideCtxMenu();
+  if (e.key === "Escape") {
+    hideCtxMenu();
+    document.querySelectorAll(".dd.open").forEach((el) => {
+      el.classList.remove("open");
+      (el.querySelector(".ddlist") as HTMLElement).hidden = true;
+    });
+  }
 });
 pill.addEventListener("contextmenu", (e) => {
   e.preventDefault();
@@ -281,7 +250,6 @@ function drawGraph() {
 // ─────────────────────────── polling ───────────────────────────
 let pollTimer: number | undefined;
 let sessionStart: Date | null = null;
-let lastIfacesKey = "";
 
 async function pollOnce() {
   let r: PollResult;
@@ -311,12 +279,16 @@ async function pollOnce() {
   $("todayDown").textContent = fmtTotal(r.today_rx);
   $("todayUp").textContent = fmtTotal(r.today_tx);
   $("todayTotal").textContent = fmtTotal(r.today_rx + r.today_tx);
-  const pd = fmtRate(r.today_peak_rx, settings.unitMode);
-  const pu = fmtRate(r.today_peak_tx, settings.unitMode);
-  $("todayPeak").textContent =
-    r.today_peak_rx + r.today_peak_tx > 0
-      ? `↓ ${pd.value} ${pd.unit} · ↑ ${pu.value} ${pu.unit}`
-      : "—";
+  if (r.today_peak_rx + r.today_peak_tx > 0) {
+    const [dl, ul] = peakLines(r.today_peak_rx, r.today_peak_tx, settings.unitMode);
+    $("todayPeak").innerHTML =
+      `<span class="peakline">${dl}</span><span class="peakline">${ul}</span>`;
+  } else {
+    $("todayPeak").textContent = "—";
+  }
+  const tot = fmtTotalParts(r.today_rx + r.today_tx);
+  $("todayTotalVal").textContent = tot.value;
+  $("todayTotalUnit").textContent = tot.unit;
 
   $("monthTotal").textContent = fmtTotal(r.month_rx + r.month_tx);
   $("monthDetail").textContent = `↓ ${fmtTotal(r.month_rx)}  ↑ ${fmtTotal(r.month_tx)}`;
@@ -350,31 +322,25 @@ async function pollOnce() {
     ` · up ${uptimeMin}m · since boot ↓ ${fmtTotal(r.cumulative_rx)} ↑ ${fmtTotal(r.cumulative_tx)}`;
 
   // interface list (preserve selection; fall back to "all" if it vanished)
-  const wanted = settings.interface;
   const have = new Set(r.interfaces);
-  if (wanted !== "all" && !have.has(wanted)) {
+  if (settings.interface !== "all" && !have.has(settings.interface)) {
     settings.interface = "all";
     saveSettings();
     samples.length = 0;
   }
-  const ifacesKey = r.interfaces.join("|");
-  if (ifacesKey !== lastIfacesKey) {
-    lastIfacesKey = ifacesKey;
-    ifaceSelect.innerHTML = `<option value="all">All interfaces</option>` +
-      r.interfaces
-        .map((n) => `<option value="${n.replace(/"/g, "&quot;")}">${n.replace(/</g, "&lt;")}</option>`)
-        .join("");
-    ifaceSelect.value =
-      settings.interface === "all" || have.has(settings.interface) ? settings.interface : "all";
-  }
+  ifaceOptions = [
+    { value: "all", label: "All interfaces" },
+    ...r.interfaces.map((n) => ({ value: n, label: n })),
+  ];
+  ifaceDropdown.refreshLabel();
   ifaceName.textContent =
     settings.interface === "all" ? "All interfaces" : settings.interface;
 
-  renderHistory(r.history);
+  renderHistory(r.history, r.quota_total_bytes > 0 ? 5 : 8);
 }
 
-function renderHistory(history: DayEntry[]) {
-  const shown = history.slice(0, 30); // most recent 30 days (backend retains ~13 months)
+function renderHistory(history: DayEntry[], count: number) {
+  const shown = history.slice(0, count); // recent days that fit without scrolling
   const maxTotal = Math.max(1, ...shown.map((h) => h.rx + h.tx));
   historyList.innerHTML = shown
     .map((h) => {
@@ -452,7 +418,7 @@ async function setClickThrough(on: boolean, opts: { warn?: boolean } = {}) {
   }
   if (on && opts.warn !== false) {
     toast(
-      "Click-through lock ON — clicks now pass through the widget. To unlock, right-click the NetMonitor tray icon and choose “Toggle click-through lock”.",
+      "Click-through lock ON — clicks now pass through the widget. Unlock via the tray icon menu or press Ctrl+Alt+M.",
       7000,
     );
   }
@@ -476,15 +442,104 @@ btnLock.addEventListener("click", () => void setClickThrough(!settings.clickThro
 $("tabStats").addEventListener("click", () => void setExpanded(true, "stats"));
 $("tabSettings").addEventListener("click", () => void setExpanded(true, "settings"));
 
-ifaceSelect.addEventListener("change", () => {
-  settings.interface = ifaceSelect.value;
-  saveSettings();
-  samples.length = 0;
-  graphScale = 1024;
-  ifaceName.textContent =
-    settings.interface === "all" ? "All interfaces" : settings.interface;
-  void pollOnce();
-});
+// ── custom dropdowns (native <select> popups render white/unreadable) ──
+type DdOption = { value: string; label: string };
+
+function buildDropdown(
+  rootId: string,
+  getOptions: () => DdOption[],
+  getValue: () => string,
+  onChange: (v: string) => void,
+) {
+  const root = $(rootId);
+  const btn = root.querySelector(".ddbtn") as HTMLButtonElement;
+  const label = root.querySelector(".ddlabel") as HTMLElement;
+  const list = root.querySelector(".ddlist") as HTMLElement;
+  const close = () => {
+    list.hidden = true;
+    root.classList.remove("open");
+  };
+  const closeAll = () =>
+    document.querySelectorAll(".dd.open").forEach((el) => {
+      el.classList.remove("open");
+      (el.querySelector(".ddlist") as HTMLElement).hidden = true;
+    });
+  const refreshLabel = () => {
+    const cur = getValue();
+    label.textContent = getOptions().find((o) => o.value === cur)?.label ?? cur;
+  };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const wasHidden = list.hidden;
+    closeAll();
+    if (!wasHidden) return;
+    const cur = getValue();
+    list.innerHTML = "";
+    for (const o of getOptions()) {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.textContent = o.label;
+      if (o.value === cur) item.className = "selected";
+      item.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        onChange(o.value);
+        refreshLabel();
+        close();
+      });
+      list.appendChild(item);
+    }
+    list.hidden = false;
+    root.classList.add("open");
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!root.contains(e.target as Node)) close();
+  });
+  return { root, close, refreshLabel };
+}
+
+let ifaceOptions: DdOption[] = [{ value: "all", label: "All interfaces" }];
+const ifaceDropdown = buildDropdown(
+  "ifaceDropdown",
+  () => ifaceOptions,
+  () => settings.interface,
+  (v) => {
+    settings.interface = v;
+    saveSettings();
+    samples.length = 0;
+    graphScale = 1024;
+    ifaceName.textContent = v === "all" ? "All interfaces" : v;
+    void pollOnce();
+  },
+);
+const intervalDropdown = buildDropdown(
+  "intervalDropdown",
+  () => [
+    { value: "500", label: "0.5 s" },
+    { value: "1000", label: "1 s" },
+    { value: "2000", label: "2 s" },
+    { value: "5000", label: "5 s" },
+  ],
+  () => String(settings.intervalMs),
+  (v) => {
+    settings.intervalMs = Number(v);
+    saveSettings();
+    restartPolling();
+  },
+);
+const quotaCycleDropdown = buildDropdown(
+  "quotaCycleDropdown",
+  () =>
+    Array.from({ length: 28 }, (_, i) => i + 1).map((d) => ({
+      value: String(d),
+      label: `${d}${d === 1 ? "st" : d === 2 ? "nd" : d === 3 ? "rd" : "th"}`,
+    })),
+  () => String(settings.quotaCycleDay || 1),
+  (v) => {
+    settings.quotaCycleDay = Number(v) || 1;
+    saveSettings();
+    void pushQuota();
+  },
+);
 
 ($("unitBytes") as HTMLButtonElement).addEventListener("click", () => setUnitMode("bytes"));
 ($("unitBits") as HTMLButtonElement).addEventListener("click", () => setUnitMode("bits"));
@@ -508,13 +563,6 @@ function applyOpacity() {
   pill.style.setProperty("--op", String(settings.opacity));
   ($("opacityVal") as HTMLElement).textContent = `${Math.round(settings.opacity * 100)}%`;
 }
-
-const intervalSelect = $("intervalSelect") as HTMLSelectElement;
-intervalSelect.addEventListener("change", () => {
-  settings.intervalMs = Number(intervalSelect.value);
-  saveSettings();
-  restartPolling();
-});
 
 const optOnTop = $("optOnTop") as HTMLInputElement;
 optOnTop.addEventListener("change", () => {
@@ -560,15 +608,7 @@ quotaGbInput.addEventListener("change", () => {
   saveSettings();
   void pushQuota();
 });
-const quotaCycleSelect = $("quotaCycleDay") as HTMLSelectElement;
-quotaCycleSelect.innerHTML = Array.from({ length: 28 }, (_, i) => i + 1)
-  .map((d) => `<option value="${d}">${d}${d === 1 ? "st" : d === 2 ? "nd" : d === 3 ? "rd" : "th"}</option>`)
-  .join("");
-quotaCycleSelect.addEventListener("change", () => {
-  settings.quotaCycleDay = Number(quotaCycleSelect.value) || 1;
-  saveSettings();
-  void pushQuota();
-});
+
 
 $("btnResetToday").addEventListener("click", async () => {
   try {
@@ -610,11 +650,18 @@ window.addEventListener("resize", drawGraph);
 void listen("netmonitor:expand", () => void setExpanded(true, "stats"));
 void listen("netmonitor:settings", () => void setExpanded(true, "settings"));
 void listen("netmonitor:stats-changed", () => void pollOnce());
-void listen("netmonitor:click-through-on", () => {
-  settings.clickThrough = true;
+void listen<boolean>("netmonitor:click-through", (e) => {
+  const on = e.payload === true;
+  settings.clickThrough = on;
   saveSettings();
-  btnLock.classList.add("on");
-  optClickThrough.checked = true;
+  btnLock.classList.toggle("on", on);
+  optClickThrough.checked = on;
+  if (on) {
+    toast(
+      "Click-through lock ON — clicks pass through the widget. Unlock via the tray icon menu or press Ctrl+Alt+M.",
+      7000,
+    );
+  }
 });
 
 // ─────────────────────────── init ───────────────────────────
@@ -623,10 +670,11 @@ async function init() {
   setUnitMode(settings.unitMode);
   opacityRange.value = String(Math.round(settings.opacity * 100));
   applyOpacity();
-  intervalSelect.value = String(settings.intervalMs);
+  intervalDropdown.refreshLabel();
   optOnTop.checked = settings.alwaysOnTop;
   quotaGbInput.value = settings.quotaGb ? String(settings.quotaGb) : "";
-  quotaCycleSelect.value = String(settings.quotaCycleDay || 1);
+  quotaCycleDropdown.refreshLabel();
+  ifaceDropdown.refreshLabel();
   void pushQuota();
   optClickThrough.checked = false; // never start click-through; enable manually
   settings.clickThrough = false;
