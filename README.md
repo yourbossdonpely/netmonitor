@@ -34,8 +34,17 @@ never closes itself — close it and it simply hides to the system tray
 - **Internet data quota monitoring** — enter your plan size (e.g. 500 GB)
   and billing-cycle start day; NetMonitor shows % used and remaining quota
   in the widget and in Statistics.
-- **Starts with your system** (optional toggle) — and a single-instance
-  guarantee: launching twice just shows the existing widget.
+- **Auto-starts with your system** — on by default at first launch (with a
+  one-time toast); turn it off anytime in Settings or the tray menu, and
+  your choice is respected forever. Plus a single-instance guarantee:
+  launching twice just shows the existing widget.
+- **Auto-update** — checks GitHub Releases shortly after launch (and on
+  demand in Settings), downloads the signed update, installs it and
+  restarts itself.
+- **Three views, macOS-inspired** — compact widget, a frosted-glass
+  control-center panel, and a full dashboard (live mirrored chart, 14-day
+  history chart with paging, searchable per-interface list and summary).
+  Pink = sent (↑), blue = received (↓) throughout.
 
 ## How traffic is measured (native APIs, Rust backend)
 
@@ -81,7 +90,16 @@ Windows 10/11; GTK/WebKitGTK on Linux; Xcode CLT on macOS).
 npm install
 npm run tauri dev      # run in development
 npm run tauri build    # produce installers in src-tauri/target/release
+npm test               # frontend unit tests (formatting, auto-start, dashboard logic)
+cargo test --manifest-path src-tauri/Cargo.toml   # Rust unit tests (quota, clone filters)
 ```
+
+Release signing (for the auto-updater): generate a signing keypair once with
+`npm run tauri -- signer generate -w <path-to-private-key>`, commit the
+**public** key into `tauri.conf.json` (`plugins.updater.pubkey`), and store
+the private key in the `TAURI_SIGNING_PRIVATE_KEY` GitHub secret used by CI.
+**Back up the private key** — without it, updates for installs carrying that
+public key can no longer be signed. Never commit the private key.
 
 ## Project structure
 

@@ -12,100 +12,108 @@
       <!-- ══════════ COMPACT WIDGET ══════════ -->
       <section id="compact">
         <header id="dragbar" class="dragbar" title="Drag to move · Double-click to expand">
-          <span class="brandmark" aria-hidden="true">
+          <span class="appicon-tile" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
-              <polyline points="1,12 7,12 9.5,5 12.5,19 15,12 23,12" stroke="#22d3ee" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+              <polyline points="1,12 7,12 9.5,5 12.5,19 15,12 23,12" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
             </svg>
           </span>
-          <span class="brand">NetMonitor</span>
-          <span id="ifaceName" class="iface" title="Monitored interface">All interfaces</span>
+          <span class="headtext">
+            <span class="brand">NetMonitor</span>
+            <span id="ifaceName" class="iface" title="Monitored interface">All interfaces</span>
+          </span>
           <span class="spacer"></span>
-          <button id="btnLock" class="iconbtn" title="Click-through lock — clicks pass through the widget (unlock from the tray icon)" aria-label="Toggle click-through lock">
+          <button id="btnLock" class="iconbtn lockbtn" title="Click-through lock — clicks pass through the widget (unlock: tray menu or Ctrl+Alt+M)" aria-label="Toggle click-through lock">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           </button>
-          <button id="btnExpand" class="iconbtn" title="Expand statistics & settings" aria-label="Expand">
+          <button id="btnExpand" class="iconbtn" title="Open panel" aria-label="Expand">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
           </button>
         </header>
 
         <div class="rates">
-          <div class="rate down">
-            <span class="arrow">▽</span>
+          <div class="ratepill down">
+            <span class="chip">↓</span>
             <span class="rtext"><strong id="downVal">0</strong><small id="downUnit">KB/s</small></span>
           </div>
-          <div class="rate up">
-            <span class="arrow">△</span>
+          <div class="ratepill up">
+            <span class="chip">↑</span>
             <span class="rtext"><strong id="upVal">0</strong><small id="upUnit">KB/s</small></span>
-          </div>
-          <div class="rate total" title="Total data today (download + upload)">
-            <span class="arrow">Σ</span>
-            <span class="rtext"><strong id="todayTotalVal">0</strong><small id="todayTotalUnit">B</small></span>
           </div>
         </div>
 
-        <div class="graphwrap">
-          <canvas id="graph" width="264" height="42" aria-label="Live traffic graph"></canvas>
-          <span id="axisMax">0 KB/s</span>
+        <div class="graphwrap card">
+          <canvas id="graph" aria-label="Live traffic graph"></canvas>
+          <span id="upPeak" class="peakpill up"></span>
+          <span id="downPeak" class="peakpill down"></span>
         </div>
 
         <footer class="foot">
-          <span id="todayTotals" title="Today's totals">Today ↓ 0 KB &nbsp;↑ 0 KB</span>
-          <span id="quotaPct" title="Share of your internet quota used this cycle"></span>
+          <span id="todayLine" title="Total data today (download + upload)">Σ <b id="todayTotalVal">0</b> <span id="todayTotalUnit">B</span> today</span>
+          <span id="quotaPct" class="quotapill" title="Share of your internet quota used this cycle"></span>
         </footer>
       </section>
 
-      <!-- ══════════ EXPANDED PANEL ══════════ -->
+      <!-- ══════════ CONTROL-CENTER PANEL ══════════ -->
       <section id="expanded" hidden>
         <header id="dragbar2" class="dragbar" title="Drag to move">
-          <span class="brandmark" aria-hidden="true">
+          <span class="appicon-tile" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
-              <polyline points="1,12 7,12 9.5,5 12.5,19 15,12 23,12" stroke="#22d3ee" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+              <polyline points="1,12 7,12 9.5,5 12.5,19 15,12 23,12" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
             </svg>
           </span>
-          <span class="brand">NetMonitor</span>
-          <span class="byline">by Don PELY</span>
+          <span class="headtext">
+            <span class="brand">NetMonitor</span>
+            <span class="byline">by Don PELY</span>
+          </span>
           <span class="spacer"></span>
+          <button id="btnDashboard" class="iconbtn" title="Open dashboard" aria-label="Open dashboard">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+          </button>
           <button id="btnCollapse" class="iconbtn" title="Collapse to widget" aria-label="Collapse">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
           </button>
         </header>
 
-        <nav class="tabs" role="tablist">
+        <nav class="tabs segtabs" role="tablist">
           <button id="tabStats" class="tab active" role="tab">Statistics</button>
           <button id="tabSettings" class="tab" role="tab">Settings</button>
         </nav>
 
         <div id="paneStats" class="pane">
-          <div class="todaygrid">
-            <div class="statcell">
-              <label>Downloaded today</label>
-              <strong id="todayDown" class="down-text">0 KB</strong>
+          <div class="tilerow">
+            <div class="tile">
+              <span class="tileicon blue">Σ</span>
+              <span class="tiletext"><label>Total today</label><strong id="todayTotal">0 B</strong></span>
             </div>
-            <div class="statcell">
-              <label>Uploaded today</label>
-              <strong id="todayUp" class="up-text">0 KB</strong>
+            <div class="tile" id="peakTile">
+              <span class="tileicon grey">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="3,17 8,10 12,13 17,6 21,9"/></svg>
+              </span>
+              <span class="tiletext"><label>Peak today</label><strong id="todayPeak">—</strong></span>
             </div>
-            <div class="statcell">
-              <label>Total today</label>
-              <strong id="todayTotal">0 KB</strong>
-            </div>
-            <div class="statcell">
-              <label>Peak today (↓ / ↑)</label>
-              <strong id="todayPeak">—</strong>
+            <div class="tile" id="quotaTile" hidden>
+              <span class="tileicon pink">%</span>
+              <span class="tiletext"><label>Quota used</label><strong id="quotaPctBig">0%</strong></span>
             </div>
           </div>
+          <p class="hint" id="quotaDetail" hidden></p>
 
-          <div class="periodrow"><span>This month</span><small id="monthDetail"></small><b id="monthTotal">0 KB</b></div>
-          <div class="periodrow"><span>This year</span><small id="yearDetail"></small><b id="yearTotal">0 KB</b></div>
-          <div class="periodrow"><span>All tracked</span><small id="allDetail"></small><b id="allTotal">0 KB</b></div>
-
-          <div id="quotaCard" class="quotacard" hidden>
-            <div class="qhead"><span>Internet quota</span><b id="quotaPctBig">0%</b></div>
-            <div class="quotabar"><i id="quotaBarFill" style="width:0%"></i></div>
-            <div class="qdetail" id="quotaDetail"></div>
+          <div class="card graphcard">
+            <canvas id="panelGraph" aria-label="Live traffic graph"></canvas>
+            <span id="panelUpPeak" class="peakpill up"></span>
+            <span id="panelDownPeak" class="peakpill down"></span>
+            <div class="graphlabels"><span>5 minutes ago</span><span>now</span></div>
           </div>
 
-          <div class="field" style="margin-top:10px">
+          <div class="card listcard">
+            <div class="lrow"><span class="appicon down">↓</span><span class="lname">Downloaded today</span><span class="lval down-text" id="todayDown">0 B</span></div>
+            <div class="lrow"><span class="appicon up">↑</span><span class="lname">Uploaded today</span><span class="lval up-text" id="todayUp">0 B</span></div>
+            <div class="lrow"><span class="appicon blue"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="lname">This month</span><small class="ldetail" id="monthDetail"></small><span class="lval" id="monthTotal">0 B</span></div>
+            <div class="lrow"><span class="appicon violet"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="lname">This year</span><small class="ldetail" id="yearDetail"></small><span class="lval" id="yearTotal">0 B</span></div>
+            <div class="lrow"><span class="appicon grey">∞</span><span class="lname">All tracked</span><small class="ldetail" id="allDetail"></small><span class="lval" id="allTotal">0 B</span></div>
+          </div>
+
+          <div class="field ifacefield">
             <span>Interface</span>
             <div class="dd" id="ifaceDropdown">
               <button type="button" class="ddbtn"><span class="ddlabel">All interfaces</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -119,20 +127,20 @@
         </div>
 
         <div id="paneSettings" class="pane" hidden>
-          <label class="field">
+          <div class="field">
             <span>Units</span>
             <span class="seg" role="radiogroup" aria-label="Units">
               <button id="unitBytes" class="segbtn active" role="radio" aria-checked="true">Kilobytes <small>KB/s → MB/s</small></button>
               <button id="unitBits" class="segbtn" role="radio" aria-checked="false">Kilobits <small>Kb/s → Mb/s</small></button>
             </span>
-          </label>
+          </div>
           <p class="hint">Bytes mode auto-scales B/s → KB/s → MB/s → GB/s → TB/s (÷1024). Bits mode multiplies by 8 and auto-scales Kb/s → Mb/s → Gb/s (÷1000) — the way ISPs advertise speeds.</p>
 
-          <label class="field range">
+          <div class="field range">
             <span>Widget transparency</span>
             <input id="opacityRange" type="range" min="25" max="100" step="1" />
-            <b id="opacityVal">92%</b>
-          </label>
+            <b id="opacityVal">82%</b>
+          </div>
 
           <div class="field">
             <span>Refresh interval</span>
@@ -142,10 +150,10 @@
             </div>
           </div>
 
-          <label class="field">
+          <div class="field">
             <span>Monthly quota (GB, 0 = off)</span>
             <input id="quotaGb" type="number" min="0" step="1" placeholder="0" />
-          </label>
+          </div>
           <div class="field">
             <span>Quota cycle starts on day</span>
             <div class="dd" id="quotaCycleDropdown">
@@ -153,7 +161,7 @@
               <div class="ddlist" hidden></div>
             </div>
           </div>
-          <p class="hint">Set your internet plan size (e.g. 500 for 500 GB/month). NetMonitor shows how much of this cycle’s quota you have used, in the widget footer and here.</p>
+          <p class="hint">Set your internet plan size (e.g. 500 for 500 GB/month). NetMonitor shows how much of this cycle's quota you have used, in the widget footer and here.</p>
 
           <label class="switchrow">
             <span>Always on top</span>
@@ -161,7 +169,7 @@
             <i></i>
           </label>
           <label class="switchrow">
-            <span>Start with system</span>
+            <span>Auto-start with system</span>
             <input id="optAutostart" type="checkbox" />
             <i></i>
           </label>
@@ -170,19 +178,113 @@
             <input id="optClickThrough" type="checkbox" />
             <i></i>
           </label>
+          <label class="switchrow">
+            <span>Auto-check for updates</span>
+            <input id="optAutoUpdate" type="checkbox" />
+            <i></i>
+          </label>
+          <button id="btnCheckUpdate" class="ghostbtn widebtn">Check for updates now</button>
+          <p class="hint" id="updateStatus"></p>
+          <p class="hint" id="versionLine"></p>
 
           <div class="dangerrow">
-            <button id="btnResetToday" class="ghostbtn">Reset today’s counters</button>
+            <button id="btnResetToday" class="ghostbtn">Reset today's counters</button>
             <button id="btnQuit" class="ghostbtn danger">Quit NetMonitor</button>
           </div>
           <p class="hint">The widget never closes on its own — closing it hides it to the system tray. Use Quit here or in the tray menu to exit.</p>
+        </div>
+      </section>
+
+      <!-- ══════════ DASHBOARD (full mode) ══════════ -->
+      <section id="dashboard" hidden>
+        <header id="dragbar3" class="dragbar dashbar" title="Drag to move">
+          <span class="dots">
+            <button id="dotRed" class="dot red" title="Back to widget"></button>
+            <button id="dotYellow" class="dot yellow" title="Back to panel"></button>
+            <button id="dotGreen" class="dot green" title="Toggle always on top"></button>
+          </span>
+          <span class="brand">NetMonitor Dashboard</span>
+          <span class="spacer"></span>
+          <button id="dashLock" class="iconbtn lockbtn" title="Click-through lock — unlock with Ctrl+Alt+M or the tray menu" aria-label="Toggle click-through lock">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </button>
+          <button id="dashSettings" class="iconbtn" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>
+          </button>
+        </header>
+
+        <div class="dashbody">
+          <aside class="dashside">
+            <div class="searchbox">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="ifaceSearch" type="text" placeholder="Search interfaces" />
+            </div>
+            <div id="ifaceList" class="ifacelist"></div>
+            <div class="sidefoot">
+              <div class="sidepills">
+                <span class="bigpill up">↑ <b id="sideUp">0</b></span>
+                <span class="bigpill down">↓ <b id="sideDown">0</b></span>
+              </div>
+              <canvas id="sideGraph" aria-label="Live traffic graph"></canvas>
+            </div>
+          </aside>
+
+          <main class="dashmain">
+            <div class="dashpills">
+              <span class="bigpill up">↑ sent <b id="dashSentTotal">0</b></span>
+              <span class="bigpill down">↓ received <b id="dashRecvTotal">0</b></span>
+              <span class="liverates">↓ <b id="dashDownRate">0</b> <span class="muted">/</span> ↑ <b id="dashUpRate">0</b></span>
+            </div>
+            <div class="card dashchartcard">
+              <canvas id="dashGraph" aria-label="Live traffic graph"></canvas>
+              <span id="dashUpPeak" class="peakpill up"></span>
+              <span id="dashDownPeak" class="peakpill down"></span>
+              <div class="graphlabels"><span>5 minutes ago</span><span>now</span></div>
+            </div>
+            <div class="card histcard">
+              <div class="histhead">
+                <span class="bigpill up">↑ sent <b id="histSentTotal">0</b></span>
+                <span class="bigpill down">↓ received <b id="histRecvTotal">0</b></span>
+              </div>
+              <canvas id="historyChart" aria-label="Daily history chart"></canvas>
+              <div class="histnav">
+                <button id="histPrev" class="navbtn" title="Older days">‹</button>
+                <span id="histRangeLabel">Last 14 days</span>
+                <button id="histNext" class="navbtn" title="Newer days">›</button>
+              </div>
+            </div>
+          </main>
+
+          <aside class="dashsummary">
+            <h3>Summary</h3>
+            <p class="muted small" id="sumCounts">—</p>
+            <div class="sumpills">
+              <span class="bigpill up">↑ <b id="sumUpToday">0</b></span>
+              <span class="bigpill down">↓ <b id="sumDownToday">0</b></span>
+            </div>
+            <h4>Statistics</h4>
+            <div class="sumrow"><span>Downloaded today</span><b id="sumDownToday2">0</b></div>
+            <div class="sumrow"><span>Uploaded today</span><b id="sumUpToday2">0</b></div>
+            <div class="sumrow"><span>This month</span><b id="sumMonth">0</b></div>
+            <div class="sumrow"><span>This year</span><b id="sumYear">0</b></div>
+            <div class="sumrow"><span>All tracked</span><b id="sumAll">0</b></div>
+            <h4>Top interfaces</h4>
+            <div id="topInterfaces"></div>
+            <div id="dashQuota" hidden>
+              <h4>Internet quota</h4>
+              <div class="quotabar"><i id="dashQuotaFill"></i></div>
+              <p class="hint" id="dashQuotaDetail"></p>
+            </div>
+            <p class="hint" id="dashSession"></p>
+          </aside>
         </div>
       </section>
     </main>
 
     <!-- Right-click menu -->
     <div id="ctxMenu" class="ctxmenu" hidden role="menu">
-      <button data-act="expand">Expand statistics</button>
+      <button data-act="expand">Open panel</button>
+      <button data-act="dashboard">Open dashboard</button>
       <button data-act="settings">Settings…</button>
       <button data-act="lock">Toggle click-through lock</button>
       <hr />

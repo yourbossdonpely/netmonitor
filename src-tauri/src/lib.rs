@@ -89,6 +89,13 @@ struct DayEntry {
 }
 
 #[derive(Serialize)]
+struct IfaceStat {
+    name: String,
+    rx: u64,
+    tx: u64,
+}
+
+#[derive(Serialize)]
 struct PollResult {
     /// Instantaneous rates in bytes/sec (frontend converts to KB/bits etc).
     down_bps: f64,
@@ -110,6 +117,7 @@ struct PollResult {
     cumulative_rx: u64,
     cumulative_tx: u64,
     interfaces: Vec<String>,
+    interface_stats: Vec<IfaceStat>,
     history: Vec<DayEntry>,
     today: String,
 }
@@ -433,6 +441,17 @@ fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResu
     }
     let mut interfaces: Vec<String> = current.keys().cloned().collect();
     interfaces.sort();
+    let interface_stats: Vec<IfaceStat> = interfaces
+        .iter()
+        .map(|n| {
+            let c = current[n];
+            IfaceStat {
+                name: n.clone(),
+                rx: c[0],
+                tx: c[1],
+            }
+        })
+        .collect();
 
     // Period totals (month / year / all retained) + quota-cycle usage. All in Rust.
     let (
@@ -496,6 +515,7 @@ fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResu
         cumulative_rx: sel_rx,
         cumulative_tx: sel_tx,
         interfaces,
+        interface_stats,
         history,
         today,
     }
@@ -560,10 +580,11 @@ fn build_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 
     let show_hide = MenuItemBuilder::with_id("toggle", "Show / Hide NetMonitor")
         .build(app)?;
-    let expand = MenuItemBuilder::with_id("expand", "Expand statistics").build(app)?;
+    let expand = MenuItemBuilder::with_id("expand", "Open panel").build(app)?;
+    let dashboard = MenuItemBuilder::with_id("dashboard", "Open dashboard").build(app)?;
     let settings = MenuItemBuilder::with_id("settings", "Settings…").build(app)?;
     let autostart =
-        CheckMenuItem::with_id(app, "autostart", "Start with system", true, autostart_on, None::<&str>)?;
+        CheckMenuItem::with_id(app, "autostart", "Auto-start with system", true, autostart_on, None::<&str>)?;
     let click_through = CheckMenuItem::with_id(
         app,
         "click_through",
@@ -585,6 +606,7 @@ fn build_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         &[
             &show_hide,
             &expand,
+            &dashboard,
             &settings,
             &sep1,
             &autostart,
@@ -608,6 +630,13 @@ fn build_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
                 }
                 let _ = app.emit_to("main", "netmonitor:expand", ());
             }
+            "dashboard" => {
+                if let Some(win) = app.get_webview_window("main") {
+                    let _ = win.show();
+                    let _ = win.set_focus();
+                }
+                let _ = app.emit_to("main", "netmonitor:dashboard", ());
+            }
             "settings" => {
                 if let Some(win) = app.get_webview_window("main") {
                     let _ = win.show();
@@ -623,6 +652,8 @@ fn build_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
                 } else {
                     let _ = mgr.enable();
                 }
+                let now = mgr.is_enabled().unwrap_or(false);
+                let _ = app.emit_to("main", "netmonitor:autostart-changed", now);
             }
             "click_through" => {
                 toggle_click_through(app);
@@ -670,6 +701,8 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
         ))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
@@ -700,6 +733,42 @@ pub fn run() {
             // (all math in physical pixels via the window's real outer size,
             // so display scaling >100% cannot push it off-screen)
             if let Some(win) = app.get_webview_window("main") {
+                // Config skipTaskbar alone did not stop the taskbar button on
+                // Windows (WS_EX_APPWINDOW remained) -> two icons (taskbar +
+                // tray). Force it at runtime so only the tray icon remains.
+                let _ = win.set_skip_taskbar(true);
+                // Tauri's skip_taskbar didn't change the bits on this Windows
+                // build (verified: WS_EX_APPWINDOW stayed set), so set the
+                // extended style directly: TOOLWINDOW on, APPWINDOW off.
+                #[cfg(windows)]
+                if let Ok(hwnd) = win.hwnd() {
+                    // Raw FFI (avoids windows-crate version skew with Tauri's).
+                    #[link(name = "user32")]
+                    extern "system" {
+                        fn GetWindowLongPtrW(h: isize, idx: i32) -> isize;
+                        fn SetWindowLongPtrW(h: isize, idx: i32, val: isize) -> isize;
+                        fn SetWindowPos(
+                            h: isize,
+                            after: isize,
+                            x: i32,
+                            y: i32,
+                            cx: i32,
+                            cy: i32,
+                            flags: u32,
+                        ) -> i32;
+                    }
+                    let raw = hwnd.0 as isize;
+                    unsafe {
+                        let ex = GetWindowLongPtrW(raw, -20); // GWL_EXSTYLE
+                        let _ = SetWindowLongPtrW(
+                            raw,
+                            -20,
+                            (ex | 0x80) & !0x40000, // TOOLWINDOW on, APPWINDOW off
+                        );
+                        // SWP_NOSIZE|NOMOVE|NOZORDER|NOACTIVATE|FRAMECHANGED
+                        let _ = SetWindowPos(raw, 0, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020);
+                    }
+                }
                 if let Ok(Some(monitor)) = app.primary_monitor() {
                     let wa = monitor.work_area();
                     if let Ok(size) = win.outer_size() {

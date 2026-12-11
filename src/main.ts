@@ -23,6 +23,13 @@ import {
   peakLines,
   type UnitMode,
 } from "./format";
+import { resolveAutostart } from "./autostart";
+import { windowHistory, topInterfaces } from "./dashboard";
+import { check } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
+import pkg from "../package.json";
+
+const APP_VERSION = (pkg as { version: string }).version;
 
 const win = getCurrentWindow();
 
@@ -56,9 +63,12 @@ interface PollResult {
   cumulative_rx: number;
   cumulative_tx: number;
   interfaces: string[];
+  interface_stats: { name: string; rx: number; tx: number }[];
   history: DayEntry[];
   today: string;
 }
+
+type Mode = "compact" | "panel" | "dashboard";
 
 interface Settings {
   unitMode: UnitMode;
@@ -68,14 +78,17 @@ interface Settings {
   alwaysOnTop: boolean;
   clickThrough: boolean;
   autostart: boolean;
-  expanded: boolean;
+  autostartChosen?: boolean;
+  autoUpdate: boolean;
+  mode: Mode;
   tab: "stats" | "settings";
   quotaGb: number; // 0 = quota monitoring off
   quotaCycleDay: number; // 1..28
 }
 
-const COMPACT = { w: 292, h: 136 };
-const EXPANDED = { w: 392, h: 600 };
+const COMPACT = { w: 300, h: 186 };
+const PANEL = { w: 360, h: 700 };
+const DASHBOARD = { w: 920, h: 640 };
 const SETTINGS_KEY = "netmonitor.settings.v2";
 const POS_KEY = "netmonitor.position.v1";
 const MAX_SAMPLES = 110;
@@ -88,7 +101,8 @@ const defaults: Settings = {
   alwaysOnTop: true,
   clickThrough: false,
   autostart: false,
-  expanded: false,
+  autoUpdate: true,
+  mode: "compact",
   tab: "stats",
   quotaGb: 0,
   quotaCycleDay: 1,
@@ -100,6 +114,12 @@ try {
   if (raw) settings = { ...defaults, ...(JSON.parse(raw) as Partial<Settings>) };
 } catch {
   /* keep defaults */
+}
+// Migrate pre-mode saves (expanded:boolean) to the new mode field.
+if (!(settings as { mode?: Mode }).mode) {
+  settings.mode = (settings as unknown as { expanded?: boolean }).expanded
+    ? "panel"
+    : "compact";
 }
 function saveSettings() {
   try {
@@ -114,11 +134,15 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const pill = $("pill");
 const compactEl = $("compact");
 const expandedEl = $("expanded");
+const dashboardEl = $("dashboard");
 const graph = $("graph") as HTMLCanvasElement;
-const ctx2d = graph.getContext("2d")!;
+const panelGraphEl = $("panelGraph") as HTMLCanvasElement;
+const dashGraphEl = $("dashGraph") as HTMLCanvasElement;
+const sideGraphEl = $("sideGraph") as HTMLCanvasElement;
+const historyChartEl = $("historyChart") as HTMLCanvasElement;
 const downVal = $("downVal"), downUnit = $("downUnit");
 const upVal = $("upVal"), upUnit = $("upUnit");
-const todayTotals = $("todayTotals"), axisMax = $("axisMax"), ifaceName = $("ifaceName");
+const ifaceName = $("ifaceName");
 const btnLock = $("btnLock") as HTMLButtonElement;
 const btnExpand = $("btnExpand") as HTMLButtonElement;
 const btnCollapse = $("btnCollapse") as HTMLButtonElement;
@@ -126,6 +150,13 @@ const historyList = $("historyList");
 const sessionInfo = $("sessionInfo");
 const toastEl = $("toast");
 const ctxMenu = $("ctxMenu");
+// dashboard refs
+const ifaceListEl = $("ifaceList");
+const ifaceSearchEl = $("ifaceSearch") as HTMLInputElement;
+let lastHistory: DayEntry[] = [];
+let lastIfaceStats: { name: string; rx: number; tx: number }[] = [];
+let histOffset = 0;
+let ifaceListSig = "";
 
 // Formatting helpers live in ./format.ts (unit-tested in tests/format.test.ts).
 
@@ -162,89 +193,172 @@ pill.addEventListener("contextmenu", (e) => {
   ctxMenu.hidden = false;
 });
 
-// ─────────────────────────── heartbeat graph ───────────────────────────
+// ─────────────────────────── mirrored bar graph ───────────────────────────
+// macOS reference style: sent (upload) = pink bars UP, received (download)
+// = blue bars DOWN, on light track columns, newest at the right edge.
 const samples: { d: number; u: number }[] = [];
 let graphScale = 1024; // bytes/sec currently shown at half-height
 
-function drawGraph() {
-  const w = graph.clientWidth;
-  const h = graph.clientHeight;
-  if (w === 0 || h === 0) return;
+const UP_COLOR = "#f04e8b";
+const DOWN_COLOR = "#0a84ff";
+
+function rr(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  g.beginPath();
+  g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
+}
+
+function drawMirroredBars(canvas: HTMLCanvasElement) {
+  const cw = canvas.clientWidth;
+  const ch = canvas.clientHeight;
+  if (cw === 0 || ch === 0) return;
   const dpr = window.devicePixelRatio || 1;
-  const W = Math.round(w * dpr);
-  const H = Math.round(h * dpr);
-  if (graph.width !== W || graph.height !== H) {
-    graph.width = W;
-    graph.height = H;
+  const W = Math.round(cw * dpr);
+  const H = Math.round(ch * dpr);
+  if (canvas.width !== W || canvas.height !== H) {
+    canvas.width = W;
+    canvas.height = H;
   }
-  const g = ctx2d;
+  const g = canvas.getContext("2d")!;
   g.clearRect(0, 0, W, H);
 
-  let peak = 1024;
-  for (const s of samples) peak = Math.max(peak, s.d, s.u);
-  // Grow instantly, decay gently so the heartbeat stays readable.
-  graphScale = peak > graphScale ? peak : Math.max(peak, graphScale * 0.985);
-  const maxLabel = fmtRate(graphScale, settings.unitMode);
-  axisMax.textContent = `${maxLabel.value} ${maxLabel.unit}`;
+  const mid = H / 2;
+  const half = H / 2 - 3 * dpr;
+  const colW = W / MAX_SAMPLES;
+  const barW = Math.max(2 * dpr, colW * 0.62);
+  const xFor = (i: number) => W - (MAX_SAMPLES - i) * colW + (colW - barW) / 2;
 
-  // faint horizontal gridlines (¼, ½, ¾ of scale)
-  g.strokeStyle = "rgba(125,211,252,0.13)";
-  g.lineWidth = Math.max(1, dpr * 0.6);
-  g.setLineDash([3 * dpr, 5 * dpr]);
-  for (const f of [0.25, 0.5, 0.75]) {
-    const y = H - f * (H - 3 * dpr);
-    g.beginPath();
-    g.moveTo(0, y);
-    g.lineTo(W, y);
-    g.stroke();
-  }
-  g.setLineDash([]);
-
-  // Blue-inspiration style: both series anchored to the bottom baseline.
-  // Download = cyan filled waveform; upload = pink line/fill drawn on top.
-  const drawSeries = (
-    key: "d" | "u",
-    stroke: string,
-    fillTop: string,
-    fillBottom: string,
-    lineWidth: number,
-  ) => {
-    if (samples.length < 2) return;
-    const step = W / (MAX_SAMPLES - 1);
-    const x0 = W - (samples.length - 1) * step;
-    const xEnd = x0 + (samples.length - 1) * step;
-    const yOf = (v: number) => H - Math.min(1, v / graphScale) * (H - 3 * dpr);
-    const grad = g.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, fillTop);
-    grad.addColorStop(1, fillBottom);
-    g.beginPath();
-    samples.forEach((s, i) => {
-      const x = x0 + i * step;
-      const y = yOf(s[key]);
-      if (i === 0) g.moveTo(x, y);
-      else g.lineTo(x, y);
-    });
-    g.strokeStyle = stroke;
-    g.lineWidth = lineWidth * dpr;
-    g.lineJoin = "round";
-    g.lineCap = "round";
-    g.stroke();
-    g.lineTo(xEnd, H);
-    g.lineTo(x0, H);
-    g.closePath();
-    g.fillStyle = grad;
+  // track columns
+  g.fillStyle = "rgba(0,0,0,0.055)";
+  for (let i = 0; i < MAX_SAMPLES; i++) {
+    rr(g, xFor(i), 2.5 * dpr, barW, H - 5 * dpr, barW / 2);
     g.fill();
-  };
+  }
+  // bars (oldest sample at left when full; right-aligned while filling)
+  const n = samples.length;
+  for (let i = 0; i < n; i++) {
+    const s = samples[i];
+    const x = xFor(MAX_SAMPLES - n + i);
+    const uh = Math.min(1, s.u / graphScale) * half;
+    if (uh > 0.5 * dpr) {
+      const grad = g.createLinearGradient(0, mid - uh, 0, mid);
+      grad.addColorStop(0, "#ff7eb0");
+      grad.addColorStop(1, UP_COLOR);
+      g.fillStyle = grad;
+      rr(g, x, mid - uh, barW, uh, barW / 2);
+      g.fill();
+    }
+    const dh = Math.min(1, s.d / graphScale) * half;
+    if (dh > 0.5 * dpr) {
+      const grad = g.createLinearGradient(0, mid, 0, mid + dh);
+      grad.addColorStop(0, DOWN_COLOR);
+      grad.addColorStop(1, "#3da9ff");
+      g.fillStyle = grad;
+      rr(g, x, mid, barW, dh, barW / 2);
+      g.fill();
+    }
+  }
+  // centre line
+  g.fillStyle = "rgba(0,0,0,0.14)";
+  g.fillRect(0, mid - 0.5 * dpr, W, Math.max(1, dpr));
+}
 
-  drawSeries("d", "#22d3ee", "rgba(34,211,238,0.45)", "rgba(34,211,238,0.04)", 1.9);
-  drawSeries("u", "#fb7185", "rgba(251,113,133,0.30)", "rgba(251,113,133,0.03)", 1.6);
-  // baseline
-  g.strokeStyle = "rgba(125,211,252,0.35)";
-  g.lineWidth = Math.max(1, dpr * 0.7);
-  g.beginPath();
-  g.moveTo(0, H - 0.5);
-  g.lineTo(W, H - 0.5);
-  g.stroke();
+function drawGraphs() {
+  let peak = 1024;
+  let maxU = 0;
+  let maxD = 0;
+  for (const s of samples) {
+    peak = Math.max(peak, s.d, s.u);
+    maxU = Math.max(maxU, s.u);
+    maxD = Math.max(maxD, s.d);
+  }
+  // Grow instantly, decay gently so the graph stays readable.
+  graphScale = peak > graphScale ? peak : Math.max(peak, graphScale * 0.985);
+
+  drawMirroredBars(graph);
+  drawMirroredBars(panelGraphEl);
+  drawMirroredBars(dashGraphEl);
+  drawMirroredBars(sideGraphEl);
+  drawHistoryChart();
+
+  const uf = fmtRate(maxU, settings.unitMode);
+  const df = fmtRate(maxD, settings.unitMode);
+  for (const id of ["upPeak", "panelUpPeak", "dashUpPeak"]) {
+    $(id).textContent = `↑ ${uf.value} ${uf.unit}`;
+  }
+  for (const id of ["downPeak", "panelDownPeak", "dashDownPeak"]) {
+    $(id).textContent = `↓ ${df.value} ${df.unit}`;
+  }
+}
+
+function drawHistoryChart() {
+  const canvas = historyChartEl;
+  if (!canvas.clientWidth) return;
+  const w = windowHistory(lastHistory, histOffset, 14);
+  $("histSentTotal").textContent = fmtTotal(w.upTotal);
+  $("histRecvTotal").textContent = fmtTotal(w.downTotal);
+  $("histRangeLabel").textContent = histOffset === 0 ? "Last 14 days" : "Earlier days";
+  ($("histPrev") as HTMLButtonElement).disabled = !w.hasOlder;
+  ($("histNext") as HTMLButtonElement).disabled = !w.hasNewer;
+
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.round(canvas.clientWidth * dpr);
+  const H = Math.round(canvas.clientHeight * dpr);
+  if (canvas.width !== W || canvas.height !== H) {
+    canvas.width = W;
+    canvas.height = H;
+  }
+  const g = canvas.getContext("2d")!;
+  g.clearRect(0, 0, W, H);
+  const days = [...w.days].reverse(); // oldest left → newest right
+  if (days.length === 0) {
+    g.fillStyle = "rgba(0,0,0,0.35)";
+    g.font = `${12 * dpr}px system-ui`;
+    g.textAlign = "center";
+    g.fillText("No history yet", W / 2, H / 2);
+    return;
+  }
+  const labelH = 17 * dpr;
+  const chartH = H - labelH;
+  const mid = chartH * 0.46;
+  const halfUp = mid - 3 * dpr;
+  const halfDown = chartH - mid - 3 * dpr;
+  let maxV = 1;
+  for (const d of days) maxV = Math.max(maxV, d.rx, d.tx);
+  const slots = 14;
+  const slotW = W / slots;
+  const barW = Math.max(2 * dpr, slotW * 0.58);
+  // track columns
+  g.fillStyle = "rgba(0,0,0,0.05)";
+  for (let i = 0; i < slots; i++) {
+    rr(g, i * slotW + (slotW - barW) / 2, 2 * dpr, barW, chartH - 4 * dpr, barW / 2);
+    g.fill();
+  }
+  const firstSlot = slots - days.length;
+  days.forEach((d, i) => {
+    const x = (firstSlot + i) * slotW + (slotW - barW) / 2;
+    const uh = Math.min(1, d.tx / maxV) * halfUp;
+    if (uh > 0.5 * dpr) {
+      g.fillStyle = UP_COLOR;
+      rr(g, x, mid - uh, barW, uh, barW / 2);
+      g.fill();
+    }
+    const dh = Math.min(1, d.rx / maxV) * halfDown;
+    if (dh > 0.5 * dpr) {
+      g.fillStyle = DOWN_COLOR;
+      rr(g, x, mid, barW, dh, barW / 2);
+      g.fill();
+    }
+    if (slotW > 26 * dpr) {
+      const [y, m, dd] = d.date.split("-").map(Number);
+      const wd = new Date(y, m - 1, dd).toLocaleDateString(undefined, { weekday: "short" });
+      g.fillStyle = d.is_today ? "rgba(0,0,0,0.75)" : "rgba(0,0,0,0.4)";
+      g.font = `${d.is_today ? 700 : 400} ${9.5 * dpr}px system-ui`;
+      g.textAlign = "center";
+      g.fillText(wd, (firstSlot + i) * slotW + slotW / 2, H - 4 * dpr);
+    }
+  });
+  g.fillStyle = "rgba(0,0,0,0.14)";
+  g.fillRect(0, mid - 0.5 * dpr, W, Math.max(1, dpr));
 }
 
 // ─────────────────────────── polling ───────────────────────────
@@ -264,7 +378,9 @@ async function pollOnce() {
 
   samples.push({ d: r.down_bps, u: r.up_bps });
   if (samples.length > MAX_SAMPLES) samples.shift();
-  drawGraph();
+  lastHistory = r.history;
+  lastIfaceStats = r.interface_stats;
+  drawGraphs();
 
   const d = fmtRate(r.down_bps, settings.unitMode);
   const u = fmtRate(r.up_bps, settings.unitMode);
@@ -272,8 +388,8 @@ async function pollOnce() {
   downUnit.textContent = d.unit;
   upVal.textContent = u.value;
   upUnit.textContent = u.unit;
-
-  todayTotals.textContent = `Today ↓ ${fmtTotal(r.today_rx)}  ↑ ${fmtTotal(r.today_tx)}`;
+  $("dashDownRate").textContent = `${d.value} ${d.unit}`;
+  $("dashUpRate").textContent = `${u.value} ${u.unit}`;
 
   // expanded stats
   $("todayDown").textContent = fmtTotal(r.today_rx);
@@ -297,29 +413,54 @@ async function pollOnce() {
   $("allTotal").textContent = fmtTotal(r.all_rx + r.all_tx);
   $("allDetail").textContent = `↓ ${fmtTotal(r.all_rx)}  ↑ ${fmtTotal(r.all_tx)}`;
 
-  const quotaCard = $("quotaCard");
   const quotaPctEl = $("quotaPct");
-  if (r.quota_total_bytes > 0 && r.quota_pct != null) {
-    const pct = Math.max(0, r.quota_pct);
+  const hasQuota = r.quota_total_bytes > 0 && r.quota_pct != null;
+  $("peakTile").hidden = hasQuota;
+  $("quotaTile").hidden = !hasQuota;
+  if (hasQuota) {
+    const pct = Math.max(0, r.quota_pct as number);
     const used = r.quota_used_rx + r.quota_used_tx;
     const remaining = Math.max(0, r.quota_total_bytes - used);
-    quotaCard.hidden = false;
-    $("quotaPctBig").textContent = `${Math.round(pct)}%`;
-    ($("quotaBarFill") as HTMLElement).style.width = `${Math.min(100, pct).toFixed(1)}%`;
-    $("quotaDetail").textContent =
+    const detail =
       `Used ${fmtTotal(used)} of ${fmtTotal(r.quota_total_bytes)} · ${fmtTotal(remaining)} left this cycle`;
+    $("quotaPctBig").textContent = `${Math.round(pct)}%`;
+    const qd = $("quotaDetail");
+    qd.hidden = false;
+    qd.textContent = detail;
     quotaPctEl.textContent = `Quota ${Math.round(pct)}%`;
     quotaPctEl.classList.toggle("warn", pct >= 80);
+    $("dashQuota").hidden = false;
+    ($("dashQuotaFill") as HTMLElement).style.width = `${Math.min(100, pct).toFixed(1)}%`;
+    $("dashQuotaDetail").textContent = detail;
   } else {
-    quotaCard.hidden = true;
+    $("quotaDetail").hidden = true;
     quotaPctEl.textContent = "";
     quotaPctEl.classList.remove("warn");
+    $("dashQuota").hidden = true;
   }
 
   const uptimeMin = Math.max(0, Math.floor((Date.now() - sessionStart.getTime()) / 60000));
-  sessionInfo.textContent =
+  const sessionText =
     `Session since ${sessionStart.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` +
     ` · up ${uptimeMin}m · since boot ↓ ${fmtTotal(r.cumulative_rx)} ↑ ${fmtTotal(r.cumulative_tx)}`;
+  sessionInfo.textContent = sessionText;
+  $("dashSession").textContent = sessionText;
+
+  // dashboard summary + sidebar
+  $("dashSentTotal").textContent = fmtTotal(r.today_tx);
+  $("dashRecvTotal").textContent = fmtTotal(r.today_rx);
+  $("sideUp").textContent = fmtTotal(r.today_tx);
+  $("sideDown").textContent = fmtTotal(r.today_rx);
+  $("sumUpToday").textContent = fmtTotal(r.today_tx);
+  $("sumDownToday").textContent = fmtTotal(r.today_rx);
+  $("sumUpToday2").textContent = fmtTotal(r.today_tx);
+  $("sumDownToday2").textContent = fmtTotal(r.today_rx);
+  $("sumMonth").textContent = fmtTotal(r.month_rx + r.month_tx);
+  $("sumYear").textContent = fmtTotal(r.year_rx + r.year_tx);
+  $("sumAll").textContent = fmtTotal(r.all_rx + r.all_tx);
+  $("sumCounts").textContent = `${r.interfaces.length} adapters monitored`;
+  renderTopInterfaces();
+  renderIfaceList(false);
 
   // interface list (preserve selection; fall back to "all" if it vanished)
   const have = new Set(r.interfaces);
@@ -336,7 +477,66 @@ async function pollOnce() {
   ifaceName.textContent =
     settings.interface === "all" ? "All interfaces" : settings.interface;
 
-  renderHistory(r.history, r.quota_total_bytes > 0 ? 5 : 8);
+  renderHistory(r.history, 5);
+}
+
+function esc(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+}
+
+function renderTopInterfaces() {
+  const top = topInterfaces(lastIfaceStats, 3);
+  $("topInterfaces").innerHTML = top.length
+    ? top
+        .map(
+          (i) =>
+            `<div class="topiface"><div class="tname">${esc(i.name)}</div>` +
+            `<div class="tvals">↓ ${fmtTotal(i.rx)} down · ↑ ${fmtTotal(i.tx)} up</div></div>`,
+        )
+        .join("")
+    : `<p class="hint">No interfaces detected</p>`;
+}
+
+function renderIfaceList(force: boolean) {
+  if (settings.mode !== "dashboard") return;
+  const query = ifaceSearchEl.value.trim().toLowerCase();
+  const sig =
+    `${query}|${settings.interface}|${Math.floor(Date.now() / 60000)}|` +
+    lastIfaceStats.map((i) => i.name).join(",");
+  if (!force && sig === ifaceListSig) return;
+  ifaceListSig = sig;
+  const filtered = lastIfaceStats.filter(
+    (i) => !query || i.name.toLowerCase().includes(query),
+  );
+  const maxTotal = Math.max(1, ...lastIfaceStats.map((i) => i.rx + i.tx));
+  ifaceListEl.innerHTML = filtered.length
+    ? filtered
+        .map((i) => {
+          const dw = ((i.rx / maxTotal) * 100).toFixed(1);
+          const uw = ((i.tx / maxTotal) * 100).toFixed(1);
+          const sel = i.name === settings.interface ? " selected" : "";
+          return `<div class="ifaceitem${sel}" data-name="${esc(i.name).replace(/"/g, "&quot;")}">` +
+            `<div class="iname">${esc(i.name)}</div>` +
+            `<div class="ivals">↓ ${fmtTotal(i.rx)} · ↑ ${fmtTotal(i.tx)}</div>` +
+            `<div class="minibar"><span class="bd" style="width:${dw}%"></span><span class="bu" style="width:${uw}%"></span></div></div>`;
+        })
+        .join("")
+    : `<p class="hint" style="padding:4px 6px">No interfaces match</p>`;
+  ifaceListEl.querySelectorAll(".ifaceitem").forEach((el) => {
+    el.addEventListener("click", () => {
+      selectInterface((el as HTMLElement).dataset.name ?? "all");
+    });
+  });
+}
+
+function selectInterface(v: string) {
+  settings.interface = v;
+  saveSettings();
+  samples.length = 0;
+  graphScale = 1024;
+  ifaceName.textContent = v === "all" ? "All interfaces" : v;
+  ifaceListSig = "";
+  void pollOnce();
 }
 
 function renderHistory(history: DayEntry[], count: number) {
@@ -383,33 +583,56 @@ async function clampIntoWorkArea(targetWLogical: number, targetHLogical: number)
   }
 }
 
-async function setExpanded(expanded: boolean, tab: "stats" | "settings" = settings.tab) {
-  settings.expanded = expanded;
+async function fitSize(w: number, h: number): Promise<{ w: number; h: number }> {
+  try {
+    const sf = await win.scaleFactor();
+    const m = await currentMonitor();
+    if (!m) return { w, h };
+    return {
+      w: Math.max(220, Math.min(w, m.workArea.size.width / sf - 16)),
+      h: Math.max(160, Math.min(h, m.workArea.size.height / sf - 16)),
+    };
+  } catch {
+    return { w, h };
+  }
+}
+
+async function setMode(mode: Mode, tab: "stats" | "settings" = settings.tab) {
+  settings.mode = mode;
   settings.tab = tab;
   saveSettings();
+  pill.dataset.mode = mode;
 
-  compactEl.hidden = expanded;
-  expandedEl.hidden = !expanded;
-  $("tabStats").classList.toggle("active", tab === "stats");
-  $("tabSettings").classList.toggle("active", tab === "settings");
-  $("paneStats").hidden = tab !== "stats";
-  $("paneSettings").hidden = tab !== "settings";
+  compactEl.hidden = mode !== "compact";
+  expandedEl.hidden = mode !== "panel";
+  dashboardEl.hidden = mode !== "dashboard";
+  if (mode === "panel") {
+    $("tabStats").classList.toggle("active", tab === "stats");
+    $("tabSettings").classList.toggle("active", tab === "settings");
+    $("paneStats").hidden = tab !== "stats";
+    $("paneSettings").hidden = tab !== "settings";
+  }
 
-  const size = expanded ? EXPANDED : COMPACT;
-  if (expanded) await clampIntoWorkArea(size.w, size.h);
+  const target = mode === "compact" ? COMPACT : mode === "panel" ? PANEL : DASHBOARD;
+  const size = await fitSize(target.w, target.h);
+  await clampIntoWorkArea(size.w, size.h);
   try {
     await win.setSize(new LogicalSize(size.w, size.h));
   } catch {
     /* ignore */
   }
-  drawGraph();
+  if (mode === "dashboard") {
+    ifaceListSig = "";
+    renderIfaceList(true);
+  }
+  drawGraphs();
 }
 
 // ─────────────────────────── click-through ───────────────────────────
 async function setClickThrough(on: boolean, opts: { warn?: boolean } = {}) {
   settings.clickThrough = on;
   saveSettings();
-  btnLock.classList.toggle("on", on);
+  document.querySelectorAll(".lockbtn").forEach((b) => b.classList.toggle("on", on));
   ($("optClickThrough") as HTMLInputElement).checked = on;
   try {
     await invoke("set_click_through", { enabled: on });
@@ -434,13 +657,45 @@ function makeDraggable(bar: HTMLElement) {
 }
 makeDraggable($("dragbar"));
 makeDraggable($("dragbar2"));
-$("dragbar").addEventListener("dblclick", () => void setExpanded(!settings.expanded));
+makeDraggable($("dragbar3"));
+$("dragbar").addEventListener("dblclick", () =>
+  void setMode(settings.mode === "compact" ? "panel" : "compact"),
+);
 
-btnExpand.addEventListener("click", () => void setExpanded(true, "stats"));
-btnCollapse.addEventListener("click", () => void setExpanded(false));
+btnExpand.addEventListener("click", () => void setMode("panel", "stats"));
+btnCollapse.addEventListener("click", () => void setMode("compact"));
 btnLock.addEventListener("click", () => void setClickThrough(!settings.clickThrough));
-$("tabStats").addEventListener("click", () => void setExpanded(true, "stats"));
-$("tabSettings").addEventListener("click", () => void setExpanded(true, "settings"));
+$("tabStats").addEventListener("click", () => void setMode("panel", "stats"));
+$("tabSettings").addEventListener("click", () => void setMode("panel", "settings"));
+
+// dashboard wiring
+$("btnDashboard").addEventListener("click", () => void setMode("dashboard"));
+$("dashSettings").addEventListener("click", () => void setMode("panel", "settings"));
+$("dashLock").addEventListener("click", () => void setClickThrough(!settings.clickThrough));
+$("dotRed").addEventListener("click", () => void setMode("compact"));
+$("dotYellow").addEventListener("click", () => void setMode("panel", "stats"));
+$("dotGreen").addEventListener("click", async () => {
+  settings.alwaysOnTop = !settings.alwaysOnTop;
+  optOnTop.checked = settings.alwaysOnTop;
+  saveSettings();
+  await win.setAlwaysOnTop(settings.alwaysOnTop).catch(() => undefined);
+  syncDotGreen();
+});
+$("histPrev").addEventListener("click", () => {
+  histOffset += 14;
+  drawHistoryChart();
+});
+$("histNext").addEventListener("click", () => {
+  histOffset = Math.max(0, histOffset - 14);
+  drawHistoryChart();
+});
+ifaceSearchEl.addEventListener("input", () => {
+  ifaceListSig = "";
+  renderIfaceList(true);
+});
+function syncDotGreen() {
+  $("dotGreen").classList.toggle("off", !settings.alwaysOnTop);
+}
 
 // ── custom dropdowns (native <select> popups render white/unreadable) ──
 type DdOption = { value: string; label: string };
@@ -502,14 +757,7 @@ const ifaceDropdown = buildDropdown(
   "ifaceDropdown",
   () => ifaceOptions,
   () => settings.interface,
-  (v) => {
-    settings.interface = v;
-    saveSettings();
-    samples.length = 0;
-    graphScale = 1024;
-    ifaceName.textContent = v === "all" ? "All interfaces" : v;
-    void pollOnce();
-  },
+  (v) => selectInterface(v),
 );
 const intervalDropdown = buildDropdown(
   "intervalDropdown",
@@ -569,6 +817,7 @@ optOnTop.addEventListener("change", () => {
   settings.alwaysOnTop = optOnTop.checked;
   saveSettings();
   void win.setAlwaysOnTop(settings.alwaysOnTop).catch(() => undefined);
+  syncDotGreen();
 });
 
 const optAutostart = $("optAutostart") as HTMLInputElement;
@@ -577,6 +826,7 @@ optAutostart.addEventListener("change", async () => {
     if (optAutostart.checked) await autostartEnable();
     else await autostartDisable();
     settings.autostart = optAutostart.checked;
+    settings.autostartChosen = true;
     saveSettings();
     toast(optAutostart.checked ? "NetMonitor will start with your system." : "Start-with-system disabled.");
   } catch {
@@ -610,6 +860,66 @@ quotaGbInput.addEventListener("change", () => {
 });
 
 
+// ── auto-update (checks GitHub Releases; downloads, installs, restarts) ──
+function setUpdateStatus(msg: string) {
+  $("updateStatus").textContent = msg;
+}
+
+let updateInProgress = false;
+async function runUpdateCheck(manual: boolean) {
+  if (updateInProgress) return;
+  updateInProgress = true;
+  setUpdateStatus("Checking for updates…");
+  try {
+    const update = await check({ timeout: 30_000 });
+    if (!update) {
+      setUpdateStatus(`Up to date (v${APP_VERSION})`);
+      if (manual) toast(`You're up to date (v${APP_VERSION}).`);
+      return;
+    }
+    setUpdateStatus(`v${update.version} available — downloading…`);
+    toast(`Update ${update.version} available — downloading…`, 6000);
+    let total = 0;
+    let downloaded = 0;
+    await update.downloadAndInstall((ev) => {
+      if (ev.event === "Started") {
+        total = ev.data.contentLength ?? 0;
+      } else if (ev.event === "Progress") {
+        downloaded += ev.data.chunkLength;
+        if (total > 0) {
+          setUpdateStatus(
+            `Downloading v${update.version}… ${Math.round((downloaded / total) * 100)}%`,
+          );
+        }
+      } else if (ev.event === "Finished") {
+        setUpdateStatus("Installed — restarting…");
+      }
+    });
+    toast("Update installed — restarting NetMonitor…", 4000);
+    setTimeout(() => {
+      void relaunch().catch(() => undefined);
+    }, 1500);
+  } catch {
+    setUpdateStatus("Update check failed (offline?)");
+    if (manual) toast("Update check failed — check your connection and try again.");
+  } finally {
+    updateInProgress = false;
+  }
+}
+
+const optAutoUpdate = $("optAutoUpdate") as HTMLInputElement;
+optAutoUpdate.addEventListener("change", () => {
+  settings.autoUpdate = optAutoUpdate.checked;
+  saveSettings();
+  setUpdateStatus(
+    settings.autoUpdate
+      ? "Auto-update on — checks shortly after launch."
+      : "Auto-update off — use Check now below.",
+  );
+});
+$("btnCheckUpdate").addEventListener("click", () => void runUpdateCheck(true));
+$("versionLine").textContent = `NetMonitor v${APP_VERSION} by Don PELY — GPL-3.0`;
+
 $("btnResetToday").addEventListener("click", async () => {
   try {
     await invoke("reset_today");
@@ -627,10 +937,13 @@ ctxMenu.addEventListener("click", async (e) => {
   if (!btn) return;
   switch (btn.dataset.act) {
     case "expand":
-      void setExpanded(true, "stats");
+      void setMode("panel", "stats");
+      break;
+    case "dashboard":
+      void setMode("dashboard");
       break;
     case "settings":
-      void setExpanded(true, "settings");
+      void setMode("panel", "settings");
       break;
     case "lock":
       void setClickThrough(!settings.clickThrough);
@@ -644,17 +957,25 @@ ctxMenu.addEventListener("click", async (e) => {
   }
 });
 
-window.addEventListener("resize", drawGraph);
+window.addEventListener("resize", drawGraphs);
 
 // ─────────────────────────── tray events ───────────────────────────
-void listen("netmonitor:expand", () => void setExpanded(true, "stats"));
-void listen("netmonitor:settings", () => void setExpanded(true, "settings"));
+void listen("netmonitor:expand", () => void setMode("panel", "stats"));
+void listen("netmonitor:dashboard", () => void setMode("dashboard"));
+void listen("netmonitor:settings", () => void setMode("panel", "settings"));
 void listen("netmonitor:stats-changed", () => void pollOnce());
+void listen<boolean>("netmonitor:autostart-changed", (e) => {
+  settings.autostart = e.payload === true;
+  settings.autostartChosen = true;
+  optAutostart.checked = settings.autostart;
+  saveSettings();
+});
+
 void listen<boolean>("netmonitor:click-through", (e) => {
   const on = e.payload === true;
   settings.clickThrough = on;
   saveSettings();
-  btnLock.classList.toggle("on", on);
+  document.querySelectorAll(".lockbtn").forEach((b) => b.classList.toggle("on", on));
   optClickThrough.checked = on;
   if (on) {
     toast(
@@ -679,13 +1000,31 @@ async function init() {
   optClickThrough.checked = false; // never start click-through; enable manually
   settings.clickThrough = false;
   saveSettings();
-  btnLock.classList.remove("on");
+  document.querySelectorAll(".lockbtn").forEach((b) => b.classList.remove("on"));
+  syncDotGreen();
+  // No taskbar button — tray icon only (config alone didn't apply on Windows).
+  await win.setSkipTaskbar(true).catch(() => undefined);
 
-  // real autostart state from the OS
+  // Auto-start: ON by default for new users (decided by resolveAutostart,
+  // which never overrides an explicit user choice made in UI or tray).
   try {
-    settings.autostart = await autostartIsEnabled();
-    optAutostart.checked = settings.autostart;
+    const osEnabled = await autostartIsEnabled();
+    const decision = resolveAutostart(osEnabled, settings.autostartChosen);
+    if (decision.enable) await autostartEnable();
+    settings.autostart = decision.autostart;
+    settings.autostartChosen = decision.chosen;
+    optAutostart.checked = decision.autostart;
     saveSettings();
+    if (decision.notify) {
+      setTimeout(
+        () =>
+          toast(
+            "NetMonitor will now start automatically with Windows. Turn this off anytime in Settings or the tray menu.",
+            6500,
+          ),
+        1500,
+      );
+    }
   } catch {
     optAutostart.checked = settings.autostart;
   }
@@ -738,11 +1077,22 @@ async function init() {
   if (settings.alwaysOnTop !== true) {
     await win.setAlwaysOnTop(settings.alwaysOnTop).catch(() => undefined);
   }
-  if (settings.expanded) await setExpanded(true, settings.tab);
+  await setMode(settings.mode, settings.tab);
 
   restartPolling();
   await pollOnce();
-  drawGraph();
+  drawGraphs();
+
+  // Auto-update: quiet startup check (announces itself only if an update exists).
+  ($("optAutoUpdate") as HTMLInputElement).checked = settings.autoUpdate;
+  setUpdateStatus(
+    settings.autoUpdate
+      ? "Auto-update on — checks shortly after launch."
+      : "Auto-update off — use Check now below.",
+  );
+  if (settings.autoUpdate) {
+    setTimeout(() => void runUpdateCheck(false), 4000);
+  }
 }
 
 void init();
