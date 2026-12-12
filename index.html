@@ -51,6 +51,10 @@
           <span id="todayLine" title="Total data today (download + upload)">Σ <b id="todayTotalVal">0</b> <span id="todayTotalUnit">B</span> today</span>
           <span id="quotaPct" class="quotapill" title="Share of your internet quota used this cycle"></span>
         </footer>
+        <div class="footsub">
+          <span id="todaySplit">↓ 0 B · ↑ 0 B</span>
+          <span id="todayPeakMini"></span>
+        </div>
       </section>
 
       <!-- ══════════ CONTROL-CENTER PANEL ══════════ -->
@@ -124,6 +128,20 @@
           <h3 class="sect">Daily history</h3>
           <div id="historyList" class="history"></div>
           <p class="hint" id="sessionInfo">Session —</p>
+          <div class="paneltoolbar">
+            <button id="tbDashboard" class="tbtn" title="Open dashboard" aria-label="Open dashboard">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+            </button>
+            <button id="tbLock" class="tbtn lockbtn" title="Click-through lock (unlock: Ctrl+Alt+M)" aria-label="Toggle click-through lock">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            </button>
+            <button id="tbAutostart" class="tbtn" title="Auto-start with system" aria-label="Toggle auto-start">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
+            </button>
+            <button id="tbQuit" class="tbtn danger" title="Quit NetMonitor" aria-label="Quit">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
         </div>
 
         <div id="paneSettings" class="pane" hidden>

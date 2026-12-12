@@ -21,6 +21,8 @@ import {
   fmtTotal,
   fmtTotalParts,
   peakLines,
+  splitLine,
+  peakMiniLine,
   type UnitMode,
 } from "./format";
 import { resolveAutostart } from "./autostart";
@@ -86,8 +88,8 @@ interface Settings {
   quotaCycleDay: number; // 1..28
 }
 
-const COMPACT = { w: 300, h: 186 };
-const PANEL = { w: 360, h: 700 };
+const COMPACT = { w: 312, h: 232 };
+const PANEL = { w: 360, h: 740 };
 const DASHBOARD = { w: 920, h: 640 };
 const SETTINGS_KEY = "netmonitor.settings.v2";
 const POS_KEY = "netmonitor.position.v1";
@@ -405,6 +407,8 @@ async function pollOnce() {
   const tot = fmtTotalParts(r.today_rx + r.today_tx);
   $("todayTotalVal").textContent = tot.value;
   $("todayTotalUnit").textContent = tot.unit;
+  $("todaySplit").textContent = splitLine(r.today_rx, r.today_tx);
+  $("todayPeakMini").textContent = peakMiniLine(r.today_peak_rx, settings.unitMode);
 
   $("monthTotal").textContent = fmtTotal(r.month_rx + r.month_tx);
   $("monthDetail").textContent = `↓ ${fmtTotal(r.month_rx)}  ↑ ${fmtTotal(r.month_tx)}`;
@@ -821,19 +825,29 @@ optOnTop.addEventListener("change", () => {
 });
 
 const optAutostart = $("optAutostart") as HTMLInputElement;
-optAutostart.addEventListener("change", async () => {
+function syncAutostartUI() {
+  optAutostart.checked = settings.autostart;
+  $("tbAutostart").classList.toggle("on-green", settings.autostart);
+}
+async function applyAutostartToggle(on: boolean) {
   try {
-    if (optAutostart.checked) await autostartEnable();
+    if (on) await autostartEnable();
     else await autostartDisable();
-    settings.autostart = optAutostart.checked;
+    settings.autostart = on;
     settings.autostartChosen = true;
     saveSettings();
-    toast(optAutostart.checked ? "NetMonitor will start with your system." : "Start-with-system disabled.");
+    syncAutostartUI();
+    toast(on ? "NetMonitor will start with your system." : "Start-with-system disabled.");
   } catch {
-    optAutostart.checked = !optAutostart.checked;
+    syncAutostartUI();
     toast("Could not change the start-with-system setting on this system.");
   }
-});
+}
+optAutostart.addEventListener("change", () => void applyAutostartToggle(optAutostart.checked));
+$("tbAutostart").addEventListener("click", () => void applyAutostartToggle(!settings.autostart));
+$("tbDashboard").addEventListener("click", () => void setMode("dashboard"));
+$("tbLock").addEventListener("click", () => void setClickThrough(!settings.clickThrough));
+$("tbQuit").addEventListener("click", () => void invoke("request_quit"));
 
 const optClickThrough = $("optClickThrough") as HTMLInputElement;
 optClickThrough.addEventListener("change", () => void setClickThrough(optClickThrough.checked));
@@ -967,7 +981,7 @@ void listen("netmonitor:stats-changed", () => void pollOnce());
 void listen<boolean>("netmonitor:autostart-changed", (e) => {
   settings.autostart = e.payload === true;
   settings.autostartChosen = true;
-  optAutostart.checked = settings.autostart;
+  syncAutostartUI();
   saveSettings();
 });
 
@@ -1013,7 +1027,7 @@ async function init() {
     if (decision.enable) await autostartEnable();
     settings.autostart = decision.autostart;
     settings.autostartChosen = decision.chosen;
-    optAutostart.checked = decision.autostart;
+    syncAutostartUI();
     saveSettings();
     if (decision.notify) {
       setTimeout(
@@ -1026,7 +1040,7 @@ async function init() {
       );
     }
   } catch {
-    optAutostart.checked = settings.autostart;
+    syncAutostartUI();
   }
 
   // restore saved position

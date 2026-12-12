@@ -51,6 +51,17 @@ export function peakLines(downBps: number, upBps: number, mode: UnitMode): [stri
   return [`↓ ${d.value} ${d.unit}`, `↑ ${u.value} ${u.unit}`];
 }
 
+/** Compact footer detail: "↓ 31 MB · ↑ 1.5 MB". */
+export function splitLine(rx: number, tx: number): string {
+  return `↓ ${fmtTotal(rx)} · ↑ ${fmtTotal(tx)}`;
+}
+
+/** Compact footer peak: "peak ↓ 16 MB/s". */
+export function peakMiniLine(peakRx: number, mode: UnitMode): string {
+  const f = fmtRate(peakRx, mode);
+  return `peak ↓ ${f.value} ${f.unit}`;
+}
+
 export function fmtDateShort(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return iso;

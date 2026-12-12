@@ -1,0 +1,180 @@
+/* team-design/tokens.css — NetMonitor macOS glass design tokens + core components.
+   Copy into a project, rename the --nm- prefix if desired, and build with these.
+   Companion docs: DESIGN-SYSTEM.md. Visual targets: screenshots/. */
+
+/* ── tokens ── */
+:root {
+  color-scheme: light;
+  --nm-op: 0.82;                       /* overall panel opacity (user-adjustable 0.25–1) */
+  --nm-down: #0a84ff;                  /* received / down / primary */
+  --nm-down-deep: #0066cc;
+  --nm-up: #f04e8b;                    /* sent / up */
+  --nm-up-deep: #c2255c;
+  --nm-green: #34c759;                 /* switch on / success */
+  --nm-red: #ff3b30;
+  --nm-text: #1d1d1f;
+  --nm-secondary: #55555c;             /* small text floor */
+  --nm-muted: #6e6e73;
+  --nm-faint: #7a7a80;                 /* axis labels only */
+  --nm-panel: rgb(242 242 245 / var(--nm-op));
+  --nm-card: rgb(255 255 255 / 0.68);
+  --nm-border: rgb(0 0 0 / 0.055);
+  --nm-radius-window: 24px;            /* dashboard/full windows: 18px */
+  --nm-radius-card: 18px;
+  --nm-radius-pill: 999px;
+  --nm-shadow-panel: 0 18px 44px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.75);
+  --nm-shadow-card: 0 1px 3px rgb(0 0 0 / 0.05), inset 0 1px 0 rgb(255 255 255 / 0.8);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ── panel (the window surface) ──
+   CRITICAL: inset positioning, never height:100vh + margins —
+   margins push the bottom corners outside the window (square-cut). */
+.nm-panel {
+  position: absolute;
+  inset: 4px;
+  border-radius: var(--nm-radius-window);
+  border: 1px solid rgb(0 0 0 / 0.08);
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / calc(var(--nm-op) * 0.55)), transparent 55%),
+    var(--nm-panel);
+  box-shadow: var(--nm-shadow-panel);
+  padding: 11px 13px 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: var(--nm-text);
+}
+.nm-panel[data-mode="dashboard"] { border-radius: 18px; }
+
+/* ── card ── */
+.nm-card {
+  background: var(--nm-card);
+  border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius-card);
+  box-shadow: var(--nm-shadow-card);
+  overflow: hidden; /* charts/pills never escape the rounded bounds */
+}
+
+/* ── tiles (icon + label + big value) ── */
+.nm-tile {
+  display: flex; align-items: center; gap: 9px;
+  background: var(--nm-card); border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius-card); padding: 10px 12px;
+  box-shadow: var(--nm-shadow-card);
+}
+.nm-tileicon {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 16px; font-weight: 800;
+}
+.nm-tileicon.blue  { background: linear-gradient(150deg, #3da9ff, #0a6cff); }
+.nm-tileicon.pink  { background: linear-gradient(150deg, #ff7eb0, #f04e8b); }
+.nm-tileicon.violet{ background: linear-gradient(150deg, #bf8fff, #8a5cf6); }
+.nm-tileicon.grey  { background: linear-gradient(150deg, #e9e9ee, #d9d9e0); color: #55555c; }
+.nm-tile label { display: block; font-size: 11px; color: var(--nm-secondary); }
+.nm-tile strong { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ── segmented control ── */
+.nm-segtabs {
+  display: flex; gap: 2px;
+  background: rgb(0 0 0 / 0.08); border-radius: 11px; padding: 2.5px;
+}
+.nm-segtabs button {
+  flex: 1; appearance: none; cursor: pointer; border: 0; border-radius: 9px;
+  background: transparent; color: #55555c;
+  font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 0;
+}
+.nm-segtabs button.active {
+  background: #fff; color: var(--nm-text);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.14);
+}
+
+/* ── iOS switch ── */
+.nm-switch { display: inline-flex; cursor: pointer; }
+.nm-switch input { display: none; }
+.nm-switch i {
+  position: relative; width: 46px; height: 27px; border-radius: 999px;
+  background: #e3e3e8; transition: background .18s;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.06);
+}
+.nm-switch i::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 23px; height: 23px;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.22);
+  transition: transform .18s;
+}
+.nm-switch input:checked + i { background: var(--nm-green); }
+.nm-switch input:checked + i::after { transform: translateX(19px); }
+
+/* ── direction pills (sent/received totals) ── */
+.nm-bigpill {
+  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  font-size: 12px; font-weight: 600;
+  border-radius: var(--nm-radius-pill); padding: 5px 12px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.nm-bigpill.up   { background: rgb(240 78 139 / 0.16); color: var(--nm-up-deep); }
+.nm-bigpill.down { background: rgb(10 132 255 / 0.15); color: var(--nm-down-deep); }
+.nm-bigpill b { font-size: 13px; }
+
+/* ── peak pills (inside chart corners) ── */
+.nm-peakpill {
+  position: absolute; right: 12px; z-index: 3; pointer-events: none;
+  font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  padding: 2px 8px; border-radius: var(--nm-radius-pill);
+}
+.nm-peakpill.up   { top: 8px;    background: rgb(240 78 139 / 0.16); color: var(--nm-up-deep); }
+.nm-peakpill.down { bottom: 8px; background: rgb(10 132 255 / 0.15); color: var(--nm-down-deep); }
+
+/* ── round icon buttons ── */
+.nm-iconbtn {
+  appearance: none; cursor: pointer;
+  width: 27px; height: 27px; border-radius: 50%;
+  border: 1px solid rgb(0 0 0 / 0.07);
+  background: rgb(255 255 255 / 0.72); color: #3a3a3c;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+.nm-iconbtn:hover { background: #fff; }
+.nm-iconbtn.on { background: var(--nm-down); color: #fff; border-color: transparent; }
+.nm-iconbtn.on-green { background: var(--nm-green); color: #fff; border-color: transparent; }
+
+/* ── traffic lights (full windows) ── */
+.nm-dot {
+  width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.14);
+}
+.nm-dot.red { background: #ff5f57; }
+.nm-dot.yellow { background: #febc2e; }
+.nm-dot.green { background: #28c840; }
+.nm-dot.off { opacity: 0.3; }
+
+/* ── custom dropdown (never native <select>) ── */
+.nm-dd { position: relative; }
+.nm-ddbtn {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 7px;
+  font: inherit; font-size: 12.5px; color: var(--nm-text);
+  background: rgb(255 255 255 / 0.78); border: 1px solid rgb(0 0 0 / 0.1);
+  border-radius: 9px; padding: 6px 10px; cursor: pointer; min-width: 148px;
+}
+.nm-ddlist {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 40;
+  width: 244px; max-height: 244px; overflow-y: auto;
+  background: rgb(255 255 255 / 0.97); border: 1px solid rgb(0 0 0 / 0.09);
+  border-radius: 12px; padding: 4px;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.22);
+  scrollbar-width: none;
+}
+.nm-ddlist::-webkit-scrollbar { display: none; }
+.nm-ddlist button {
+  display: block; width: 100%; text-align: left; appearance: none; cursor: pointer;
+  font: inherit; font-size: 12.5px; color: var(--nm-text);
+  background: transparent; border: 0; border-radius: 8px; padding: 6px 9px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nm-ddlist button:hover { background: #f0f6ff; }
+.nm-ddlist button.selected { background: #dceeff; color: var(--nm-down-deep); font-weight: 600; }
+
+/* ── hidden utility (mode switching) ── */
+.nm-panel [hidden] { display: none !important; }

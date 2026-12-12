@@ -8,6 +8,8 @@ import {
   fmtTotal,
   peakLines,
   fmtDateShort,
+  splitLine,
+  peakMiniLine,
 } from "../src/format.ts";
 
 test("fmtRate: zero bytes/s stays 0 B/s", () => {
@@ -58,4 +60,13 @@ test("peakLines: down and up peaks are separate one-line strings (no mid-unit wr
 
 test("fmtDateShort: ISO date renders as short local date", () => {
   assert.equal(fmtDateShort("2026-12-11"), "Dec 11");
+});
+
+test("splitLine: compact footer shows download and upload totals", () => {
+  assert.equal(splitLine(31 * 1024 * 1024, 1536 * 1024), "↓ 31 MB · ↑ 1.5 MB");
+});
+
+test("peakMiniLine: compact footer shows the download peak", () => {
+  assert.equal(peakMiniLine(16 * 1024 * 1024, "bytes"), "peak ↓ 16 MB/s");
+  assert.equal(peakMiniLine(0, "bytes"), "peak ↓ 0 B/s");
 });
