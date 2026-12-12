@@ -25,7 +25,14 @@ import {
   type UnitMode,
 } from "./format";
 import { resolveAutostart } from "./autostart";
-import { windowHistory, topInterfaces } from "./dashboard";
+import {
+  windowHistory,
+  topInterfaces,
+  clampMapView,
+  zoomMapAt,
+  worldToScreen,
+  type MapView,
+} from "./dashboard";
 import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import pkg from "../package.json";
@@ -88,9 +95,9 @@ interface Settings {
   quotaCycleDay: number; // 1..28
 }
 
-const COMPACT = { w: 312, h: 232 };
+const COMPACT = { w: 320, h: 252 };
 const PANEL = { w: 360, h: 790 };
-const DASHBOARD = { w: 920, h: 700 };
+const DASHBOARD = { w: 920, h: 740 };
 const SETTINGS_KEY = "netmonitor.settings.v2";
 const POS_KEY = "netmonitor.position.v1";
 const POSITIONS_KEY = "netmonitor.positions.v1";
@@ -182,6 +189,7 @@ let updateAvailableVersion: string | null = null;
 interface ConnEndpoint { ip: string; port: number; protocol: string; count: number }
 let lastConnections: ConnEndpoint[] = [];
 let lastConnAt = 0;
+let mapView: MapView = { scale: 1, tx: 0, ty: 0 };
 
 // Formatting helpers live in ./format.ts (unit-tested in tests/format.test.ts).
 
@@ -223,6 +231,7 @@ pill.addEventListener("contextmenu", (e) => {
 // = blue bars DOWN, on light track columns, newest at the right edge.
 const samples: { d: number; u: number }[] = [];
 let graphScale = 1024; // bytes/sec currently shown at half-height
+const hoverScrub = new Map<HTMLCanvasElement, number>();
 
 const UP_COLOR = "#f04e8b";
 const DOWN_COLOR = "#0a84ff";
@@ -301,6 +310,14 @@ function drawMirroredBars(canvas: HTMLCanvasElement, buckets = MAX_SAMPLES) {
       g.fill();
     }
   }
+  // hover scrubber outline (reference selection column)
+  const hb = hoverScrub.get(canvas);
+  if (hb != null && hb < bc) {
+    g.strokeStyle = "rgba(10,132,255,0.85)";
+    g.lineWidth = 1.6 * dpr;
+    rr(g, xFor(hb), 2 * dpr, barW, H - 4 * dpr, barW / 2);
+    g.stroke();
+  }
   // centre line
   g.fillStyle = "rgba(0,0,0,0.14)";
   g.fillRect(0, mid - 0.5 * dpr, W, Math.max(1, dpr));
@@ -318,9 +335,9 @@ function drawGraphs() {
   // Grow instantly, decay gently so the graph stays readable.
   graphScale = peak > graphScale ? peak : Math.max(peak, graphScale * 0.985);
 
-  drawMirroredBars(graph, 90);
-  drawMirroredBars(panelGraphEl, 28);
-  drawMirroredBars(dashGraphEl, 44);
+  drawMirroredBars(graph, 56);
+  drawMirroredBars(panelGraphEl, 24);
+  drawMirroredBars(dashGraphEl, 40);
   drawMirroredBars(sideGraphEl, 36);
   try {
     drawHistoryChart();
@@ -429,13 +446,19 @@ const LAND: [number, number, number, number][] = [
   [0.79, 0.63, 0.075, 0.028], // SE Asia islands
   [0.835, 0.79, 0.052, 0.065], // Australia
   [0.865, 0.37, 0.014, 0.045], // Japan
+  [0.495, 0.255, 0.012, 0.03], // UK
+  [0.53, 0.155, 0.03, 0.06], // Scandinavia
+  [0.885, 0.24, 0.06, 0.07], // far-east Russia
+  [0.33, 0.135, 0.045, 0.05], // Greenland
+  [0.07, 0.22, 0.05, 0.06], // Alaska
+  [0.92, 0.85, 0.018, 0.038], // New Zealand
 ];
 let landDots: { x: number; y: number }[] | null = null;
 function getLandDots() {
   if (landDots) return landDots;
   const dots: { x: number; y: number }[] = [];
-  for (let y = 0.011; y < 1; y += 0.022) {
-    for (let x = 0.0055; x < 1; x += 0.011) {
+  for (let y = 0.009; y < 1; y += 0.018) {
+    for (let x = 0.0045; x < 1; x += 0.009) {
       const onLand = LAND.some(([cx, cy, rx, ry]) => {
         const dx = (x - cx) / rx;
         const dy = (y - cy) / ry;
@@ -471,17 +494,22 @@ function drawMap() {
     canvas.width = W;
     canvas.height = H;
   }
+  mapView = clampMapView(mapView, W, H);
   const g = canvas.getContext("2d")!;
   g.clearRect(0, 0, W, H);
   const dots = getLandDots();
+  const S = (x: number, y: number) => worldToScreen(mapView, x, y, W, H);
   g.fillStyle = "rgba(60,60,70,0.30)";
   for (const d of dots) {
+    const p = S(d.x, d.y);
+    if (p.x < -2 || p.x > W + 2 || p.y < -2 || p.y > H + 2) continue;
     g.beginPath();
-    g.arc(d.x * W, d.y * H, Math.max(1, 1.15 * dpr), 0, Math.PI * 2);
+    g.arc(p.x, p.y, Math.max(1, 1.15 * dpr), 0, Math.PI * 2);
     g.fill();
   }
-  const dev = { x: 0.52 * W, y: 0.46 * H };
+  const dev = S(0.52, 0.46);
   const conns = lastConnections.slice(0, 12);
+  const drawnLabels: { x: number; y: number }[] = [];
   for (const [idx, c] of conns.entries()) {
     const seed = hashIp(c.ip);
     const px = (seed % 1000) / 1000;
@@ -495,33 +523,41 @@ function drawMap() {
         best = d;
       }
     }
-    const x2 = best.x * W;
-    const y2 = best.y * H;
-    const mx = (dev.x + x2) / 2;
-    const my = (dev.y + y2) / 2 - Math.hypot(x2 - dev.x, y2 - dev.y) * 0.18;
+    const np = S(best.x, best.y);
+    const mx = (dev.x + np.x) / 2;
+    const my = (dev.y + np.y) / 2 - Math.hypot(np.x - dev.x, np.y - dev.y) * 0.18;
     g.strokeStyle =
       c.protocol === "UDP" ? "rgba(240,78,139,0.55)" : "rgba(10,132,255,0.55)";
     g.lineWidth = 1.4 * dpr;
     g.beginPath();
     g.moveTo(dev.x, dev.y);
-    g.quadraticCurveTo(mx, my, x2, y2);
+    g.quadraticCurveTo(mx, my, np.x, np.y);
     g.stroke();
+    if (np.x < -30 || np.x > W + 30 || np.y < -30 || np.y > H + 30) continue;
+    const nr = 3.2 * dpr * (0.75 + 0.25 * Math.min(mapView.scale, 2));
     g.beginPath();
-    g.arc(x2, y2, 3.2 * dpr, 0, Math.PI * 2);
+    g.arc(np.x, np.y, nr, 0, Math.PI * 2);
     g.fillStyle = c.protocol === "UDP" ? UP_COLOR : DOWN_COLOR;
     g.fill();
     g.strokeStyle = "#fff";
     g.lineWidth = 1.2 * dpr;
     g.stroke();
     const svc = SERVICE_NAMES[c.port];
-    g.fillStyle = "rgba(29,29,31,0.85)";
-    g.font = `600 ${9.5 * dpr}px system-ui`;
-    g.textAlign = "center";
-    g.fillText(
-      svc ? `${c.ip} · ${svc}` : `${c.ip}:${c.port}`,
-      x2,
-      idx % 2 === 0 ? y2 - 8 * dpr : y2 + 15 * dpr,
+    const label = svc ? `${c.ip} · ${svc}` : `${c.ip}:${c.port}`;
+    const ly = idx % 2 === 0 ? np.y - 9 * dpr : np.y + 16 * dpr;
+    const clash = drawnLabels.some(
+      (p) => Math.abs(p.x - np.x) < 58 * dpr && Math.abs(p.y - ly) < 13 * dpr,
     );
+    if (!clash) {
+      drawnLabels.push({ x: np.x, y: ly });
+      g.font = `600 ${9.5 * dpr}px system-ui`;
+      g.textAlign = "center";
+      g.strokeStyle = "rgba(255,255,255,0.85)";
+      g.lineWidth = 3 * dpr;
+      g.strokeText(label, np.x, ly);
+      g.fillStyle = "rgba(29,29,31,0.9)";
+      g.fillText(label, np.x, ly);
+    }
   }
   // device node: blue rounded tile with pulse glyph
   const s = 24 * dpr;
@@ -703,12 +739,12 @@ function renderAlert() {
   const title = $("alertTitle");
   const sub = $("alertSub");
   if (lastQuotaPct != null && lastQuotaPct >= 80) {
-    badge.textContent = "!";
+    badge.textContent = "1";
     badge.className = "alertbadge bad";
     title.textContent = "Quota almost used";
     sub.textContent = `${Math.round(lastQuotaPct)}% of this cycle — tap for summary`;
   } else if (updateAvailableVersion) {
-    badge.textContent = "↓";
+    badge.textContent = "1";
     badge.className = "alertbadge info";
     title.textContent = "Update available";
     sub.textContent = `Version ${updateAvailableVersion} is ready`;
@@ -957,6 +993,79 @@ $("histNext").addEventListener("click", () => {
   histOffset = Math.max(0, histOffset - 14);
   drawHistoryChart();
 });
+
+// Chart hover scrubber (reference selection column)
+function attachScrubber(canvas: HTMLCanvasElement, buckets: number) {
+  canvas.addEventListener("pointermove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const plotW = rect.width - 5;
+    if (plotW <= 0) return;
+    const b = Math.max(
+      0,
+      Math.min(buckets - 1, Math.floor(((e.clientX - rect.left) / plotW) * buckets)),
+    );
+    if (hoverScrub.get(canvas) !== b) {
+      hoverScrub.set(canvas, b);
+      drawGraphs();
+    }
+  });
+  canvas.addEventListener("pointerleave", () => {
+    if (hoverScrub.delete(canvas)) drawGraphs();
+  });
+}
+attachScrubber(graph, 56);
+attachScrubber(panelGraphEl, 24);
+attachScrubber(dashGraphEl, 40);
+
+// Map pan/zoom (drag to pan, wheel to zoom at cursor, +/- buttons)
+{
+  const canvas = $("mapCanvas") as HTMLCanvasElement;
+  let drag: { sx: number; sy: number; tx: number; ty: number } | null = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    drag = { sx: e.clientX, sy: e.clientY, tx: mapView.tx, ty: mapView.ty };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dpr = window.devicePixelRatio || 1;
+    mapView = clampMapView(
+      {
+        scale: mapView.scale,
+        tx: drag.tx + (e.clientX - drag.sx) * dpr,
+        ty: drag.ty + (e.clientY - drag.sy) * dpr,
+      },
+      canvas.width,
+      canvas.height,
+    );
+    drawMap();
+  });
+  const endDrag = () => {
+    drag = null;
+  };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const px = (e.clientX - rect.left) * dpr;
+      const py = (e.clientY - rect.top) * dpr;
+      mapView = zoomMapAt(mapView, px, py, e.deltaY < 0 ? 1.18 : 1 / 1.18, canvas.width, canvas.height);
+      drawMap();
+    },
+    { passive: false },
+  );
+  $("mapZoomIn").addEventListener("click", () => {
+    mapView = zoomMapAt(mapView, canvas.width / 2, canvas.height / 2, 1.35, canvas.width, canvas.height);
+    drawMap();
+  });
+  $("mapZoomOut").addEventListener("click", () => {
+    mapView = zoomMapAt(mapView, canvas.width / 2, canvas.height / 2, 1 / 1.35, canvas.width, canvas.height);
+    drawMap();
+  });
+}
 ifaceSearchEl.addEventListener("input", () => {
   ifaceListSig = "";
   renderIfaceList(true);

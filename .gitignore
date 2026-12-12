@@ -15,6 +15,9 @@ dist-ssr
 # Design reference screenshots (third-party images, not shipped)
 inspiration/
 
+# 100x run state (challenge files are local evidence, not shipped)
+.100x/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

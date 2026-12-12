@@ -70,7 +70,7 @@
             <span class="byline">by Don PELY</span>
           </span>
           <span class="spacer"></span>
-          <button id="btnDashboard" class="iconbtn" title="Open dashboard" aria-label="Open dashboard">
+          <button id="btnDashboard" class="iconbtn primary" title="Open dashboard" aria-label="Open dashboard">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
           </button>
           <button id="btnCollapse" class="iconbtn" title="Collapse to widget" aria-label="Collapse">
@@ -90,7 +90,7 @@
               <span class="tiletext"><label>Total today</label><strong id="todayTotal">0 B</strong></span>
             </div>
             <div class="tile tile-dd">
-              <span class="tileicon grey">
+              <span class="tileicon blue">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>
               </span>
               <span class="tiletext"><label>Interface</label><strong id="ifaceTileName">All interfaces</strong></span>
@@ -281,6 +281,10 @@
                 <span class="mapsub" id="mapSub">Live remote endpoints — positions schematic, IPs real</span>
               </div>
               <canvas id="mapCanvas" aria-label="Connection map"></canvas>
+              <div class="mapzooms">
+                <button id="mapZoomIn" class="zoombtn" aria-label="Zoom map in" title="Zoom in">+</button>
+                <button id="mapZoomOut" class="zoombtn" aria-label="Zoom map out" title="Zoom out">−</button>
+              </div>
             </div>
             <div class="card histcard">
               <div class="histhead">

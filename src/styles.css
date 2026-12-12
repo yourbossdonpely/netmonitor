@@ -33,7 +33,7 @@ html, body {
 .pill {
   position: absolute;
   inset: 4px;
-  border-radius: 24px;
+  border-radius: 26px;
   border: 1px solid rgb(0 0 0 / 0.08);
   background:
     linear-gradient(160deg, rgb(255 255 255 / calc(var(--op) * 0.55)), transparent 55%),
@@ -44,7 +44,7 @@ html, body {
   display: flex;
   flex-direction: column;
 }
-.pill[data-mode="dashboard"] { border-radius: 18px; padding: 12px 14px; }
+.pill[data-mode="dashboard"] { border-radius: 20px; padding: 12px 14px; }
 
 .card {
   background: var(--card);
@@ -91,6 +91,7 @@ html, body {
 }
 .iconbtn:hover { background: #fff; }
 .iconbtn.on { background: var(--down); color: #fff; border-color: transparent; }
+.iconbtn.primary { background: var(--down); color: #fff; border-color: transparent; box-shadow: 0 2px 6px rgb(10 132 255 / 0.35); }
 
 /* ── compact ── */
 .rates { display: flex; gap: 8px; padding-bottom: 8px; }
@@ -113,7 +114,7 @@ html, body {
 .rtext small { font-size: 10.5px; color: var(--muted); margin-left: 3px; }
 
 .graphwrap { position: relative; padding: 8px 10px 7px; border-radius: 20px; }
-.graphwrap canvas { display: block; width: 100%; height: 58px; }
+.graphwrap canvas { display: block; width: 100%; height: 74px; }
 .peakpill {
   position: absolute; left: 12px; z-index: 3;
   font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
@@ -134,7 +135,7 @@ html, body {
 .grow2 { display: flex; align-items: center; gap: 8px; font-size: 12px; min-width: 0; }
 .gdot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
 .gname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gbar { flex: 0 0 84px; height: 6px; border-radius: 3px; background: rgb(0 0 0 / 0.07); display: flex; overflow: hidden; }
+.gbar { flex: 0 0 96px; height: 7px; border-radius: 3.5px; background: rgb(0 0 0 / 0.07); display: flex; overflow: hidden; }
 .gbar i { display: block; height: 100%; }
 .gbar .bd { background: var(--down); }
 .gbar .bu { background: var(--up); }
@@ -142,11 +143,24 @@ html, body {
 .graphcard canvas { display: block; width: 100%; }
 .graphlabels {
   display: flex; justify-content: space-between;
-  font-size: 11px; color: #5c5c62; padding-top: 4px;
+  font-size: 11px; color: #5c5c62; padding: 4px 3px 0;
 }
-#panelGraph { height: 80px; }
-#mapCanvas { display: block; width: 100%; height: 138px; }
-.mapcard { padding: 10px 12px 8px; flex-shrink: 0; }
+#panelGraph { height: 104px; }
+#mapCanvas { display: block; width: 100%; height: 176px; cursor: grab; touch-action: none; }
+#mapCanvas:active { cursor: grabbing; }
+.mapcard { padding: 10px 12px 8px; flex-shrink: 0; position: relative; }
+.mapzooms {
+  position: absolute; right: 12px; bottom: 12px; z-index: 5;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.zoombtn {
+  appearance: none; cursor: pointer; border: 1px solid rgb(0 0 0 / 0.08);
+  background: rgb(255 255 255 / 0.85); color: var(--text);
+  width: 27px; height: 27px; border-radius: 50%; font-size: 16px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+}
+.zoombtn:hover { background: #fff; }
 .maphead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
 .maptitle { font-size: 13px; font-weight: 700; }
 .mapsub { font-size: 10.5px; color: #55555c; }
@@ -171,7 +185,7 @@ html, body {
 .tilesub { display: block; font-size: 11px; color: #43434a; font-weight: 600; font-variant-numeric: tabular-nums; }
 .tile-dd .ddlabel { display: none; }
 .ddbtn.icononly { min-width: 0; width: 27px; height: 27px; padding: 0; border-radius: 50%; justify-content: center; }
-#dashGraph { height: 132px; }
+#dashGraph { height: 150px; }
 #sideGraph { width: 100%; height: 48px; display: block; }
 
 .foot {
@@ -224,8 +238,13 @@ html, body {
 .tileicon.pink { background: linear-gradient(150deg, #ff7eb0, #f04e8b); box-shadow: 0 2px 6px rgb(240 78 139 / 0.35); }
 .tileicon.grey { background: linear-gradient(150deg, #e9e9ee, #d9d9e0); color: #55555c; }
 .tiletext { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
-.tiletext label { font-size: 11px; color: #43434a; }
-.tiletext strong { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tiletext label { font-size: 11px; color: #43434a; white-space: nowrap; }
+.threetiles .tiletext strong { font-size: 14px; }
+.tile-dd .tiletext strong { font-size: 13px; }
+.tile-dd .ddbtn.icononly { width: 24px; height: 24px; }
+.dashpills .bigpill { padding: 4px 9px; font-size: 11px; }
+.tiletext strong { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tileicon.circle { border-radius: 50%; width: 30px; height: 30px; font-size: 14px; }
 .peakline { display: block; font-size: 12.5px; line-height: 1.3; }
 
 .listcard { padding: 4px 0; margin-bottom: 4px; }
@@ -428,7 +447,7 @@ html, body {
 .bigpill b { font-size: 13px; }
 .bigpill.up { background: rgb(240 78 139 / 0.16); color: var(--up-deep); }
 .bigpill.down { background: rgb(10 132 255 / 0.15); color: var(--down-deep); }
-.liverates { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.liverates { margin-left: auto; font-size: 11.5px; color: #55555c; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .liverates b { color: var(--text); }
 .dashchartcard { flex-shrink: 0; position: relative; }
 .dashchartcard .peakpill.down { bottom: 24px; }

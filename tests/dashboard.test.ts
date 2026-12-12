@@ -2,7 +2,13 @@
 // Run: node --test tests/dashboard.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { windowHistory, topInterfaces } from "../src/dashboard.ts";
+import {
+  windowHistory,
+  topInterfaces,
+  clampMapView,
+  zoomMapAt,
+  worldToScreen,
+} from "../src/dashboard.ts";
 
 const days = Array.from({ length: 20 }, (_, i) => ({
   date: `2026-12-${String(20 - i).padStart(2, "0")}`,
@@ -36,6 +42,23 @@ test("windowHistory: empty history yields an empty window", () => {
   assert.deepEqual(w.days, []);
   assert.equal(w.downTotal, 0);
   assert.equal(w.upTotal, 0);
+});
+
+test("zoomMapAt: world point under the cursor stays under the cursor", () => {
+  const w = 800;
+  const h = 400;
+  const z = zoomMapAt({ scale: 1, tx: 0, ty: 0 }, 200, 100, 2, w, h);
+  assert.equal(z.scale, 2);
+  const s = worldToScreen(z, 0.25, 0.25, w, h);
+  assert.ok(Math.abs(s.x - 200) < 0.001 && Math.abs(s.y - 100) < 0.001);
+});
+
+test("clampMapView: scale clamped to 1..4 and pan kept covering the canvas", () => {
+  assert.equal(clampMapView({ scale: 99, tx: 0, ty: 0 }, 800, 400).scale, 4);
+  assert.equal(clampMapView({ scale: 0.2, tx: 50, ty: 50 }, 800, 400).scale, 1);
+  const c = clampMapView({ scale: 2, tx: 100, ty: -99999 }, 800, 400);
+  assert.equal(c.tx, 0);
+  assert.equal(c.ty, 400 - 800);
 });
 
 test("topInterfaces: sorts by total desc and truncates", () => {
