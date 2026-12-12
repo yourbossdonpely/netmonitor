@@ -12,6 +12,28 @@ never closes itself — close it and it simply hides to the system tray
 
 ![NetMonitor floating widget](assets/screenshot-widget.png)
 
+## Development process — mandatory 100x workflow
+
+**Every change to this codebase — features, fixes, refactors, UI —
+must go through the 100x Engineer system vendored in this repo.
+Nothing is built outside that process.**
+
+- **Method:** `.agents/skills/100x/SKILL.md` (pipeline: brief → core →
+  build → depth → polish → must-not-break → review → ship), with
+  `100x-solo` for single-model runs and `100x-judge` for review rounds.
+  Full upstream tooling lives in `tools/100x-engineer/`; the CLI is
+  installed on the dev machine (`100x doctor`).
+- **Design law:** `theme-design/` — read it before touching UI, verify
+  by screenshot against `theme-design/screenshots/` after.
+- **Non-negotiables:** challenges in writing before verification
+  (suspicions first, findings before fixes), test-first for logic
+  (`npm test`, `cargo test` — whole suites green), screenshot-proven
+  UI, claims labeled measured / inferred / guess.
+- **Entry point:** `AGENTS.md` at the repo root — every coding agent
+  here reads it first.
+
+If a change hasn't gone through this process, it doesn't land.
+
 ## Features
 
 - **Real-time upload & download monitoring** — live rates with a moving

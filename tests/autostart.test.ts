@@ -2,7 +2,7 @@
 // Run: node --test tests/autostart.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveAutostart } from "../src/autostart.ts";
+import { resolveAutostart, withTimeout } from "../src/autostart.ts";
 
 test("fresh install (OS off, never chosen): enable autostart and notify once", () => {
   const r = resolveAutostart(false, undefined);
@@ -52,6 +52,22 @@ test("registry drift (chosen on, UI on, OS off): self-heal by re-enabling silent
   assert.equal(r.autostart, true);
   assert.equal(r.chosen, true);
   assert.equal(r.notify, false);
+});
+
+test("withTimeout: fast promise resolves its value", async () => {
+  assert.equal(await withTimeout(Promise.resolve(42), 1000, 0), 42);
+});
+
+test("withTimeout: slow promise falls back after the timeout", async () => {
+  const never = new Promise<number>(() => {});
+  assert.equal(await withTimeout(never, 20, 7), 7);
+});
+
+test("withTimeout: rejection falls back instead of rejecting", async () => {
+  assert.equal(
+    await withTimeout(Promise.reject(new Error("boom")), 1000, 3),
+    3,
+  );
 });
 
 test("user turned it off in UI (chosen, UI off, OS off): never self-heal", () => {

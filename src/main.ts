@@ -24,7 +24,7 @@ import {
   peakMiniLine,
   type UnitMode,
 } from "./format";
-import { resolveAutostart } from "./autostart";
+import { resolveAutostart, withTimeout } from "./autostart";
 import {
   windowHistory,
   topInterfaces,
@@ -89,6 +89,7 @@ interface Settings {
   autostart: boolean;
   autostartChosen?: boolean;
   autoUpdate: boolean;
+  lastAutoCheckDate?: string;
   mode: Mode;
   tab: "stats" | "settings";
   quotaGb: number; // 0 = quota monitoring off
@@ -97,7 +98,7 @@ interface Settings {
 
 const COMPACT = { w: 320, h: 252 };
 const PANEL = { w: 376, h: 790 };
-const DASHBOARD = { w: 920, h: 740 };
+const DASHBOARD = { w: 920, h: 780 };
 const SETTINGS_KEY = "netmonitor.settings.v2";
 const POS_KEY = "netmonitor.position.v1";
 const POSITIONS_KEY = "netmonitor.positions.v1";
@@ -1375,6 +1376,49 @@ void listen<boolean>("netmonitor:click-through", (e) => {
 });
 
 // ─────────────────────────── init ───────────────────────────
+/**
+ * Auto-start resolution runs AFTER first paint + polling (see init):
+ * every plugin call is timeout-raced so a slow/hung IPC can never
+ * freeze startup. When ON is desired we always rewrite the OS
+ * registration with the CURRENT exe path (stale-path fix), clear any
+ * Windows "disabled in Startup settings" block, and verify once.
+ */
+async function initAutostart() {
+  try {
+    const osEnabled = await withTimeout(autostartIsEnabled(), 3000, false);
+    const decision = resolveAutostart(osEnabled, settings.autostartChosen, settings.autostart);
+    if (decision.enable) {
+      await withTimeout(autostartEnable(), 3000, undefined);
+      try {
+        await withTimeout(invoke("clear_startup_block"), 2000, false);
+      } catch {
+        /* non-Windows / unavailable: ignore */
+      }
+      if (!(await withTimeout(autostartIsEnabled(), 3000, false))) {
+        await withTimeout(autostartEnable(), 3000, undefined);
+      }
+    } else if (decision.disable) {
+      await withTimeout(autostartDisable(), 3000, undefined);
+    }
+    settings.autostart = decision.autostart;
+    settings.autostartChosen = decision.chosen;
+    syncAutostartUI();
+    saveSettings();
+    if (decision.notify) {
+      setTimeout(
+        () =>
+          toast(
+            "NetMonitor will now start automatically with Windows. Turn this off anytime in Settings or the tray menu.",
+            6500,
+          ),
+        800,
+      );
+    }
+  } catch {
+    syncAutostartUI();
+  }
+}
+
 async function init() {
   // reflected settings UI
   setUnitMode(settings.unitMode);
@@ -1391,48 +1435,9 @@ async function init() {
   saveSettings();
   document.querySelectorAll(".lockbtn").forEach((b) => b.classList.remove("on"));
   syncDotGreen();
-  // No taskbar button — tray icon only (config alone didn't apply on Windows).
-  await win.setSkipTaskbar(true).catch(() => undefined);
-
-  // Auto-start: ON by default for new users (decided by resolveAutostart,
-  // which never overrides an explicit user choice made in UI or tray).
-  try {
-    const osEnabled = await autostartIsEnabled();
-    const decision = resolveAutostart(osEnabled, settings.autostartChosen, settings.autostart);
-    if (decision.enable) {
-      // Always (re)write the registration with the CURRENT exe path: a
-      // stale path from a previous install location silently breaks
-      // login launch while existence checks still report "enabled".
-      await autostartEnable();
-      // Windows may also have this app marked Disabled in its Startup
-      // settings (Task Manager) — that blocks login launch regardless
-      // of the Run entry. Clear that block so the in-app choice wins.
-      try {
-        await invoke("clear_startup_block");
-      } catch {
-        /* non-Windows / unavailable: ignore */
-      }
-      if (!(await autostartIsEnabled())) await autostartEnable();
-    } else if (decision.disable) {
-      await autostartDisable();
-    }
-    settings.autostart = decision.autostart;
-    settings.autostartChosen = decision.chosen;
-    syncAutostartUI();
-    saveSettings();
-    if (decision.notify) {
-      setTimeout(
-        () =>
-          toast(
-            "NetMonitor will now start automatically with Windows. Turn this off anytime in Settings or the tray menu.",
-            6500,
-          ),
-        1500,
-      );
-    }
-  } catch {
-    syncAutostartUI();
-  }
+  // No taskbar button — tray icon only (config alone didn't apply on
+  // Windows). Fire-and-forget: startup must never stall on IPC.
+  void win.setSkipTaskbar(true).catch(() => undefined);
 
   // restore saved per-mode positions (migrating the legacy single position)
   try {
@@ -1493,15 +1498,25 @@ async function init() {
   await pollOnce();
   drawGraphs();
 
-  // Auto-update: quiet startup check (announces itself only if an update exists).
+  // Auto-start resolution after the UI is already live (timeout-guarded).
+  void initAutostart();
+
+  // Auto-update: quiet once-per-day startup check (announces itself only
+  // if an update exists; the daily guard prevents relaunch loops if an
+  // install ever fails to take).
   ($("optAutoUpdate") as HTMLInputElement).checked = settings.autoUpdate;
   setUpdateStatus(
     settings.autoUpdate
-      ? "Auto-update on — checks shortly after launch."
+      ? "Auto-update on — checks once a day after launch."
       : "Auto-update off — use Check now below.",
   );
   if (settings.autoUpdate) {
-    setTimeout(() => void runUpdateCheck(false), 4000);
+    const todayStr = new Date().toLocaleDateString("en-CA");
+    if (settings.lastAutoCheckDate !== todayStr) {
+      settings.lastAutoCheckDate = todayStr;
+      saveSettings();
+      setTimeout(() => void runUpdateCheck(false), 6000);
+    }
   }
 }
 

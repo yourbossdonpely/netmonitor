@@ -1,6 +1,6 @@
 [package]
 name = "netmonitor"
-version = "0.2.5"
+version = "0.2.6"
 description = "NetMonitor by Don PELY — a transparent, floating, always-on-top network traffic monitor for Windows, macOS and Linux."
 authors = ["Don PELY"]
 license = "GPL-3.0-or-later"
@@ -33,5 +33,4 @@ windows = { version = "0.57", features = ["Win32_NetworkManagement_IpHelper", "W
 codegen-units = 1
 lto = true
 opt-level = 3
-panic = "abort"
 strip = true

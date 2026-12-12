@@ -78,7 +78,7 @@ Three nested modes, one window, resized per mode (always clamped to
 the work area so nothing is ever off-screen):
 
 ```
-COMPACT 312×216          PANEL 360×740               DASHBOARD 920×640
+COMPACT 320×252          PANEL 376×790               DASHBOARD 920×780
 ┌──────────────────┐     ┌──────────────────┐        ┌──────────────────────────────┐
 │ [≡] NetMonitor   │     │ [≡] NetMonitor ⠿ ⌄│       │ ● ● ●  Dashboard      🔒 ⚙   │
 │ All interfaces   │     │ ┌ Stats │ Settings ┐ │     ├─────────┬────────────┬───────┤
@@ -270,6 +270,40 @@ launch when the user wants auto-start ON:
 
 Symmetric drift also occurs (entry present but user chose OFF):
 enforce an explicit disable in that case.
+
+## 16. Stability hardening (startup & crash-proofing)
+
+A floating always-on widget must never freeze on launch or die
+quietly minutes later. Rules, each learned from a real failure:
+
+- **Never block first paint on plugin IPC.** Init order: sync UI →
+  show window at correct size → start polling → *then* resolve
+  auto-start/updater. Every startup plugin call is raced against a
+  timeout with a sane fallback (`withTimeout` pattern); one slow
+  call must not stall the whole launch.
+- **Isolate panics.** Release builds use `panic="unwind"` (never
+  `abort`): a panic becomes a catchable event, not a vanishing
+  process. Guard background threads with `catch_unwind` and always
+  release the "pending" flags they own, so a dead thread can't gate
+  the app forever. Shared-state locks recover from poisoning
+  (`unwrap_or_else(|e| e.into_inner())`) — `expect()` on a lock turns
+  one thread's panic into everyone's crash.
+- **No backdrop-filter over animated canvases.** Translucent solid
+  fills only; blur-over-live-pixels is a GPU-composition footgun on
+  weaker iGPUs (perceived freeze).
+- **Auto-update loop guard.** Startup update checks run at most once
+  per day (persisted date); a failed install must never turn into a
+  relaunch loop that looks like a crash.
+- **Canvas height discipline.** Give every chart canvas an explicit
+  CSS height inside `flex:none` cards (a flex-squeezed canvas once
+  collapsed to 9px, yielding negative chart height → `roundRect`
+  throw → blanked neighbouring charts). Guard tiny heights before
+  drawing, and isolate each canvas draw in try/catch so one bad
+  canvas can never blank the others.
+- **Verify stability by watching, not assuming**: fresh-profile
+  launches timed to first window, hostile registry states planted
+  and repaired, multi-minute runs sampled for memory growth and
+  responsiveness, OS fault logs checked for your binary.
 
 ## 15. Connection map (dashboard)
 

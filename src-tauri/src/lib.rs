@@ -86,6 +86,12 @@ struct Inner {
 
 struct AppState(Mutex<Inner>);
 
+/// Lock the shared state, recovering from poisoning: a panicked thread must
+/// never wedge every later poll behind a poisoned mutex.
+fn lock_state(state: &AppState) -> std::sync::MutexGuard<'_, Inner> {
+    state.0.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 #[derive(Serialize)]
 struct DayEntry {
     date: String,
@@ -478,7 +484,7 @@ fn clear_startup_block() -> bool {
 fn run_seed(state: &AppState) {
     // Snapshot the previous poll date BEFORE any poll updates it.
     let prev_date = {
-        let inner = state.0.lock().expect("state poisoned");
+        let inner = lock_state(&state);
         inner.persisted.last_poll_date.clone()
     };
 
@@ -504,7 +510,7 @@ fn run_seed(state: &AppState) {
         seed = Some((rx, tx));
     }
 
-    let mut inner = state.0.lock().expect("state poisoned");
+    let mut inner = lock_state(&state);
     let day = inner.persisted.days.entry(today.clone()).or_default();
     let before = (day.rx, day.tx);
     let (new_rx, new_tx) = apply_seed(day.rx, day.tx, seed);
@@ -645,7 +651,7 @@ fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResu
     let today = today_key();
     let now = Instant::now();
 
-    let mut inner = state.0.lock().expect("state poisoned");
+    let mut inner = lock_state(&state);
 
     // Diff cumulative counters against the persisted baseline -> today's totals.
     // Daily accrual counts physical adapters only (the "All interfaces" set),
@@ -848,7 +854,7 @@ fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResu
 #[tauri::command]
 fn reset_today(state: tauri::State<AppState>) -> bool {
     let today = today_key();
-    let mut inner = state.0.lock().expect("state poisoned");
+    let mut inner = lock_state(&state);
     if let Some(day) = inner.persisted.days.get_mut(&today) {
         *day = DayStat::default();
     }
@@ -860,7 +866,7 @@ fn reset_today(state: tauri::State<AppState>) -> bool {
 
 #[tauri::command]
 fn set_quota(state: tauri::State<AppState>, gb: f64, cycle_day: u32) -> bool {
-    let mut inner = state.0.lock().expect("state poisoned");
+    let mut inner = lock_state(&state);
     inner.persisted.quota_gb = if gb > 0.0 { gb } else { 0.0 };
     inner.persisted.quota_cycle_day = cycle_day.clamp(1, 28);
     save(&inner);
@@ -1128,7 +1134,15 @@ pub fn run() {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || {
                     if let Some(state) = handle.try_state::<AppState>() {
-                        run_seed(&state);
+                        let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            run_seed(&state);
+                        }));
+                        if res.is_err() {
+                            // Never leave accrual gated forever by a dead seed.
+                            let mut inner = lock_state(&state);
+                            inner.seeded = true;
+                            save(&inner);
+                        }
                     }
                 });
             }
@@ -1240,6 +1254,28 @@ mod tests {
             })
             .collect();
         assert_eq!(aggregate_connections(raw).len(), 24);
+    }
+
+    #[test]
+    fn lock_state_recovers_from_poison() {
+        use std::sync::Arc;
+        let state = Arc::new(AppState(Mutex::new(Inner {
+            persisted: Persisted::default(),
+            path: PathBuf::from("test-state.json"),
+            last_save: Instant::now(),
+            prev: HashMap::new(),
+            seeded: false,
+            seed_applied_pending: false,
+        })));
+        let s2 = state.clone();
+        let _ = std::thread::spawn(move || {
+            let _g = s2.0.lock().unwrap();
+            panic!("simulated panic while holding the lock");
+        })
+        .join();
+        // Poisoned mutex must still be usable via lock_state.
+        let guard = lock_state(&state);
+        assert!(!guard.seeded);
     }
 
     #[test]

@@ -42,6 +42,13 @@ This repo vendors the **100x Engineer** skill set
   with written self-challenges (the practical mode here).
 - `.agents/skills/100x-judge/SKILL.md` — judge rounds.
 
+**MANDATORY: nothing is built outside the 100x system.** Every
+feature, fix, refactor, and UI change in this repo goes through the
+vendored 100x skill flow above (solo mode when one model works alone).
+Code written without that process — no challenge suspicions, no
+test-first, no screenshot verification — does not land. When in
+doubt, stop and run the process, don't improvise around it.
+
 Non-negotiables distilled from the skill, applied to every change:
 
 - **Test-first for logic.** Write the failing test, watch it fail,

@@ -9,7 +9,7 @@
   --up: #f04e8b;
   --up-deep: #c2255c;
   --text: #1d1d1f;
-  --muted: #6e6e73;
+  --muted: #5c5c62;
   --faint: #aeaeb2;
   --card: rgb(255 255 255 / 0.68);
   --card-border: rgb(0 0 0 / 0.055);
@@ -119,8 +119,7 @@ html, body {
   position: absolute; left: 12px; z-index: 3;
   font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
   padding: 2px 8px; border-radius: 999px; pointer-events: none;
-  background: rgb(255 255 255 / 0.55);
-  backdrop-filter: blur(3px);
+  background: rgb(255 255 255 / 0.62);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
 }
 .peakpill.up { top: 8px; color: var(--up-deep); }
@@ -143,10 +142,12 @@ html, body {
 .graphcard canvas { display: block; width: 100%; }
 .graphlabels {
   display: flex; justify-content: space-between;
-  font-size: 11px; color: #5c5c62; padding: 4px 6px 0;
+  font-size: 11px; color: #43434a; font-weight: 600;
+  background: rgb(0 0 0 / 0.045); border-radius: 10px;
+  padding: 5px 10px; margin-top: 6px;
 }
 #panelGraph { height: 104px; }
-#mapCanvas { display: block; width: 100%; height: 176px; cursor: grab; touch-action: none; }
+#mapCanvas { display: block; width: 100%; height: 150px; cursor: grab; touch-action: none; }
 #mapCanvas:active { cursor: grabbing; }
 .mapcard { padding: 10px 12px 8px; flex-shrink: 0; position: relative; }
 .mapzooms {
@@ -185,7 +186,7 @@ html, body {
 .tilesub { display: block; font-size: 11px; color: #43434a; font-weight: 600; font-variant-numeric: tabular-nums; }
 .tile-dd .ddlabel { display: none; }
 .ddbtn.icononly { min-width: 0; width: 27px; height: 27px; padding: 0; border-radius: 50%; justify-content: center; }
-#dashGraph { height: 150px; }
+#dashGraph { height: 210px; }
 #sideGraph { width: 100%; height: 48px; display: block; }
 
 .foot {
@@ -285,7 +286,7 @@ html, body {
 
 .hint { font-size: 12px; color: #43434a; line-height: 1.5; margin: 4px 0 10px; }
 .paneltoolbar {
-  display: flex; justify-content: flex-end; gap: 11px; padding-top: 10px;
+  display: flex; justify-content: center; gap: 11px; padding-top: 10px;
 }
 .tbtn {
   appearance: none; cursor: pointer; border: 1px solid rgb(0 0 0 / 0.07);
@@ -454,7 +455,7 @@ html, body {
 .sidepills .bigpill { flex: 1; justify-content: center; white-space: nowrap; font-size: 11px; }
 .histcard { flex: none; display: flex; flex-direction: column; padding: 10px 12px 8px; }
 .histhead { display: flex; gap: 8px; margin-bottom: 6px; flex-shrink: 0; }
-#historyChart { display: block; width: 100%; height: 118px; flex: none; }
+#historyChart { display: block; width: 100%; height: 104px; flex: none; }
 .histnav {
   display: flex; align-items: center; justify-content: center; gap: 12px;
   margin-top: 7px; flex-shrink: 0;

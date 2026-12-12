@@ -22,6 +22,24 @@ export interface AutostartDecision {
   notify: boolean;
 }
 
+/**
+ * Race a promise against a timeout, resolving to `fallback` on timeout or
+ * rejection. Startup must never stall on a slow plugin IPC call.
+ */
+export async function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<T>((resolve) => {
+    timer = setTimeout(() => resolve(fallback), ms);
+  });
+  try {
+    return await Promise.race([p, timeout]);
+  } catch {
+    return fallback;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function resolveAutostart(
   osEnabled: boolean,
   chosen: boolean | undefined,
