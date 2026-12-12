@@ -12,12 +12,13 @@ test("fresh install (OS off, never chosen): enable autostart and notify once", (
   assert.equal(r.notify, true);
 });
 
-test("fresh install but OS already on (enabled via tray on old version): keep, mark chosen, no toast", () => {
+test("fresh install but OS already on (enabled via tray on old version): refresh registration path, mark chosen, no toast", () => {
   const r = resolveAutostart(true, undefined);
-  assert.equal(r.enable, false);
+  assert.equal(r.enable, true); // rewrite Run entry with the CURRENT exe path (stale-path fix)
   assert.equal(r.autostart, true);
   assert.equal(r.chosen, true);
   assert.equal(r.notify, false);
+  assert.equal(r.disable, false);
 });
 
 test("user previously turned it off (chosen, OS off): stay off, never re-enable", () => {
@@ -28,11 +29,20 @@ test("user previously turned it off (chosen, OS off): stay off, never re-enable"
   assert.equal(r.notify, false);
 });
 
-test("user previously turned it on (chosen, OS on): stay on", () => {
-  const r = resolveAutostart(true, true);
-  assert.equal(r.enable, false);
+test("user previously turned it on (chosen, OS on): refresh registration path every launch", () => {
+  const r = resolveAutostart(true, true, true);
+  assert.equal(r.enable, true);
   assert.equal(r.autostart, true);
   assert.equal(r.chosen, true);
+  assert.equal(r.notify, false);
+  assert.equal(r.disable, false);
+});
+
+test("drift the other way (chosen off in UI, OS still on): disable explicitly", () => {
+  const r = resolveAutostart(true, true, false);
+  assert.equal(r.enable, false);
+  assert.equal(r.disable, true);
+  assert.equal(r.autostart, false);
   assert.equal(r.notify, false);
 });
 

@@ -16,7 +16,6 @@ import {
   isEnabled as autostartIsEnabled,
 } from "@tauri-apps/plugin-autostart";
 import {
-  fmtDateShort,
   fmtRate,
   fmtTotal,
   fmtTotalParts,
@@ -90,8 +89,8 @@ interface Settings {
 }
 
 const COMPACT = { w: 312, h: 232 };
-const PANEL = { w: 360, h: 740 };
-const DASHBOARD = { w: 920, h: 640 };
+const PANEL = { w: 360, h: 790 };
+const DASHBOARD = { w: 920, h: 700 };
 const SETTINGS_KEY = "netmonitor.settings.v2";
 const POS_KEY = "netmonitor.position.v1";
 const POSITIONS_KEY = "netmonitor.positions.v1";
@@ -167,7 +166,6 @@ const ifaceName = $("ifaceName");
 const btnLock = $("btnLock") as HTMLButtonElement;
 const btnExpand = $("btnExpand") as HTMLButtonElement;
 const btnCollapse = $("btnCollapse") as HTMLButtonElement;
-const historyList = $("historyList");
 const sessionInfo = $("sessionInfo");
 const toastEl = $("toast");
 const ctxMenu = $("ctxMenu");
@@ -178,6 +176,12 @@ let lastHistory: DayEntry[] = [];
 let lastIfaceStats: { name: string; rx: number; tx: number }[] = [];
 let histOffset = 0;
 let ifaceListSig = "";
+let graphAppsSig = "";
+let lastQuotaPct: number | null = null;
+let updateAvailableVersion: string | null = null;
+interface ConnEndpoint { ip: string; port: number; protocol: string; count: number }
+let lastConnections: ConnEndpoint[] = [];
+let lastConnAt = 0;
 
 // Formatting helpers live in ./format.ts (unit-tested in tests/format.test.ts).
 
@@ -228,7 +232,7 @@ function rr(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: num
   g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
 }
 
-function drawMirroredBars(canvas: HTMLCanvasElement) {
+function drawMirroredBars(canvas: HTMLCanvasElement, buckets = MAX_SAMPLES) {
   const cw = canvas.clientWidth;
   const ch = canvas.clientHeight;
   if (cw === 0 || ch === 0) return;
@@ -241,25 +245,44 @@ function drawMirroredBars(canvas: HTMLCanvasElement) {
   }
   const g = canvas.getContext("2d")!;
   g.clearRect(0, 0, W, H);
+  if (H < 12 * dpr) return;
 
   const mid = H / 2;
   const half = H / 2 - 6 * dpr;
-  const colW = (W - 5 * dpr) / MAX_SAMPLES;
+  const n = samples.length;
+  const bc = Math.max(1, Math.min(buckets, Math.max(1, n)));
+  const colW = (W - 5 * dpr) / bc;
   const barW = Math.max(2 * dpr, colW * 0.62);
-  const xFor = (i: number) => W - 5 * dpr - (MAX_SAMPLES - i) * colW + (colW - barW) / 2;
+  const xFor = (b: number) => W - 5 * dpr - (bc - b) * colW + (colW - barW) / 2;
+
+  // aggregate samples into buckets (averages) — fewer, bigger bars
+  const upVals: number[] = [];
+  const downVals: number[] = [];
+  for (let b = 0; b < bc; b++) {
+    const s0 = Math.floor((b * n) / bc);
+    const s1 = Math.max(s0 + 1, Math.floor(((b + 1) * n) / bc));
+    let u = 0;
+    let d = 0;
+    let c = 0;
+    for (let i = s0; i < s1 && i < n; i++) {
+      u += samples[i].u;
+      d += samples[i].d;
+      c++;
+    }
+    upVals.push(c ? u / c : 0);
+    downVals.push(c ? d / c : 0);
+  }
 
   // track columns
   g.fillStyle = "rgba(0,0,0,0.055)";
-  for (let i = 0; i < MAX_SAMPLES; i++) {
-    rr(g, xFor(i), 2.5 * dpr, barW, H - 5 * dpr, barW / 2);
+  for (let b = 0; b < bc; b++) {
+    rr(g, xFor(b), 2.5 * dpr, barW, H - 5 * dpr, barW / 2);
     g.fill();
   }
-  // bars (oldest sample at left when full; right-aligned while filling)
-  const n = samples.length;
-  for (let i = 0; i < n; i++) {
-    const s = samples[i];
-    const x = xFor(MAX_SAMPLES - n + i);
-    const uh = Math.min(1, s.u / graphScale) * half;
+  // bars (oldest bucket at left; right-aligned while filling)
+  for (let b = 0; b < bc; b++) {
+    const x = xFor(b);
+    const uh = Math.min(1, upVals[b] / graphScale) * half;
     if (uh > 0.5 * dpr) {
       const grad = g.createLinearGradient(0, mid - uh, 0, mid);
       grad.addColorStop(0, "#ff7eb0");
@@ -268,7 +291,7 @@ function drawMirroredBars(canvas: HTMLCanvasElement) {
       rr(g, x, mid - uh, barW, uh, barW / 2);
       g.fill();
     }
-    const dh = Math.min(1, s.d / graphScale) * half;
+    const dh = Math.min(1, downVals[b] / graphScale) * half;
     if (dh > 0.5 * dpr) {
       const grad = g.createLinearGradient(0, mid, 0, mid + dh);
       grad.addColorStop(0, DOWN_COLOR);
@@ -295,11 +318,20 @@ function drawGraphs() {
   // Grow instantly, decay gently so the graph stays readable.
   graphScale = peak > graphScale ? peak : Math.max(peak, graphScale * 0.985);
 
-  drawMirroredBars(graph);
-  drawMirroredBars(panelGraphEl);
-  drawMirroredBars(dashGraphEl);
-  drawMirroredBars(sideGraphEl);
-  drawHistoryChart();
+  drawMirroredBars(graph, 90);
+  drawMirroredBars(panelGraphEl, 28);
+  drawMirroredBars(dashGraphEl, 44);
+  drawMirroredBars(sideGraphEl, 36);
+  try {
+    drawHistoryChart();
+  } catch {
+    /* one canvas must never blank the others */
+  }
+  try {
+    drawMap();
+  } catch {
+    /* ignore */
+  }
 
   const uf = fmtRate(maxU, settings.unitMode);
   const df = fmtRate(maxD, settings.unitMode);
@@ -340,6 +372,7 @@ function drawHistoryChart() {
   }
   const labelH = 17 * dpr;
   const chartH = H - labelH;
+  if (chartH < 20 * dpr) return;
   const mid = chartH * 0.46;
   const halfUp = mid - 6 * dpr;
   const halfDown = chartH - mid - 6 * dpr;
@@ -382,6 +415,148 @@ function drawHistoryChart() {
   g.fillRect(0, mid - 0.5 * dpr, W, Math.max(1, dpr));
 }
 
+// ─────────────────────────── connection map ───────────────────────────
+// Stylized dot world-map (procedural landmass ellipses). Endpoint IPs are
+// REAL (OS connection table); their positions are schematic (snapped to
+// the nearest land dot from a stable hash of the IP) — the caption says so.
+const LAND: [number, number, number, number][] = [
+  [0.17, 0.30, 0.125, 0.15], [0.21, 0.43, 0.095, 0.10], [0.12, 0.20, 0.075, 0.07], // North America
+  [0.265, 0.60, 0.05, 0.13], [0.29, 0.75, 0.032, 0.10], // South America
+  [0.50, 0.30, 0.04, 0.085], [0.535, 0.215, 0.055, 0.045], // Europe
+  [0.53, 0.55, 0.058, 0.165], [0.565, 0.40, 0.05, 0.07], // Africa
+  [0.70, 0.30, 0.17, 0.12], [0.75, 0.47, 0.09, 0.09], [0.815, 0.40, 0.065, 0.07], // Asia
+  [0.635, 0.48, 0.033, 0.085], // India
+  [0.79, 0.63, 0.075, 0.028], // SE Asia islands
+  [0.835, 0.79, 0.052, 0.065], // Australia
+  [0.865, 0.37, 0.014, 0.045], // Japan
+];
+let landDots: { x: number; y: number }[] | null = null;
+function getLandDots() {
+  if (landDots) return landDots;
+  const dots: { x: number; y: number }[] = [];
+  for (let y = 0.011; y < 1; y += 0.022) {
+    for (let x = 0.0055; x < 1; x += 0.011) {
+      const onLand = LAND.some(([cx, cy, rx, ry]) => {
+        const dx = (x - cx) / rx;
+        const dy = (y - cy) / ry;
+        return dx * dx + dy * dy <= 1;
+      });
+      if (onLand) dots.push({ x, y });
+    }
+  }
+  landDots = dots;
+  return dots;
+}
+function hashIp(ip: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < ip.length; i++) {
+    h ^= ip.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+const SERVICE_NAMES: Record<number, string> = {
+  443: "HTTPS", 80: "HTTP", 853: "DoT", 53: "DNS", 22: "SSH", 25: "SMTP",
+  587: "SMTP", 993: "IMAPS", 995: "POP3S", 8443: "HTTPS", 5222: "XMPP",
+  8080: "HTTP", 6881: "BitTorrent", 123: "NTP", 5060: "SIP",
+};
+
+function drawMap() {
+  const canvas = $("mapCanvas") as HTMLCanvasElement;
+  if (!canvas.clientWidth || !canvas.clientHeight) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.round(canvas.clientWidth * dpr);
+  const H = Math.round(canvas.clientHeight * dpr);
+  if (canvas.width !== W || canvas.height !== H) {
+    canvas.width = W;
+    canvas.height = H;
+  }
+  const g = canvas.getContext("2d")!;
+  g.clearRect(0, 0, W, H);
+  const dots = getLandDots();
+  g.fillStyle = "rgba(60,60,70,0.30)";
+  for (const d of dots) {
+    g.beginPath();
+    g.arc(d.x * W, d.y * H, Math.max(1, 1.15 * dpr), 0, Math.PI * 2);
+    g.fill();
+  }
+  const dev = { x: 0.52 * W, y: 0.46 * H };
+  const conns = lastConnections.slice(0, 12);
+  for (const [idx, c] of conns.entries()) {
+    const seed = hashIp(c.ip);
+    const px = (seed % 1000) / 1000;
+    const py = 0.08 + (((seed >> 3) % 1000) / 1000) * 0.8;
+    let best = dots[0];
+    let bd = Infinity;
+    for (const d of dots) {
+      const dd = (d.x - px) ** 2 + (d.y - py) ** 2;
+      if (dd < bd) {
+        bd = dd;
+        best = d;
+      }
+    }
+    const x2 = best.x * W;
+    const y2 = best.y * H;
+    const mx = (dev.x + x2) / 2;
+    const my = (dev.y + y2) / 2 - Math.hypot(x2 - dev.x, y2 - dev.y) * 0.18;
+    g.strokeStyle =
+      c.protocol === "UDP" ? "rgba(240,78,139,0.55)" : "rgba(10,132,255,0.55)";
+    g.lineWidth = 1.4 * dpr;
+    g.beginPath();
+    g.moveTo(dev.x, dev.y);
+    g.quadraticCurveTo(mx, my, x2, y2);
+    g.stroke();
+    g.beginPath();
+    g.arc(x2, y2, 3.2 * dpr, 0, Math.PI * 2);
+    g.fillStyle = c.protocol === "UDP" ? UP_COLOR : DOWN_COLOR;
+    g.fill();
+    g.strokeStyle = "#fff";
+    g.lineWidth = 1.2 * dpr;
+    g.stroke();
+    const svc = SERVICE_NAMES[c.port];
+    g.fillStyle = "rgba(29,29,31,0.85)";
+    g.font = `600 ${9.5 * dpr}px system-ui`;
+    g.textAlign = "center";
+    g.fillText(
+      svc ? `${c.ip} · ${svc}` : `${c.ip}:${c.port}`,
+      x2,
+      idx % 2 === 0 ? y2 - 8 * dpr : y2 + 15 * dpr,
+    );
+  }
+  // device node: blue rounded tile with pulse glyph
+  const s = 24 * dpr;
+  const grad = g.createLinearGradient(dev.x - s / 2, dev.y - s / 2, dev.x + s / 2, dev.y + s / 2);
+  grad.addColorStop(0, "#3da9ff");
+  grad.addColorStop(1, "#0a6cff");
+  g.fillStyle = grad;
+  rr(g, dev.x - s / 2, dev.y - s / 2, s, s, 6 * dpr);
+  g.fill();
+  g.strokeStyle = "#fff";
+  g.lineWidth = 1.8 * dpr;
+  g.lineJoin = "round";
+  g.lineCap = "round";
+  g.beginPath();
+  const pts: [number, number][] = [
+    [-0.36, 0], [-0.14, 0], [-0.05, -0.22], [0.06, 0.26], [0.13, 0], [0.36, 0],
+  ];
+  pts.forEach(([dx, dy], i) => {
+    const x = dev.x + dx * s;
+    const y = dev.y + dy * s;
+    if (i === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  });
+  g.stroke();
+  g.fillStyle = "rgba(29,29,31,0.85)";
+  g.font = `700 ${10 * dpr}px system-ui`;
+  g.textAlign = "center";
+  g.fillText("This device", dev.x, dev.y + 22 * dpr);
+  if (conns.length === 0) {
+    g.fillStyle = "rgba(0,0,0,0.4)";
+    g.font = `500 ${11 * dpr}px system-ui`;
+    g.fillText("No active remote connections", W / 2, H - 12 * dpr);
+  }
+}
+
 // ─────────────────────────── polling ───────────────────────────
 let pollTimer: number | undefined;
 let sessionStart: Date | null = null;
@@ -418,8 +593,11 @@ async function pollOnce() {
   $("dashUpRate").textContent = `${u.value} ${u.unit}`;
 
   // expanded stats
-  $("todayDown").textContent = fmtTotal(r.today_rx);
-  $("todayUp").textContent = fmtTotal(r.today_tx);
+  $("panelSentToday").textContent = fmtTotal(r.today_tx);
+  $("panelRecvToday").textContent = fmtTotal(r.today_rx);
+  $("tileDownToday").textContent = "↓ " + fmtTotal(r.today_rx);
+  $("tileUpToday").textContent = "↑ " + fmtTotal(r.today_tx);
+  $("tileAdapters").textContent = String(r.interfaces.length);
   $("todayTotal").textContent = fmtTotal(r.today_rx + r.today_tx);
   if (r.today_peak_rx + r.today_peak_tx > 0) {
     const [dl, ul] = peakLines(r.today_peak_rx, r.today_peak_tx, settings.unitMode);
@@ -443,8 +621,9 @@ async function pollOnce() {
 
   const quotaPctEl = $("quotaPct");
   const hasQuota = r.quota_total_bytes > 0 && r.quota_pct != null;
-  $("peakTile").hidden = hasQuota;
-  $("quotaTile").hidden = !hasQuota;
+  lastQuotaPct = hasQuota ? Math.max(0, r.quota_pct as number) : null;
+  $("tileAdaptersWrap").hidden = hasQuota;
+  $("tileQuotaWrap").hidden = !hasQuota;
   if (hasQuota) {
     const pct = Math.max(0, r.quota_pct as number);
     const used = r.quota_used_rx + r.quota_used_tx;
@@ -469,8 +648,8 @@ async function pollOnce() {
 
   const uptimeMin = Math.max(0, Math.floor((Date.now() - sessionStart.getTime()) / 60000));
   const sessionText =
-    `Session since ${sessionStart.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` +
-    ` · up ${uptimeMin}m · since boot ↓ ${fmtTotal(r.cumulative_rx)} ↑ ${fmtTotal(r.cumulative_tx)}`;
+    `Since ${sessionStart.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` +
+    ` · ${uptimeMin}m · boot ↓ ${fmtTotal(r.cumulative_rx)} ↑ ${fmtTotal(r.cumulative_tx)}`;
   sessionInfo.textContent = sessionText;
   $("dashSession").textContent = sessionText;
 
@@ -504,8 +683,66 @@ async function pollOnce() {
   ifaceDropdown.refreshLabel();
   ifaceName.textContent =
     settings.interface === "all" ? "All interfaces" : settings.interface;
+  $("ifaceTileName").textContent =
+    settings.interface === "all" ? "All interfaces" : settings.interface;
 
-  renderHistory(r.history, 5);
+  renderAlert();
+  renderGraphApps();
+  if (settings.mode === "dashboard" && Date.now() - lastConnAt > 5000) {
+    lastConnAt = Date.now();
+    try {
+      lastConnections = await invoke<ConnEndpoint[]>("get_connections");
+    } catch {
+      lastConnections = [];
+    }
+  }
+}
+
+function renderAlert() {
+  const badge = $("alertBadge");
+  const title = $("alertTitle");
+  const sub = $("alertSub");
+  if (lastQuotaPct != null && lastQuotaPct >= 80) {
+    badge.textContent = "!";
+    badge.className = "alertbadge bad";
+    title.textContent = "Quota almost used";
+    sub.textContent = `${Math.round(lastQuotaPct)}% of this cycle — tap for summary`;
+  } else if (updateAvailableVersion) {
+    badge.textContent = "↓";
+    badge.className = "alertbadge info";
+    title.textContent = "Update available";
+    sub.textContent = `Version ${updateAvailableVersion} is ready`;
+  } else {
+    badge.textContent = "0";
+    badge.className = "alertbadge ok";
+    title.textContent = "All clear";
+    sub.textContent = "No alerts right now";
+  }
+}
+
+function renderGraphApps() {
+  const top = topInterfaces(lastIfaceStats, 3);
+  const sig = top
+    .map((i) => i.name + Math.round((i.rx + i.tx) / 1048576))
+    .join("|");
+  if (sig === graphAppsSig) return;
+  graphAppsSig = sig;
+  const maxTotal = Math.max(1, ...lastIfaceStats.map((i) => i.rx + i.tx));
+  const colors = ["#0a84ff", "#f04e8b", "#8a5cf6"];
+  $("graphApps").innerHTML = top.length
+    ? top
+        .map((i, idx) => {
+          const dw = ((i.rx / maxTotal) * 100).toFixed(1);
+          const uw = ((i.tx / maxTotal) * 100).toFixed(1);
+          return (
+            `<div class="grow2"><span class="gdot" style="background:${colors[idx % 3]}"></span>` +
+            `<span class="gname">${esc(i.name)}</span>` +
+            `<span class="gbar"><i class="bd" style="width:${dw}%"></i><i class="bu" style="width:${uw}%"></i></span>` +
+            `<span class="gval">${fmtTotal(i.rx + i.tx)}</span></div>`
+          );
+        })
+        .join("")
+    : `<p class="hint" style="margin:0">No interfaces detected</p>`;
 }
 
 function esc(s: string): string {
@@ -563,25 +800,9 @@ function selectInterface(v: string) {
   samples.length = 0;
   graphScale = 1024;
   ifaceName.textContent = v === "all" ? "All interfaces" : v;
+  $("ifaceTileName").textContent = v === "all" ? "All interfaces" : v;
   ifaceListSig = "";
   void pollOnce();
-}
-
-function renderHistory(history: DayEntry[], count: number) {
-  const shown = history.slice(0, count); // recent days that fit without scrolling
-  const maxTotal = Math.max(1, ...shown.map((h) => h.rx + h.tx));
-  historyList.innerHTML = shown
-    .map((h) => {
-      const label = h.is_today ? "Today" : fmtDateShort(h.date);
-      const dw = ((h.rx / maxTotal) * 100).toFixed(1);
-      const uw = ((h.tx / maxTotal) * 100).toFixed(1);
-      return `<div class="histrow">
-        <span class="date ${h.is_today ? "today" : ""}">${label}</span>
-        <span class="histbar"><span class="bd" style="width:${dw}%"></span><span class="bu" style="width:${uw}%"></span></span>
-        <span class="vals">↓ ${fmtTotal(h.rx)}&nbsp; ↑ ${fmtTotal(h.tx)}</span>
-      </div>`;
-    })
-    .join("");
 }
 
 function restartPolling() {
@@ -716,6 +937,7 @@ $("tabSettings").addEventListener("click", () => void setMode("panel", "settings
 
 // dashboard wiring
 $("btnDashboard").addEventListener("click", () => void setMode("dashboard"));
+$("alertRow").addEventListener("click", () => void setMode("dashboard"));
 $("dashSettings").addEventListener("click", () => void setMode("panel", "settings"));
 $("dashLock").addEventListener("click", () => void setClickThrough(!settings.clickThrough));
 $("dotRed").addEventListener("click", () => void setMode("compact"));
@@ -934,6 +1156,7 @@ async function runUpdateCheck(manual: boolean) {
       if (manual) toast(`You're up to date (v${APP_VERSION}).`);
       return;
     }
+    updateAvailableVersion = update.version;
     setUpdateStatus(`v${update.version} available — downloading…`);
     toast(`Update ${update.version} available — downloading…`, 6000);
     let total = 0;
@@ -1067,7 +1290,23 @@ async function init() {
   try {
     const osEnabled = await autostartIsEnabled();
     const decision = resolveAutostart(osEnabled, settings.autostartChosen, settings.autostart);
-    if (decision.enable) await autostartEnable();
+    if (decision.enable) {
+      // Always (re)write the registration with the CURRENT exe path: a
+      // stale path from a previous install location silently breaks
+      // login launch while existence checks still report "enabled".
+      await autostartEnable();
+      // Windows may also have this app marked Disabled in its Startup
+      // settings (Task Manager) — that blocks login launch regardless
+      // of the Run entry. Clear that block so the in-app choice wins.
+      try {
+        await invoke("clear_startup_block");
+      } catch {
+        /* non-Windows / unavailable: ignore */
+      }
+      if (!(await autostartIsEnabled())) await autostartEnable();
+    } else if (decision.disable) {
+      await autostartDisable();
+    }
     settings.autostart = decision.autostart;
     settings.autostartChosen = decision.chosen;
     syncAutostartUI();

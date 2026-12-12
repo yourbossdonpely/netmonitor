@@ -89,44 +89,60 @@
               <span class="tileicon blue">Σ</span>
               <span class="tiletext"><label>Total today</label><strong id="todayTotal">0 B</strong></span>
             </div>
-            <div class="tile" id="peakTile">
+            <div class="tile tile-dd">
               <span class="tileicon grey">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="3,17 8,10 12,13 17,6 21,9"/></svg>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>
               </span>
-              <span class="tiletext"><label>Peak today</label><strong id="todayPeak">—</strong></span>
-            </div>
-            <div class="tile" id="quotaTile" hidden>
-              <span class="tileicon pink">%</span>
-              <span class="tiletext"><label>Quota used</label><strong id="quotaPctBig">0%</strong></span>
+              <span class="tiletext"><label>Interface</label><strong id="ifaceTileName">All interfaces</strong></span>
+              <span class="spacer"></span>
+              <div class="dd" id="ifaceDropdown">
+                <button type="button" class="ddbtn icononly" aria-label="Choose interface"><span class="ddlabel">All interfaces</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+                <div class="ddlist" hidden></div>
+              </div>
             </div>
           </div>
-          <p class="hint" id="quotaDetail" hidden></p>
 
           <div class="card graphcard">
-            <canvas id="panelGraph" aria-label="Live traffic graph"></canvas>
-            <span id="panelUpPeak" class="peakpill up"></span>
-            <span id="panelDownPeak" class="peakpill down"></span>
+            <div class="graphhead">
+              <span class="bigpill up">↑ sent <b id="panelSentToday">0</b></span>
+              <span class="bigpill down">↓ received <b id="panelRecvToday">0</b></span>
+            </div>
+            <div class="graphwrap-in">
+              <canvas id="panelGraph" aria-label="Live traffic graph"></canvas>
+              <span id="panelUpPeak" class="peakpill up"></span>
+              <span id="panelDownPeak" class="peakpill down"></span>
+            </div>
             <div class="graphlabels"><span>5 minutes ago</span><span>now</span></div>
+            <div class="graphapps" id="graphApps"></div>
           </div>
 
           <div class="card listcard">
-            <div class="lrow"><span class="appicon down">↓</span><span class="lname">Downloaded today</span><span class="lval down-text" id="todayDown">0 B</span></div>
-            <div class="lrow"><span class="appicon up">↑</span><span class="lname">Uploaded today</span><span class="lval up-text" id="todayUp">0 B</span></div>
             <div class="lrow"><span class="appicon blue"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="lname">This month</span><small class="ldetail" id="monthDetail"></small><span class="lval" id="monthTotal">0 B</span></div>
             <div class="lrow"><span class="appicon violet"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="lname">This year</span><small class="ldetail" id="yearDetail"></small><span class="lval" id="yearTotal">0 B</span></div>
             <div class="lrow"><span class="appicon grey">∞</span><span class="lname">All tracked</span><small class="ldetail" id="allDetail"></small><span class="lval" id="allTotal">0 B</span></div>
           </div>
 
-          <div class="field ifacefield">
-            <span>Interface</span>
-            <div class="dd" id="ifaceDropdown">
-              <button type="button" class="ddbtn"><span class="ddlabel">All interfaces</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
-              <div class="ddlist" hidden></div>
+          <button class="card alertrow" id="alertRow" title="Open dashboard summary">
+            <span class="alertbadge ok" id="alertBadge">0</span>
+            <span class="alerttext"><span id="alertTitle">All clear</span><small id="alertSub">No alerts right now</small></span>
+            <span class="chev">›</span>
+          </button>
+
+          <div class="tilerow threetiles">
+            <div class="tile mini">
+              <span class="tiletext"><label>Today</label><strong id="tileDownToday">0</strong><small class="tilesub up-text" id="tileUpToday">↑ 0</small></span>
+            </div>
+            <div class="tile mini">
+              <span class="tiletext"><label>Peak today</label><strong id="todayPeak">—</strong></span>
+            </div>
+            <div class="tile mini" id="tileAdaptersWrap">
+              <span class="tiletext"><label>Adapters</label><strong id="tileAdapters">0</strong></span>
+            </div>
+            <div class="tile mini" id="tileQuotaWrap" hidden>
+              <span class="tiletext"><label>Quota used</label><strong id="quotaPctBig">0%</strong><small class="tilesub" id="quotaDetail"></small></span>
             </div>
           </div>
 
-          <h3 class="sect">Daily history</h3>
-          <div id="historyList" class="history"></div>
           <p class="hint" id="sessionInfo">Session —</p>
           <div class="paneltoolbar">
             <button id="tbDashboard" class="tbtn" title="Open dashboard" aria-label="Open dashboard">
@@ -258,6 +274,13 @@
               <span id="dashUpPeak" class="peakpill up"></span>
               <span id="dashDownPeak" class="peakpill down"></span>
               <div class="graphlabels"><span>5 minutes ago</span><span>now</span></div>
+            </div>
+            <div class="card mapcard">
+              <div class="maphead">
+                <span class="maptitle">Network Map</span>
+                <span class="mapsub" id="mapSub">Live remote endpoints — positions schematic, IPs real</span>
+              </div>
+              <canvas id="mapCanvas" aria-label="Connection map"></canvas>
             </div>
             <div class="card histcard">
               <div class="histhead">

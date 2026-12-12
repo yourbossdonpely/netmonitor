@@ -430,6 +430,47 @@ fn windows_today_usage_inner() -> Option<(u64, u64)> {
     }
 }
 
+/// If Windows has this app marked "Disabled" in its StartupApproved list
+/// (Task Manager > Startup apps), login launch is blocked regardless of the
+/// Run entry. Deleting that value re-enables it (absence = approved).
+/// Returns true when a blocking entry was found and removed.
+fn clear_startup_block_inner() -> bool {
+    #[cfg(windows)]
+    {
+        use std::process::Command;
+        let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+        let out = Command::new("reg.exe")
+            .args(["query", key, "/v", "NetMonitor"])
+            .output();
+        if let Ok(out) = out {
+            let text = String::from_utf8_lossy(&out.stdout);
+            for line in text.lines() {
+                let upper = line.to_ascii_uppercase();
+                if let Some(pos) = upper.find("REG_BINARY") {
+                    let data = line[pos + "REG_BINARY".len()..].trim();
+                    // First byte: 02 = disabled, 03 = enabled.
+                    if data.len() >= 2 && data[..2].eq_ignore_ascii_case("02") {
+                        let st = Command::new("reg.exe")
+                            .args(["delete", key, "/v", "NetMonitor", "/f"])
+                            .status();
+                        return matches!(st, Ok(s) if s.success());
+                    }
+                }
+            }
+        }
+        false
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
+#[tauri::command]
+fn clear_startup_block() -> bool {
+    clear_startup_block_inner()
+}
+
 /// One-time startup seeding (background thread): retroactively load today's
 /// real usage — from Windows' per-day logs where available, else from the
 /// since-boot counters when the machine booted today — and re-baseline the
@@ -482,6 +523,120 @@ fn run_seed(state: &AppState) {
     inner.persisted.last_poll_date = today;
     save(&inner);
     inner.seeded = true;
+}
+
+#[derive(Clone)]
+struct RawConn {
+    ip: String,
+    port: u16,
+    proto: String,
+}
+
+#[derive(Serialize, Clone)]
+struct ConnEndpoint {
+    ip: String,
+    port: u16,
+    protocol: String,
+    count: u32,
+}
+
+/// Group raw connections by (ip, port, protocol), sorted by count desc, capped at 24.
+fn aggregate_connections(raw: Vec<RawConn>) -> Vec<ConnEndpoint> {
+    let mut map: HashMap<(String, u16, String), u32> = HashMap::new();
+    for c in raw {
+        *map.entry((c.ip, c.port, c.proto)).or_insert(0) += 1;
+    }
+    let mut out: Vec<ConnEndpoint> = map
+        .into_iter()
+        .map(|((ip, port, protocol), count)| ConnEndpoint {
+            ip,
+            port,
+            protocol,
+            count,
+        })
+        .collect();
+    out.sort_by(|a, b| b.count.cmp(&a.count).then_with(|| a.ip.cmp(&b.ip)));
+    out.truncate(24);
+    out
+}
+
+/// Live remote endpoints from the OS connection table (Windows:
+/// GetExtendedTcpTable, established IPv4; Linux: /proc/net/tcp).
+#[cfg(windows)]
+fn raw_connections_windows() -> Vec<RawConn> {
+    use windows::Win32::NetworkManagement::IpHelper::{
+        GetExtendedTcpTable, MIB_TCPROW_OWNER_PID, TCP_TABLE_OWNER_PID_ALL,
+    };
+    let mut out = Vec::new();
+    unsafe {
+        let mut size: u32 = 0;
+        let _ = GetExtendedTcpTable(None, &mut size, false, 2, TCP_TABLE_OWNER_PID_ALL, 0);
+        if size == 0 {
+            return out;
+        }
+        let mut buf = vec![0u8; size as usize];
+        if GetExtendedTcpTable(Some(buf.as_mut_ptr() as *mut _), &mut size, false, 2, TCP_TABLE_OWNER_PID_ALL, 0) != 0 {
+            return out;
+        }
+        // Table layout: u32 dwNumEntries followed by MIB_TCPROW_OWNER_PID[].
+        let count = *(buf.as_ptr() as *const u32) as usize;
+        let rows = buf.as_ptr().add(4) as *const MIB_TCPROW_OWNER_PID;
+        for i in 0..count {
+            let row = std::ptr::read(rows.add(i));
+            if row.dwState != 5 || row.dwRemoteAddr == 0 {
+                continue; // established only, real remote address
+            }
+            let b = row.dwRemoteAddr.to_le_bytes();
+            let port = ((row.dwRemotePort & 0xFF) << 8) | ((row.dwRemotePort >> 8) & 0xFF);
+            out.push(RawConn {
+                ip: format!("{}.{}.{}.{}", b[0], b[1], b[2], b[3]),
+                port: port as u16,
+                proto: "TCP".into(),
+            });
+        }
+    }
+    out
+}
+
+#[cfg(target_os = "linux")]
+fn raw_connections_linux() -> Vec<RawConn> {
+    let mut out = Vec::new();
+    if let Ok(text) = std::fs::read_to_string("/proc/net/tcp") {
+        for line in text.lines().skip(1) {
+            let f: Vec<&str> = line.split_whitespace().collect();
+            if f.len() < 4 || f[3] != "01" {
+                continue; // established only
+            }
+            let Some((iphex, porthex)) = f[2].split_once(':') else {
+                continue;
+            };
+            if iphex == "00000000" {
+                continue;
+            }
+            let Ok(ipnum) = u32::from_str_radix(iphex, 16) else {
+                continue;
+            };
+            let b = ipnum.to_le_bytes();
+            let port = u16::from_str_radix(porthex, 16).unwrap_or(0);
+            out.push(RawConn {
+                ip: format!("{}.{}.{}.{}", b[0], b[1], b[2], b[3]),
+                port,
+                proto: "TCP".into(),
+            });
+        }
+    }
+    out
+}
+
+#[tauri::command]
+fn get_connections() -> Vec<ConnEndpoint> {
+    #[cfg(windows)]
+    let raw = raw_connections_windows();
+    #[cfg(target_os = "linux")]
+    let raw = raw_connections_linux();
+    #[cfg(not(any(windows, target_os = "linux")))]
+    let raw: Vec<RawConn> = Vec::new();
+    aggregate_connections(raw)
 }
 
 #[tauri::command]
@@ -822,6 +977,9 @@ fn build_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
                     let _ = mgr.enable();
                 }
                 let now = mgr.is_enabled().unwrap_or(false);
+                if now {
+                    let _ = clear_startup_block_inner();
+                }
                 let _ = app.emit_to("main", "netmonitor:autostart-changed", now);
             }
             "click_through" => {
@@ -960,7 +1118,9 @@ pub fn run() {
                 });
             }
 
-            build_tray(app.handle())?;
+            // A tray failure must never prevent the app from starting
+            // (e.g. at login in restricted sessions).
+            let _ = build_tray(app.handle());
 
             // Retroactive today-seed from Windows' own per-day usage logs
             // (background thread; polls skip accrual until it lands).
@@ -986,6 +1146,8 @@ pub fn run() {
             reset_today,
             set_click_through,
             set_quota,
+            clear_startup_block,
+            get_connections,
             request_quit
         ])
         .run(tauri::generate_context!())
@@ -1050,6 +1212,34 @@ mod tests {
         assert!(!is_numbered_clone("Wi-Fi Direct Virtual Adapter #2", &names));
         assert!(!is_numbered_clone("Adapter #x", &names));
         assert!(!is_numbered_clone("Killer Wi-Fi", &names));
+    }
+
+    #[test]
+    fn aggregate_connections_groups_counts_and_sorts() {
+        let raw = vec![
+            RawConn { ip: "1.2.3.4".into(), port: 443, proto: "TCP".into() },
+            RawConn { ip: "1.2.3.4".into(), port: 443, proto: "TCP".into() },
+            RawConn { ip: "1.2.3.4".into(), port: 80, proto: "TCP".into() },
+            RawConn { ip: "5.6.7.8".into(), port: 53, proto: "UDP".into() },
+        ];
+        let out = aggregate_connections(raw);
+        assert_eq!(out.len(), 3);
+        assert_eq!(out[0].ip, "1.2.3.4");
+        assert_eq!(out[0].port, 443);
+        assert_eq!(out[0].count, 2);
+        assert_eq!(out[1].count, 1);
+    }
+
+    #[test]
+    fn aggregate_connections_caps_at_24() {
+        let raw: Vec<RawConn> = (0..40)
+            .map(|i| RawConn {
+                ip: format!("10.0.0.{}", i),
+                port: 443,
+                proto: "TCP".into(),
+            })
+            .collect();
+        assert_eq!(aggregate_connections(raw).len(), 24);
     }
 
     #[test]

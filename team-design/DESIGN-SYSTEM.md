@@ -250,3 +250,23 @@ entry drifted away (registry cleaned, manual deletion), silently
 re-enable it; if the user chose OFF, never touch it. Verify by
 inspecting the actual OS registration (e.g. `HKCU\...\Run`), not just
 the in-app toggle state.
+
+Two failure modes existence-checks cannot see — handle both on every
+launch when the user wants auto-start ON:
+
+1. **Stale path.** The Run entry may point at a previous exe location
+   (app moved, portable → installed, updater changed folders).
+   `isEnabled` only checks the entry exists. Fix: unconditionally
+   re-write the registration with the *current* executable path on
+   each launch (idempotent), then verify.
+2. **OS-level disable.** Windows keeps a separate approved/disabled
+   record (`Explorer\StartupApproved\Run`, first byte `02`=disabled,
+   `03`=enabled) driven from Task Manager's Startup apps. A disabled
+   record blocks login launch no matter how valid the Run entry is.
+   When the user has chosen ON in-app, clear that record (deleting
+   the value = approved) so the in-app choice wins. The in-app toggle
+   is the product's control surface; don't silently defer to an
+   obscure OS-level flag the user forgot they set.
+
+Symmetric drift also occurs (entry present but user chose OFF):
+enforce an explicit disable in that case.
