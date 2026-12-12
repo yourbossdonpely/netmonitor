@@ -203,3 +203,50 @@ swap tiles — never clip, never scroll. Cap sizes to the work area.
 - [ ] Long labels ellipsis-truncate instead of overflowing
 - [ ] Window fits the smallest target work area (size capped)
 - [ ] Screenshot inspected at 100% (not just code-reviewed)
+
+## 11. Mode position memory
+
+When a window has multiple sizes (compact → panel → dashboard), each
+mode remembers its **own** position. Leaving a mode records its current
+outer position; returning to a mode restores exactly that position
+(then clamp to the work area). Expanding grows from the current
+top-left; collapsing must land back where compact was left — never
+where the larger mode happened to sit. Persist per-mode positions
+(localStorage or app settings) and migrate any legacy single position
+into the starting mode. Programmatic restores must not overwrite the
+saved position of the mode being left (update the "current mode"
+bookkeeping before moving).
+
+## 12. Chart margins & bounds
+
+Charts live inside cards with explicit gutters — bars never touch or
+cross card edges:
+
+- Plot area inset: ≥6px top/bottom, ≥5px right (in device px, scaled
+  by DPR) inside the canvas; card padding ≥8px around the canvas.
+- Track columns and bars are fully rounded (radius = half bar width).
+- Peak labels are pills *inside* the card corners, above axis labels.
+- Cards clip their contents (`overflow:hidden`) as a safety net, and
+  long text ellipsis-truncates (`min-width:0` on flex children) —
+  truncation is a backstop, not a layout strategy: size containers so
+  truncation is rare.
+
+## 13. Real-time sampling
+
+Live graphs must *feel* live: default poll/render interval **250ms**
+(100ms available for very smooth scrolling). The visible window is
+`samples × interval` (110 × 250ms ≈ 27s). Scale auto-grows instantly
+to a new peak and decays gently per tick (≈×0.985). Polling OS network
+counters at 4Hz is cheap (one table snapshot per tick); persist
+derived totals throttled (≥5s), never every tick.
+
+## 14. Self-healing auto-start
+
+Auto-start defaults **on** for first-run users (announced once with a
+toast), and any explicit user toggle (Settings switch or tray menu,
+kept in sync both ways) is recorded permanently. On every launch,
+reconcile desired vs actual OS state: if the user chose ON but the OS
+entry drifted away (registry cleaned, manual deletion), silently
+re-enable it; if the user chose OFF, never touch it. Verify by
+inspecting the actual OS registration (e.g. `HKCU\...\Run`), not just
+the in-app toggle state.

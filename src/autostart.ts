@@ -18,9 +18,14 @@ export interface AutostartDecision {
 export function resolveAutostart(
   osEnabled: boolean,
   chosen: boolean | undefined,
+  uiAutostart = false,
 ): AutostartDecision {
   if (chosen) {
-    // User has decided before — respect the OS's current state as-is.
+    // User has decided before. If they switched it ON but the OS entry has
+    // since drifted away (e.g. registry cleaned), self-heal silently.
+    if (uiAutostart && !osEnabled) {
+      return { enable: true, autostart: true, chosen: true, notify: false };
+    }
     return { enable: false, autostart: osEnabled, chosen: true, notify: false };
   }
   if (osEnabled) {

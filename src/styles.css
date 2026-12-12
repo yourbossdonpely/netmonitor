@@ -377,7 +377,7 @@ html, body {
 .sidepills { display: flex; gap: 6px; margin-bottom: 7px; }
 
 .dashmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.dashpills { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.dashpills { display: flex; align-items: center; gap: 8px; flex-shrink: 0; overflow: hidden; }
 .bigpill {
   display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
   font-size: 12px; font-weight: 600; border-radius: 999px; padding: 5px 12px;
@@ -386,7 +386,7 @@ html, body {
 .bigpill b { font-size: 13px; }
 .bigpill.up { background: rgb(240 78 139 / 0.16); color: var(--up-deep); }
 .bigpill.down { background: rgb(10 132 255 / 0.15); color: var(--down-deep); }
-.liverates { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.liverates { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .liverates b { color: var(--text); }
 .dashchartcard { flex-shrink: 0; position: relative; }
 .dashchartcard .peakpill.down { bottom: 24px; }

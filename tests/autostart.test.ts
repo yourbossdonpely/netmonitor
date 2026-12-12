@@ -35,3 +35,17 @@ test("user previously turned it on (chosen, OS on): stay on", () => {
   assert.equal(r.chosen, true);
   assert.equal(r.notify, false);
 });
+
+test("registry drift (chosen on, UI on, OS off): self-heal by re-enabling silently", () => {
+  const r = resolveAutostart(false, true, true);
+  assert.equal(r.enable, true);
+  assert.equal(r.autostart, true);
+  assert.equal(r.chosen, true);
+  assert.equal(r.notify, false);
+});
+
+test("user turned it off in UI (chosen, UI off, OS off): never self-heal", () => {
+  const r = resolveAutostart(false, true, false);
+  assert.equal(r.enable, false);
+  assert.equal(r.autostart, false);
+});

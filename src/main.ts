@@ -94,12 +94,13 @@ const PANEL = { w: 360, h: 740 };
 const DASHBOARD = { w: 920, h: 640 };
 const SETTINGS_KEY = "netmonitor.settings.v2";
 const POS_KEY = "netmonitor.position.v1";
+const POSITIONS_KEY = "netmonitor.positions.v1";
 const MAX_SAMPLES = 110;
 
 const defaults: Settings = {
   unitMode: "bytes",
   opacity: 0.82,
-  intervalMs: 1000,
+  intervalMs: 250,
   interface: "all",
   alwaysOnTop: true,
   clickThrough: false,
@@ -114,7 +115,12 @@ const defaults: Settings = {
 let settings: Settings = { ...defaults };
 try {
   const raw = localStorage.getItem(SETTINGS_KEY);
-  if (raw) settings = { ...defaults, ...(JSON.parse(raw) as Partial<Settings>) };
+  if (raw) {
+    const parsed = JSON.parse(raw) as Partial<Settings>;
+    settings = { ...defaults, ...parsed };
+    // v0.2.3: real-time charts — migrate the old 1s default to 250ms.
+    if (parsed.intervalMs === 1000) settings.intervalMs = 250;
+  }
 } catch {
   /* keep defaults */
 }
@@ -123,6 +129,18 @@ if (!(settings as { mode?: Mode }).mode) {
   settings.mode = (settings as unknown as { expanded?: boolean }).expanded
     ? "panel"
     : "compact";
+}
+
+// Per-mode remembered window positions (compact/panel/dashboard each
+// return to exactly where they were left).
+let currentMode: Mode = settings.mode;
+let modePositions: Partial<Record<Mode, { x: number; y: number }>> = {};
+function saveModePositions() {
+  try {
+    localStorage.setItem(POSITIONS_KEY, JSON.stringify(modePositions));
+  } catch {
+    /* ignore */
+  }
 }
 function saveSettings() {
   try {
@@ -225,10 +243,10 @@ function drawMirroredBars(canvas: HTMLCanvasElement) {
   g.clearRect(0, 0, W, H);
 
   const mid = H / 2;
-  const half = H / 2 - 3 * dpr;
-  const colW = W / MAX_SAMPLES;
+  const half = H / 2 - 6 * dpr;
+  const colW = (W - 5 * dpr) / MAX_SAMPLES;
   const barW = Math.max(2 * dpr, colW * 0.62);
-  const xFor = (i: number) => W - (MAX_SAMPLES - i) * colW + (colW - barW) / 2;
+  const xFor = (i: number) => W - 5 * dpr - (MAX_SAMPLES - i) * colW + (colW - barW) / 2;
 
   // track columns
   g.fillStyle = "rgba(0,0,0,0.055)";
@@ -323,8 +341,8 @@ function drawHistoryChart() {
   const labelH = 17 * dpr;
   const chartH = H - labelH;
   const mid = chartH * 0.46;
-  const halfUp = mid - 3 * dpr;
-  const halfDown = chartH - mid - 3 * dpr;
+  const halfUp = mid - 6 * dpr;
+  const halfDown = chartH - mid - 6 * dpr;
   let maxV = 1;
   for (const d of days) maxV = Math.max(maxV, d.rx, d.tx);
   const slots = 14;
@@ -608,6 +626,15 @@ async function fitSize(w: number, h: number): Promise<{ w: number; h: number }> 
 }
 
 async function setMode(mode: Mode, tab: "stats" | "settings" = settings.tab) {
+  // Remember where the mode we're leaving sits, so returning to it later
+  // drops the window exactly where it was.
+  try {
+    const p = await win.outerPosition();
+    modePositions[currentMode] = { x: p.x, y: p.y };
+    saveModePositions();
+  } catch {
+    /* ignore */
+  }
   settings.mode = mode;
   settings.tab = tab;
   saveSettings();
@@ -625,12 +652,21 @@ async function setMode(mode: Mode, tab: "stats" | "settings" = settings.tab) {
 
   const target = mode === "compact" ? COMPACT : mode === "panel" ? PANEL : DASHBOARD;
   const size = await fitSize(target.w, target.h);
-  await clampIntoWorkArea(size.w, size.h);
   try {
     await win.setSize(new LogicalSize(size.w, size.h));
   } catch {
     /* ignore */
   }
+  currentMode = mode;
+  const savedPos = modePositions[mode];
+  if (savedPos) {
+    try {
+      await win.setPosition(new PhysicalPosition(savedPos.x, savedPos.y));
+    } catch {
+      /* ignore */
+    }
+  }
+  await clampIntoWorkArea(size.w, size.h);
   if (mode === "dashboard") {
     ifaceListSig = "";
     renderIfaceList(true);
@@ -772,10 +808,11 @@ const ifaceDropdown = buildDropdown(
 const intervalDropdown = buildDropdown(
   "intervalDropdown",
   () => [
+    { value: "100", label: "0.1 s" },
+    { value: "250", label: "0.25 s" },
     { value: "500", label: "0.5 s" },
     { value: "1000", label: "1 s" },
     { value: "2000", label: "2 s" },
-    { value: "5000", label: "5 s" },
   ],
   () => String(settings.intervalMs),
   (v) => {
@@ -1029,7 +1066,7 @@ async function init() {
   // which never overrides an explicit user choice made in UI or tray).
   try {
     const osEnabled = await autostartIsEnabled();
-    const decision = resolveAutostart(osEnabled, settings.autostartChosen);
+    const decision = resolveAutostart(osEnabled, settings.autostartChosen, settings.autostart);
     if (decision.enable) await autostartEnable();
     settings.autostart = decision.autostart;
     settings.autostartChosen = decision.chosen;
@@ -1049,20 +1086,25 @@ async function init() {
     syncAutostartUI();
   }
 
-  // restore saved position
+  // restore saved per-mode positions (migrating the legacy single position)
   try {
-    const raw = localStorage.getItem(POS_KEY);
-    if (raw) {
-      const { x, y } = JSON.parse(raw) as { x: number; y: number };
-      await win.setPosition(new PhysicalPosition(x, y));
+    const rawPos = localStorage.getItem(POSITIONS_KEY);
+    if (rawPos) {
+      modePositions = JSON.parse(rawPos) as Partial<Record<Mode, { x: number; y: number }>>;
+    } else {
+      const legacy = localStorage.getItem(POS_KEY);
+      if (legacy) modePositions[settings.mode] = JSON.parse(legacy) as { x: number; y: number };
     }
+    const saved = modePositions[settings.mode];
+    if (saved) await win.setPosition(new PhysicalPosition(saved.x, saved.y));
   } catch {
     /* bottom-right default from Rust stands */
   }
   void win.onMoved(({ payload }) => {
     try {
       const p = payload as unknown as { x: number; y: number };
-      localStorage.setItem(POS_KEY, JSON.stringify({ x: p.x, y: p.y }));
+      modePositions[currentMode] = { x: p.x, y: p.y };
+      saveModePositions();
     } catch {
       /* ignore */
     }
