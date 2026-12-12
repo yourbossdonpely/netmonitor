@@ -22,6 +22,12 @@ never closes itself — close it and it simply hides to the system tray
 - **Historical traffic charts & statistics** — daily history chart in the
   expanded panel; **today / this month / this year / all tracked** totals,
   plus daily peak speeds.
+- **Reopens with the real today total** — on Windows, NetMonitor seeds
+  today's counters from Windows' own per-day network usage logs
+  (`ConnectionProfile.GetNetworkUsageAsync`, summed over all profiles), so
+  relaunching mid-day or first installing mid-day shows the day's actual
+  usage — not just since-launch. On other systems it bootstraps from
+  since-boot counters when the machine booted today.
 - **Total data transferred** — every byte is counted once, persisted across
   restarts (no double-counting, no lost days).
 - **Network adapter selection** — monitor all interfaces or one specific

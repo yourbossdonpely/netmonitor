@@ -3,7 +3,7 @@
 // Rust side: reads OS network counters (sysinfo), maintains per-day totals
 // persisted to disk so restarts neither lose nor double-count usage.
 
-use chrono::{Datelike, Duration, Local, NaiveDate};
+use chrono::{Datelike, Duration, Local, NaiveDate, Timelike};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
@@ -66,6 +66,10 @@ struct Persisted {
     /// Billing-cycle start day of month (1..28; 0 in old files means 1).
     #[serde(default)]
     quota_cycle_day: u32,
+    /// Local date (YYYY-MM-DD) of the last accrual poll — lets startup
+    /// seeding tell same-day reopens apart from cross-day gaps.
+    #[serde(default)]
+    last_poll_date: String,
 }
 
 struct Inner {
@@ -74,6 +78,10 @@ struct Inner {
     last_save: Instant,
     /// Previous poll snapshot per filter key: key -> (instant, rx_total, tx_total).
     prev: HashMap<String, (Instant, u64, u64)>,
+    /// Startup retroactive seeding completed (Windows per-day usage or fallback).
+    seeded: bool,
+    /// Set when a seed increased today's totals; consumed by the next poll.
+    seed_applied_pending: bool,
 }
 
 struct AppState(Mutex<Inner>);
@@ -114,6 +122,7 @@ struct PollResult {
     quota_used_tx: u64,
     quota_total_bytes: u64,
     quota_pct: Option<f64>,
+    windows_seed_applied: bool,
     cumulative_rx: u64,
     cumulative_tx: u64,
     interfaces: Vec<String>,
@@ -177,6 +186,22 @@ fn quota_cycle_start(today: NaiveDate, cycle_day: u32) -> NaiveDate {
         };
         NaiveDate::from_ymd_opt(py, pm, cd).unwrap_or(today)
     }
+}
+
+/// Merge a retroactive seed (Windows' own logged usage for today) into the
+/// stored today totals: per-direction max, so seeding never lowers a total
+/// the app already accrued itself.
+fn apply_seed(rx: u64, tx: u64, seed: Option<(u64, u64)>) -> (u64, u64) {
+    match seed {
+        Some((srx, stx)) => (rx.max(srx), tx.max(stx)),
+        None => (rx, tx),
+    }
+}
+
+/// True when the machine booted today (uptime shorter than time since
+/// midnight): then since-boot cumulative counters all belong to today.
+fn booted_today(secs_since_midnight: u64, uptime_secs: u64) -> bool {
+    uptime_secs <= secs_since_midnight
 }
 
 fn is_loopback(name: &str) -> bool {
@@ -324,6 +349,141 @@ fn read_counters() -> (HashMap<String, [u64; 2]>, std::collections::HashSet<Stri
     read_counters_sysinfo()
 }
 
+/// Windows' own per-day logged usage for today (local midnight → now),
+/// summed over all connection profiles via WinRT
+/// `ConnectionProfile.GetNetworkUsageAsync`. Returns (rx, tx) bytes.
+#[cfg(windows)]
+fn windows_today_usage() -> Option<(u64, u64)> {
+    use windows::Win32::System::WinRT::{RoInitialize, RoUninitialize, RO_INIT_MULTITHREADED};
+
+    unsafe {
+        let _ = RoInitialize(RO_INIT_MULTITHREADED);
+    }
+    let result = windows_today_usage_inner();
+    unsafe {
+        let _ = RoUninitialize();
+    }
+    result
+}
+
+#[cfg(windows)]
+fn windows_today_usage_inner() -> Option<(u64, u64)> {
+    use std::time::{Duration, Instant};
+    use windows::Foundation::{AsyncStatus, DateTime};
+    use windows::Networking::Connectivity::NetworkInformation;
+
+    let now = Local::now();
+    let secs_since_midnight = (now.hour() * 3600 + now.minute() * 60 + now.second()) as i64;
+    let midnight_unix = now.timestamp() - secs_since_midnight;
+    let to_dt = |unix: i64| DateTime {
+        UniversalTime: (unix + 11_644_473_600) * 10_000_000,
+    };
+    let start = to_dt(midnight_unix);
+    let end = to_dt(now.timestamp());
+
+    use windows::Foundation::Collections::IVectorView;
+    use windows::Networking::Connectivity::{
+        ConnectionProfile, DataUsageGranularity, NetworkUsageStates, TriStates,
+    };
+    let profiles: IVectorView<ConnectionProfile> =
+        NetworkInformation::GetConnectionProfiles().ok()?;
+    let count = profiles.Size().ok()?;
+    let global_deadline = Instant::now() + Duration::from_secs(8);
+    let (mut rx, mut tx, mut any) = (0u64, 0u64, false);
+    for i in 0..count {
+        let profile = profiles.GetAt(i).ok()?;
+        let op = profile
+            .GetNetworkUsageAsync(
+                start,
+                end,
+                DataUsageGranularity::Total,
+                NetworkUsageStates {
+                    Roaming: TriStates::DoNotCare,
+                    Shared: TriStates::DoNotCare,
+                },
+            )
+            .ok()?;
+        loop {
+            match op.Status() {
+                Ok(AsyncStatus::Completed) => break,
+                _ => {
+                    if Instant::now() > global_deadline {
+                        return None;
+                    }
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+            }
+        }
+        let results = op.GetResults().ok()?;
+        let n = results.Size().ok()?;
+        for j in 0..n {
+            let usage = results.GetAt(j).ok()?;
+            rx += usage.BytesReceived().ok()?;
+            tx += usage.BytesSent().ok()?;
+        }
+        any = true;
+    }
+    if any {
+        Some((rx, tx))
+    } else {
+        None
+    }
+}
+
+/// One-time startup seeding (background thread): retroactively load today's
+/// real usage — from Windows' per-day logs where available, else from the
+/// since-boot counters when the machine booted today — and re-baseline the
+/// cumulative counters so missed-period traffic is never double-counted.
+fn run_seed(state: &AppState) {
+    // Snapshot the previous poll date BEFORE any poll updates it.
+    let prev_date = {
+        let inner = state.0.lock().expect("state poisoned");
+        inner.persisted.last_poll_date.clone()
+    };
+
+    #[cfg(windows)]
+    let win_seed = windows_today_usage();
+    #[cfg(not(windows))]
+    let win_seed: Option<(u64, u64)> = None;
+
+    let (current, default_keys) = read_counters();
+    let today = today_key();
+    let now = Local::now();
+    let secs_since_midnight = (now.hour() * 3600 + now.minute() * 60 + now.second()) as u64;
+
+    let mut seed = win_seed;
+    if seed.is_none() && booted_today(secs_since_midnight, sysinfo::System::uptime()) {
+        let (mut rx, mut tx) = (0u64, 0u64);
+        for (name, c) in &current {
+            if default_keys.contains(name) {
+                rx += c[0];
+                tx += c[1];
+            }
+        }
+        seed = Some((rx, tx));
+    }
+
+    let mut inner = state.0.lock().expect("state poisoned");
+    let day = inner.persisted.days.entry(today.clone()).or_default();
+    let before = (day.rx, day.tx);
+    let (new_rx, new_tx) = apply_seed(day.rx, day.tx, seed);
+    day.rx = new_rx;
+    day.tx = new_tx;
+    if (new_rx, new_tx) != before {
+        inner.seed_applied_pending = true;
+    }
+    // Re-baseline when we have a trustworthy seed, or when the last poll was
+    // on an earlier day (missed delta spans midnight — attributing it all to
+    // today would corrupt the total). Same-day reopen without a seed keeps
+    // the old baselines so the missed same-day delta still accrues.
+    if seed.is_some() || prev_date != today {
+        inner.persisted.last = current;
+    }
+    inner.persisted.last_poll_date = today;
+    save(&inner);
+    inner.seeded = true;
+}
+
 #[tauri::command]
 fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResult {
     let (current, default_keys) = read_counters();
@@ -335,11 +495,14 @@ fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResu
     // Diff cumulative counters against the persisted baseline -> today's totals.
     // Daily accrual counts physical adapters only (the "All interfaces" set),
     // so tunnels/virtuals never double-count traffic already seen on the wire.
+    // While startup seeding is pending, baselines still advance but nothing
+    // is accrued (the seed replaces the missed-period delta authoritatively).
+    let seeding_pending = !inner.seeded;
     let mut fresh: Vec<String> = Vec::new();
     for (name, counters) in &current {
         match inner.persisted.last.get(name) {
             Some(prev) => {
-                if default_keys.contains(name) {
+                if !seeding_pending && default_keys.contains(name) {
                     let drx = counters[0].saturating_sub(prev[0]);
                     let dtx = counters[1].saturating_sub(prev[1]);
                     let day = inner.persisted.days.entry(today.clone()).or_default();
@@ -350,6 +513,7 @@ fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResu
             None => fresh.push(name.clone()),
         }
     }
+    inner.persisted.last_poll_date = today.clone();
     for name in fresh {
         if let Some(c) = current.get(&name).copied() {
             inner.persisted.last.insert(name, c);
@@ -512,6 +676,11 @@ fn poll_stats(state: tauri::State<AppState>, filter: Option<String>) -> PollResu
         quota_used_tx,
         quota_total_bytes,
         quota_pct,
+        windows_seed_applied: {
+            let v = inner.seed_applied_pending;
+            inner.seed_applied_pending = false;
+            v
+        },
         cumulative_rx: sel_rx,
         cumulative_tx: sel_tx,
         interfaces,
@@ -727,6 +896,8 @@ pub fn run() {
                 path: state_path,
                 last_save: Instant::now(),
                 prev: HashMap::new(),
+                seeded: false,
+                seed_applied_pending: false,
             })));
 
             // ---- window: bottom-right corner of the PRIMARY monitor ----
@@ -790,6 +961,17 @@ pub fn run() {
             }
 
             build_tray(app.handle())?;
+
+            // Retroactive today-seed from Windows' own per-day usage logs
+            // (background thread; polls skip accrual until it lands).
+            {
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    if let Some(state) = handle.try_state::<AppState>() {
+                        run_seed(&state);
+                    }
+                });
+            }
 
             // Guaranteed unlock path for click-through lock: Ctrl+Alt+M
             // toggles it from anywhere, even while the widget ignores clicks.
@@ -868,6 +1050,31 @@ mod tests {
         assert!(!is_numbered_clone("Wi-Fi Direct Virtual Adapter #2", &names));
         assert!(!is_numbered_clone("Adapter #x", &names));
         assert!(!is_numbered_clone("Killer Wi-Fi", &names));
+    }
+
+    #[test]
+    fn apply_seed_takes_per_direction_max() {
+        assert_eq!(apply_seed(100, 50, Some((500, 10))), (500, 50));
+        assert_eq!(apply_seed(100, 50, None), (100, 50));
+        assert_eq!(apply_seed(0, 0, Some((7, 9))), (7, 9));
+    }
+
+    #[test]
+    fn booted_today_compares_uptime_to_midnight() {
+        // 15:00 now (54000s since midnight), booted 2h ago -> today.
+        assert!(booted_today(54_000, 7_200));
+        // 01:00 now, booted 3h ago (yesterday 22:00) -> not today.
+        assert!(!booted_today(3_600, 10_800));
+        // Exactly at midnight boundary counts as today.
+        assert!(booted_today(3_600, 3_600));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_usage_probe() {
+        let r = windows_today_usage();
+        eprintln!("windows_today_usage probe: {:?}", r);
+        assert!(r.is_some(), "WinRT per-day usage API unavailable on this machine");
     }
 
     #[test]

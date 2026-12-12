@@ -62,6 +62,7 @@ interface PollResult {
   quota_used_tx: number;
   quota_total_bytes: number;
   quota_pct: number | null;
+  windows_seed_applied: boolean;
   cumulative_rx: number;
   cumulative_tx: number;
   interfaces: string[];
@@ -366,6 +367,7 @@ function drawHistoryChart() {
 // ─────────────────────────── polling ───────────────────────────
 let pollTimer: number | undefined;
 let sessionStart: Date | null = null;
+let seedToastShown = false;
 
 async function pollOnce() {
   let r: PollResult;
@@ -382,6 +384,10 @@ async function pollOnce() {
   if (samples.length > MAX_SAMPLES) samples.shift();
   lastHistory = r.history;
   lastIfaceStats = r.interface_stats;
+  if (r.windows_seed_applied && !seedToastShown) {
+    seedToastShown = true;
+    toast("Today's data usage loaded from Windows.", 5000);
+  }
   drawGraphs();
 
   const d = fmtRate(r.down_bps, settings.unitMode);

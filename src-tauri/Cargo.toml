@@ -1,6 +1,6 @@
 [package]
 name = "netmonitor"
-version = "0.2.1"
+version = "0.2.2"
 description = "NetMonitor by Don PELY — a transparent, floating, always-on-top network traffic monitor for Windows, macOS and Linux."
 authors = ["Don PELY"]
 license = "GPL-3.0-or-later"
@@ -27,7 +27,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 
 # Windows: native IP Helper API (GetIfTable2 / GetIfEntry2) for interface counters.
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.57", features = ["Win32_NetworkManagement_IpHelper", "Win32_Foundation"] }
+windows = { version = "0.57", features = ["Win32_NetworkManagement_IpHelper", "Win32_Foundation", "Foundation_Collections", "Win32_System_WinRT", "Networking_Connectivity"] }
 
 [profile.release]
 codegen-units = 1
