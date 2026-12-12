@@ -1,0 +1,7 @@
+# made by 100x verify mutate
+# command: node scripts/harnesses-docs.mjs --check
+# defect: lib/harness-docs.mjs:33 arithmetic: + becomes -
+# exit: 1
+# digest: e4b53181c83805a8
+FAIL  page-matches-table. a planted defect made the check fail at lib/harness-docs.mjs:33: arithmetic: + becomes - (exit 1)
+docs/harnesses.md is out of date. Run: node scripts/harnesses-docs.mjs

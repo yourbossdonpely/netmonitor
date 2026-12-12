@@ -1,0 +1,36 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="a second sync of a row that holds changes no cell" test/ledger-laws.test.mjs
+# defect: lib/verify.mjs:220 edit: a sync forgets the green run it rests on, so a second sync is refused
+# exit: 1
+# digest: 5effabe35cab3730
+FAIL  ledger-sync-twice. a planted defect made the check fail at lib/verify.mjs:220: edit: a sync forgets the green run it rests on, so a second sync is refused (exit 1)
+✖ a second sync of a row that holds changes no cell of the ledger (2030.383125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2687.092667
+
+✖ failing tests:
+
+test at test/ledger-laws.test.mjs:52:1
+✖ a second sync of a row that holds changes no cell of the ledger (2030.383125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<project>/test/ledger-laws.test.mjs:57:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,49 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="issue 26: deleting|a refusal that quietly|refuses unchanged fails|the search counts a state once|a step the model allows and the code refuses|an apply that changes the state it was given|values and pinned ask about the states|liveness follows a step back" test/property-checker-strength.test.mjs
+# defect: skills/100x/assets/property-checker.mjs:290 condition: action.params && !off[i] becomes true
+# exit: 1
+# digest: 02fe1f8aeae04400
+FAIL  checker-guard. a planted defect made the check fail at skills/100x/assets/property-checker.mjs:290: condition: action.params && !off[i] becomes true (exit 1)
+✔ issue 26: deleting the whole-number test of pay passes the checker of 0.1.4 and fails the one that ships now, naming pay(1.5) (1110.37225ms)
+✔ a refusal that quietly hands the state back fails under refuses throw, and keeps passing for a model that says nothing (2469.189958ms)
+✔ refuses unchanged fails an implementation that raises, and a bad refuses value stops the run with a sentence (1427.73225ms)
+✔ the search counts a state once however many paths reach it, stops at each limit and says which, and shows the first path it found to a failure (4797.103625ms)
+✔ a step the model allows and the code refuses, a refusal that is not checked on purpose, and a state that only a forbidden step reaches, are each said in words (3302.235291ms)
+✖ values and pinned ask about the states of the model, and not about the ones that only a forbidden step reaches (757.6545ms)
+✔ liveness follows a step back to the first state, and says where a run that cannot reach its goal gets stuck (534.741292ms)
+✔ an apply that changes the state it was given is named, whether the model allowed the step or refused it (2359.676792ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18338.498666
+
+✖ failing tests:
+
+test at test/property-checker-strength.test.mjs:346:1
+✖ values and pinned ask about the states of the model, and not about the ones that only a forbidden step reaches (757.6545ms)
+  AssertionError [ERR_ASSERTION]: the forbidden 200 is found, and the values the model tried are still short of zero, a negative and a fraction
+  + actual - expected
+  
+    [
+      'guard:pay',
+  -   'values:pay'
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/test/property-checker-strength.test.mjs:363:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'guard:pay' ],
+    expected: [ 'guard:pay', 'values:pay' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

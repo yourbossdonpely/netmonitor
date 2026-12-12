@@ -96,7 +96,7 @@ interface Settings {
 }
 
 const COMPACT = { w: 320, h: 252 };
-const PANEL = { w: 360, h: 790 };
+const PANEL = { w: 376, h: 790 };
 const DASHBOARD = { w: 920, h: 740 };
 const SETTINGS_KEY = "netmonitor.settings.v2";
 const POS_KEY = "netmonitor.position.v1";

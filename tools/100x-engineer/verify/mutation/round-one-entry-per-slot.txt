@@ -1,0 +1,34 @@
+$ X100_FAST=1 node --test test/rounds-closed.test.mjs
+mutate round-one-entry-per-slot
+files lib/rounds.mjs (lines 120 to 165)
+planted 14 of 27 possible edits (sampled, seed 1, at most 14).
+killed    13. The check failed on a planted defect.
+survived  1. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     13 of 14 caught of the defects that ran, 92.9%.
+
+survivors. Each is a defect the check did not notice.
+  lib/rounds.mjs:151  operand: delete || !triage.summary
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/rounds.mjs:128  logic: && becomes ||. exit 1
+  killed    lib/rounds.mjs:128  logic: && becomes ||. exit 1
+  killed    lib/rounds.mjs:128  compare: === becomes !==. exit 1
+  killed    lib/rounds.mjs:128  logic: || becomes &&. exit 1
+  killed    lib/rounds.mjs:132  logic: && becomes ||. exit 1
+  killed    lib/rounds.mjs:132  compare: === becomes !==. exit 1
+  killed    lib/rounds.mjs:140  condition: !entry.findingsHash becomes true. exit 1
+  killed    lib/rounds.mjs:142  arithmetic: - becomes +. exit 1
+  killed    lib/rounds.mjs:143  logic: && becomes ||. exit 1
+  killed    lib/rounds.mjs:143  compare: !== becomes ===. exit 1
+  killed    lib/rounds.mjs:151  condition: !status.inProgress || triage.errors.length || !triage.summary becomes true. exit 1
+  killed    lib/rounds.mjs:151  condition: !status.inProgress || triage.errors.length || !triage.summary becomes false. exit 1
+  survived  lib/rounds.mjs:151  operand: delete || !triage.summary
+  killed    lib/rounds.mjs:151  logic: || becomes &&. exit 1

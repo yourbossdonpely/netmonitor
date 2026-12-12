@@ -1,0 +1,36 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="the default limit of a defect" test/mutate.test.mjs
+# defect: lib/mutate.mjs:504 edit: the limit is a third of the unmodified run plus five seconds, and a slow defect is stopped early and counted as caught
+# exit: 1
+# digest: 675049ddd1d46a00
+FAIL  mutate-limit. a planted defect made the check fail at lib/mutate.mjs:504: edit: the limit is a third of the unmodified run plus five seconds, and a slow defect is stopped early and counted as caught (exit 1)
+✖ the default limit of a defect is three times the unmodified run plus five seconds, from 10 to 600, and --timeout replaces it (1.700417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 338.225208
+
+✖ failing tests:
+
+test at test/mutate.test.mjs:347:1
+✖ the default limit of a defect is three times the unmodified run plus five seconds, from 10 to 600, and --timeout replaces it (1.700417ms)
+  AssertionError [ERR_ASSERTION]: three times two plus five
+  
+  10 !== 11
+  
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:352:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 11,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

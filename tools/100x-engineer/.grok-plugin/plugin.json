@@ -1,0 +1,22 @@
+{
+  "name": "100x-engineer-skill",
+  "displayName": "100x Engineer Skill",
+  "version": "0.1.8",
+  "description": "Skills that plan the work before coding and verify it with tests and formal checks before calling it done, for Claude Code, Cursor, Codex and every other app that loads a SKILL.md skill.",
+  "author": {
+    "name": "DeadInternetStudios",
+    "url": "https://github.com/DeadInternetStudios"
+  },
+  "homepage": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+  "repository": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "planning",
+    "verification",
+    "formal-verification",
+    "code-review",
+    "workflow"
+  ],
+  "skills": "./skills/"
+}

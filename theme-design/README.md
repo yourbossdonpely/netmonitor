@@ -1,4 +1,4 @@
-# team-design — the NetMonitor macOS design system
+# theme-design — the NetMonitor macOS design system
 
 This folder is the **complete, self-contained design language** behind
 NetMonitor's UI (light, frosted-glass, macOS Control Center inspired).

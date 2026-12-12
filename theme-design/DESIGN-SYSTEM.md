@@ -270,3 +270,32 @@ launch when the user wants auto-start ON:
 
 Symmetric drift also occurs (entry present but user chose OFF):
 enforce an explicit disable in that case.
+
+## 15. Connection map (dashboard)
+
+Full-mode dashboards may include a connection map card: a stylized dot
+world map (procedural landmass ellipses, snapped dot grid) with the
+local device as a rounded-square tile at centre and quadratic arcs to
+remote endpoint nodes. Rules learned the hard way:
+
+- **Endpoints are real, positions are schematic — say so.** Node IPs,
+  ports, and service labels come from the OS connection table
+  (established TCP). Node placement is a stable hash of the IP snapped
+  to the nearest land dot. The card caption must state this; never
+  fabricate geography (no fake GeoIP claims, no third-party lookups
+  that leak the user's connections).
+- **Zoom/pan is part of the component**: wheel zooms at the cursor
+  (1×–4×, point-stationary), drag pans with clamping so the map always
+  covers the viewport, and +/− round buttons sit inside the card's
+  bottom-right corner like the reference.
+- **Labels**: staggered above/below nodes by index parity, white halo
+  (thick light stroke under dark text) for legibility over dots, and a
+  collision skip (centres closer than ~58 CSS px suppress the later
+  label — the node and arc still draw).
+- **Canvas sizing discipline**: give every dashboard canvas an explicit
+  CSS height and `flex:none` cards. A flex-squeezed canvas (verified:
+  9px tall) makes chart height negative, throws in `roundRect`, and
+  silently blanks everything drawn after it. Guard tiny heights and
+  isolate each canvas draw in try/catch.
+- Endpoint colour: blue = TCP, pink = UDP. Service names from a small
+  static port table (443 HTTPS, 53 DNS, …), never from the network.

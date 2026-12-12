@@ -1,0 +1,30 @@
+$ node --test test/harness-adaptation.test.mjs
+mutate table-shape
+files lib/apps.mjs
+planted 10 of 2182 possible edits (sampled, seed 1, at most 10).
+killed    9. The check failed on a planted defect.
+survived  1. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     9 of 10 caught of the defects that ran, 90%.
+
+survivors. Each is a defect the check did not notice.
+  lib/apps.mjs:41  word: 'table' becomes 'skills'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/apps.mjs:35  word: 'skills' becomes 'slash'. exit 1
+  killed    lib/apps.mjs:37  word: 'skills' becomes 'slash'. exit 1
+  survived  lib/apps.mjs:41  word: 'table' becomes 'skills'
+  killed    lib/apps.mjs:54  word: 'Bob' becomes 'Cursor'. exit 1
+  killed    lib/apps.mjs:63  word: 'skills' becomes 'slash'. exit 1
+  killed    lib/apps.mjs:67  word: 'skills' becomes 'Grok'. exit 1
+  killed    lib/apps.mjs:73  word: 'Moxby' becomes 'slash'. exit 1
+  killed    lib/apps.mjs:78  word: 'assistant' becomes 'dollar'. exit 1
+  killed    lib/apps.mjs:145  word: 'qodercn' becomes 'skills'. exit 1
+  killed    lib/apps.mjs:153  word: 'zencoder' becomes 'Cursor'. exit 1

@@ -1,0 +1,33 @@
+# Keeps the pins current: the actions in .github/workflows, and the two things the fuzz build in .clusterfuzzlite/ is pinned to, its base image
+# and Jazzer.js. One pull request a week at most for each, and the pull request shows what changed.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: "ci"
+  - package-ecosystem: docker
+    directory: /.clusterfuzzlite
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: "ci"
+  # The linter the lint job installs from the root lock file. Development only, which is why it is a separate set of pull requests.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: "lint"
+  - package-ecosystem: npm
+    directory: /.clusterfuzzlite
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: "ci"

@@ -1,0 +1,53 @@
+# made by 100x verify mutate
+# command: node --test test/harness-adaptation.test.mjs
+# defect: lib/apps.mjs:35 word: 'skills' becomes 'slash'
+# exit: 1
+# digest: 1dc1b6a9546e06f0
+FAIL  table-shape. a planted defect made the check fail at lib/apps.mjs:35: word: 'skills' becomes 'slash' (exit 1)
+✖ every app in the table names a folder or the shared one, and no two own folders are the same (1.20825ms)
+✔ no call form is printed without the page that states it (0.442666ms)
+✔ the page and the README section are what the table renders, so a new app cannot land without them (1.422291ms)
+✔ a count written by hand in the prose fails when the table moves, so a sentence cannot go stale (0.4565ms)
+✔ every row on the page is a row in the table, with the folder the table gives (0.391584ms)
+✔ the app reference names the same folders and call forms as the table, so the two pages cannot disagree (0.255584ms)
+✔ an app id from the skills CLI works with --also, so a reader can use the spelling they already know (20.264208ms)
+✔ --also all links every app that has a folder on this machine (116.147666ms)
+✔ a second --also all run changes nothing (169.3965ms)
+✔ a machine with only a shared-folder app is not told no app was found (347.874083ms)
+✔ an app that reads ~/.agents/skills is refused with --also, and an unknown id lists the ids that work (11.779417ms)
+✔ --project copies every skill into the repository, and uninstall removes only what it copied (40.281292ms)
+✔ --project-apps copies into the folder an app reads inside a repository, and not into one it does not (103.984625ms)
+✔ the six apps the repo shipped with still work, and the closing lines name the app that was linked (329.703ms)
+✔ the skills follow the portable contract: no harness keys, a body under 500 lines, and a trigger in the first 200 characters (0.9235ms)
+✔ an app id works in any case, and a --project install says where the copies went (775.867209ms)
+✔ the page names the front matter an app would ignore, so a new key is a decision and not a slip (0.290375ms)
+✔ a project copy carries the pinned skill too, and does not end by saying no app was found (365.36475ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 17
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2522.343583
+
+✖ failing tests:
+
+test at test/harness-adaptation.test.mjs:24:1
+✖ every app in the table names a folder or the shared one, and no two own folders are the same (1.20825ms)
+  AssertionError [ERR_ASSERTION]: kilo names a folder that holds skill folders
+  
+  'slash' !== 'skills'
+  
+      at TestContext.<anonymous> (file://<project>/test/harness-adaptation.test.mjs:35:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'slash',
+    expected: 'skills',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

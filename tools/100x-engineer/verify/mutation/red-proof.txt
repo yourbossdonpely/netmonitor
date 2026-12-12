@@ -1,0 +1,35 @@
+$ X100_FAST=1 node --test --test-name-pattern="a failing run the tool made is tied|a failing run is a header and a body" test/mutate.test.mjs
+mutate red-proof
+files lib/verify.mjs (lines 79 to 120)
+planted 20 of 148 possible edits (sampled, seed 1, at most 20).
+killed    20. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     20 of 20 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/verify.mjs:85  arithmetic: + becomes -. exit 1
+  killed    lib/verify.mjs:91  condition: lines[0] !== RED_MAGIC becomes false. exit 1
+  killed    lib/verify.mjs:92  arithmetic: + becomes -. exit 1
+  killed    lib/verify.mjs:93  number: 1 becomes 0. exit 1
+  killed    lib/verify.mjs:93  word: 'command' becomes 'exit'. exit 1
+  killed    lib/verify.mjs:93  word: 'exit' becomes 'sha256'. exit 1
+  killed    lib/verify.mjs:93  word: 'exit' becomes 'hand'. exit 1
+  killed    lib/verify.mjs:93  word: 'digest' becomes 'hand'. exit 1
+  killed    lib/verify.mjs:93  word: 'digest' becomes 'command'. exit 1
+  killed    lib/verify.mjs:94  word: 'tool' becomes 'command'. exit 1
+  killed    lib/verify.mjs:96  word: 'tool' becomes 'sha256'. exit 1
+  killed    lib/verify.mjs:104  boolean: false becomes true. exit 1
+  killed    lib/verify.mjs:104  arithmetic: + becomes -. exit 1
+  killed    lib/verify.mjs:108  condition: made.broken becomes true. exit 1
+  killed    lib/verify.mjs:108  condition: made.broken becomes false. exit 1
+  killed    lib/verify.mjs:109  arithmetic: + becomes -. exit 1
+  killed    lib/verify.mjs:109  arithmetic: + becomes -. exit 1
+  killed    lib/verify.mjs:112  word: 'tool' becomes 'hex'. exit 1
+  killed    lib/verify.mjs:114  arithmetic: + becomes -. exit 1
+  killed    lib/verify.mjs:115  word: 'hand' becomes 'defect'. exit 1

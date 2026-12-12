@@ -1,0 +1,12 @@
+# made by 100x verify mutate
+# command: node verify/closing-line.check.mjs solo
+# defect: lib/closing-line.mjs:17 word: '100x-solo' becomes '100x-mockup'
+# exit: 1
+# digest: 7e6355bb71b3b5ef
+FAIL  closing-solo. a planted defect made the check fail at lib/closing-line.mjs:17: word: '100x-solo' becomes '100x-mockup' (exit 1)
+FAIL  solo. solo ship judge none checks pass screen whole name short lineup undefined helpers none {}: a solo line does not say one agent: 100x-mockup: single agent enforced; model not recorded. yellow light: no judge
+FAIL  solo. solo ship judge none checks pass screen whole name short lineup "80% Sonnet-med, 20% Son helpers none {}: a solo line does not say one agent: 100x-mockup: single agent enforced; 80% Sonnet-med, 20% Sonnet-max. yellow light: no judge
+FAIL  solo. solo ship judge none checks pass screen whole name short lineup "Sonnet builds.  Muse ju helpers none {}: a solo line does not say one agent: 100x-mockup: single agent enforced; Sonnet builds. Muse judges. yellow light: no judge
+FAIL  solo. solo ship judge none checks pass screen whole name short lineup "a\n\tb" helpers none {}: a solo line does not say one agent: 100x-mockup: single agent enforced; a b. yellow light: no judge
+FAIL  solo. solo ship judge none checks pass screen whole name short lineup "xxxxxxxxxxxxxxxxxxxxxxx helpers none {}: a solo line does not say one agent: 100x-mockup: single agent enforced; xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… yellow light: no judge
+FAIL  solo. 195 more cases

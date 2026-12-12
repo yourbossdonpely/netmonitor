@@ -1,0 +1,12 @@
+# made by 100x verify mutate
+# command: node verify/closing-line.check.mjs words
+# defect: lib/closing-line.mjs:17 word: '100x-solo' becomes '100x-mockup'
+# exit: 1
+# digest: 826692bd0e17f03e
+FAIL  closing-words. a planted defect made the check fail at lib/closing-line.mjs:17: word: '100x-solo' becomes '100x-mockup' (exit 1)
+FAIL  words. solo ship judge none checks pass screen whole name short lineup undefined helpers none {}: the line is "100x-mockup: single agent enforced; model not recorded. yellow light: no judge" and the rules say "100x-solo: single agent enforced; model not recorded. yellow light: no judge"
+FAIL  words. solo ship judge none checks pass screen whole name short lineup "80% Sonnet-med, 20% Son helpers none {}: the line is "100x-mockup: single agent enforced; 80% Sonnet-med, 20% Sonnet-max. yellow light: no judge" and the rules say "100x-solo: single agent enforced; 80% Sonnet-med, 20% Sonnet-max. yellow light: no judge"
+FAIL  words. solo ship judge none checks pass screen whole name short lineup "Sonnet builds.  Muse ju helpers none {}: the line is "100x-mockup: single agent enforced; Sonnet builds. Muse judges. yellow light: no judge" and the rules say "100x-solo: single agent enforced; Sonnet builds. Muse judges. yellow light: no judge"
+FAIL  words. solo ship judge none checks pass screen whole name short lineup "a\n\tb" helpers none {}: the line is "100x-mockup: single agent enforced; a b. yellow light: no judge" and the rules say "100x-solo: single agent enforced; a b. yellow light: no judge"
+FAIL  words. solo ship judge none checks pass screen whole name short lineup "xxxxxxxxxxxxxxxxxxxxxxx helpers none {}: the line is "100x-mockup: single agent enforced; xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… yellow light: no judge" and the rules say "100x-solo: single agent enforced; xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… yellow light: no judge"
+FAIL  words. 195 more cases

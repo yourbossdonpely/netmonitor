@@ -1,0 +1,77 @@
+$ node verify/closing-line.check.mjs light
+mutate closing-light
+files lib/closing-line.mjs (lines 47 to 59)
+planted 62 edits, every one this command can make here.
+killed    62. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     62 of 62 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/closing-line.mjs:50  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:50  word: 'reviewed' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:50  word: 'reviewed' becomes 'bad'. exit 1
+  killed    lib/closing-line.mjs:50  word: 'reviewed' becomes 'dud'. exit 1
+  killed    lib/closing-line.mjs:50  word: 'reviewed' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:50  word: 'reviewed' becomes 'fine'. exit 1
+  killed    lib/closing-line.mjs:50  word: 'reviewed' becomes 'ship'. exit 1
+  killed    lib/closing-line.mjs:50  logic: && becomes ||. exit 1
+  killed    lib/closing-line.mjs:50  logic: || becomes &&. exit 1
+  killed    lib/closing-line.mjs:50  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:50  word: 'solo' becomes 'reviewed'. exit 1
+  killed    lib/closing-line.mjs:50  word: 'solo' becomes 'bad'. exit 1
+  killed    lib/closing-line.mjs:50  word: 'solo' becomes 'dud'. exit 1
+  killed    lib/closing-line.mjs:50  word: 'solo' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:50  word: 'solo' becomes 'fine'. exit 1
+  killed    lib/closing-line.mjs:50  word: 'solo' becomes 'ship'. exit 1
+  killed    lib/closing-line.mjs:52  logic: && becomes ||. exit 1
+  killed    lib/closing-line.mjs:52  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:52  word: 'bad' becomes 'reviewed'. exit 1
+  killed    lib/closing-line.mjs:52  word: 'bad' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:52  word: 'bad' becomes 'dud'. exit 1
+  killed    lib/closing-line.mjs:52  word: 'bad' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:52  word: 'bad' becomes 'fine'. exit 1
+  killed    lib/closing-line.mjs:52  word: 'bad' becomes 'ship'. exit 1
+  killed    lib/closing-line.mjs:53  condition: entry.verdict === 'dud' becomes true. exit 1
+  killed    lib/closing-line.mjs:53  condition: entry.verdict === 'dud' becomes false. exit 1
+  killed    lib/closing-line.mjs:53  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:53  word: 'dud' becomes 'reviewed'. exit 1
+  killed    lib/closing-line.mjs:53  word: 'dud' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:53  word: 'dud' becomes 'bad'. exit 1
+  killed    lib/closing-line.mjs:53  word: 'dud' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:53  word: 'dud' becomes 'fine'. exit 1
+  killed    lib/closing-line.mjs:53  word: 'dud' becomes 'ship'. exit 1
+  killed    lib/closing-line.mjs:54  condition: kind becomes true. exit 1
+  killed    lib/closing-line.mjs:54  condition: kind becomes false. exit 1
+  killed    lib/closing-line.mjs:55  condition: entry.mode === 'mockup' becomes true. exit 1
+  killed    lib/closing-line.mjs:55  condition: entry.mode === 'mockup' becomes false. exit 1
+  killed    lib/closing-line.mjs:55  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:55  word: 'mockup' becomes 'reviewed'. exit 1
+  killed    lib/closing-line.mjs:55  word: 'mockup' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:55  word: 'mockup' becomes 'bad'. exit 1
+  killed    lib/closing-line.mjs:55  word: 'mockup' becomes 'dud'. exit 1
+  killed    lib/closing-line.mjs:55  word: 'mockup' becomes 'fine'. exit 1
+  killed    lib/closing-line.mjs:55  word: 'mockup' becomes 'ship'. exit 1
+  killed    lib/closing-line.mjs:56  condition: entry.verdict === 'fine' becomes true. exit 1
+  killed    lib/closing-line.mjs:56  condition: entry.verdict === 'fine' becomes false. exit 1
+  killed    lib/closing-line.mjs:56  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:56  word: 'fine' becomes 'reviewed'. exit 1
+  killed    lib/closing-line.mjs:56  word: 'fine' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:56  word: 'fine' becomes 'bad'. exit 1
+  killed    lib/closing-line.mjs:56  word: 'fine' becomes 'dud'. exit 1
+  killed    lib/closing-line.mjs:56  word: 'fine' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:56  word: 'fine' becomes 'ship'. exit 1
+  killed    lib/closing-line.mjs:57  condition: entry.verdict !== 'ship' becomes true. exit 1
+  killed    lib/closing-line.mjs:57  condition: entry.verdict !== 'ship' becomes false. exit 1
+  killed    lib/closing-line.mjs:57  compare: !== becomes ===. exit 1
+  killed    lib/closing-line.mjs:57  word: 'ship' becomes 'reviewed'. exit 1
+  killed    lib/closing-line.mjs:57  word: 'ship' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:57  word: 'ship' becomes 'bad'. exit 1
+  killed    lib/closing-line.mjs:57  word: 'ship' becomes 'dud'. exit 1
+  killed    lib/closing-line.mjs:57  word: 'ship' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:57  word: 'ship' becomes 'fine'. exit 1

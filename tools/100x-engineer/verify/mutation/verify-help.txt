@@ -1,0 +1,45 @@
+$ X100_FAST=1 node --test --test-name-pattern="the help of 100x verify shows its examples|it refuses to measure when the check is red" test/mutate.test.mjs
+mutate verify-help
+files lib/commands/verify.mjs (lines 108 to 115)
+planted 23 edits, every one this command can make here.
+killed    20. The check failed on a planted defect.
+survived  3. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     20 of 23 caught of the defects that ran, 87%.
+
+survivors. Each is a defect the check did not notice.
+  lib/commands/verify.mjs:108  word: 'replace-red' becomes 'boolean'
+  lib/commands/verify.mjs:112  operand: delete ONE_PROPERTY.has(sub) &&
+  lib/commands/verify.mjs:112  operand: delete && !values.all
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  lib/commands/verify.mjs:108  word: 'replace-red' becomes 'boolean'
+  killed    lib/commands/verify.mjs:108  word: 'boolean' becomes 'replace-red'. exit 1
+  killed    lib/commands/verify.mjs:108  word: 'boolean' becomes 'replace-red'. exit 1
+  killed    lib/commands/verify.mjs:108  word: 'boolean' becomes 'replace-red'. exit 1
+  killed    lib/commands/verify.mjs:108  word: 'boolean' becomes 'replace-red'. exit 1
+  killed    lib/commands/verify.mjs:112  condition: ONE_PROPERTY.has(sub) && rest.length > 1 && !values.all becomes true. exit 1
+  killed    lib/commands/verify.mjs:112  condition: ONE_PROPERTY.has(sub) && rest.length > 1 && !values.all becomes false. exit 1
+  survived  lib/commands/verify.mjs:112  operand: delete ONE_PROPERTY.has(sub) &&
+  killed    lib/commands/verify.mjs:112  operand: delete && rest.length > 1. exit 1
+  survived  lib/commands/verify.mjs:112  operand: delete && !values.all
+  killed    lib/commands/verify.mjs:112  logic: && becomes ||. exit 1
+  killed    lib/commands/verify.mjs:112  compare: > becomes >=. exit 1
+  killed    lib/commands/verify.mjs:112  number: 1 becomes 0. exit 1
+  killed    lib/commands/verify.mjs:112  logic: && becomes ||. exit 1
+  killed    lib/commands/verify.mjs:112  throw: delete throw new CliError(`100x verify ${sub} takes one property, and "${rest.slice(1).join(' ')}" came.... exit 1
+  killed    lib/commands/verify.mjs:112  throw: throw new CliError(`100x verify ${sub} takes one property, and "${rest.slice(1).join(' ')}" came... becomes return argv;. exit 1
+  killed    lib/commands/verify.mjs:115  compare: === becomes !==. exit 1
+  killed    lib/commands/verify.mjs:115  condition: !row becomes true. exit 1
+  killed    lib/commands/verify.mjs:115  condition: !row becomes false. exit 1
+  killed    lib/commands/verify.mjs:115  throw: delete throw new CliError('no property called ' + id + '. 100x verify status lists them.');. exit 1
+  killed    lib/commands/verify.mjs:115  throw: throw new CliError('no property called ' + id + '. 100x verify status lists them.'); becomes return id;. exit 1
+  killed    lib/commands/verify.mjs:115  arithmetic: + becomes -. exit 1
+  killed    lib/commands/verify.mjs:115  arithmetic: + becomes -. exit 1

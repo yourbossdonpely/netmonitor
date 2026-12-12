@@ -1,0 +1,38 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="a check that only passes because defects|a floor is missed when|a report with no survivor" test/mutate-all.test.mjs test/mutate.test.mjs
+# defect: lib/mutate-all.mjs:50 condition: all.runs.some((run) => run.result.reason === 'red') becomes true
+# exit: 1
+# digest: 69f68ad813d8d1f9
+FAIL  mutate-all-floor. a planted defect made the check fail at lib/mutate-all.mjs:50: condition: all.runs.some((run) => run.result.reason === 'red') becomes true (exit 1)
+✖ a check that only passes because defects ran out of time is listed by the score without them, shown with both, and does not meet a floor by hanging (187.605708ms)
+✔ a report with no survivor has no next step to give, and one that holds several runs says it once at the end (1.44ms)
+✔ a floor is missed when the score without the defects that only ran out of time is under it, and a run that scored nothing misses no floor (0.132791ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9532.737458
+
+✖ failing tests:
+
+test at test/mutate-all.test.mjs:68:1
+✖ a check that only passes because defects ran out of time is listed by the score without them, shown with both, and does not meet a floor by hanging (187.605708ms)
+  AssertionError [ERR_ASSERTION]: both are over 15 without the timeouts
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<project>/test/mutate-all.test.mjs:87:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

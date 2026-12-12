@@ -1,0 +1,59 @@
+$ node verify/gates.check.mjs --only scorecard-no-pass-below-a-floor
+mutate scorecard-no-pass-below-a-floor
+files scripts/scorecard-gate.mjs (lines 24 to 44)
+planted 33 edits, every one this command can make here.
+killed    26. The check failed on a planted defect.
+survived  7. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     26 of 33 caught of the defects that ran, 78.8%.
+
+survivors. Each is a defect the check did not notice.
+  scripts/scorecard-gate.mjs:39  condition: score < 0 becomes false
+  scripts/scorecard-gate.mjs:39  compare: < becomes <=
+  scripts/scorecard-gate.mjs:39  number: 0 becomes 1
+  scripts/scorecard-gate.mjs:41  condition: score > floor becomes true
+  scripts/scorecard-gate.mjs:41  condition: score > floor becomes false
+  scripts/scorecard-gate.mjs:41  compare: > becomes >=
+  scripts/scorecard-gate.mjs:43  compare: === becomes !==
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    scripts/scorecard-gate.mjs:31  compare: === becomes !==. exit 1
+  killed    scripts/scorecard-gate.mjs:33  condition: typeof overall !== 'number' || Number.isNaN(overall) becomes true. exit 1
+  killed    scripts/scorecard-gate.mjs:33  condition: typeof overall !== 'number' || Number.isNaN(overall) becomes false. exit 1
+  killed    scripts/scorecard-gate.mjs:33  operand: delete typeof overall !== 'number' ||. exit 1
+  killed    scripts/scorecard-gate.mjs:33  operand: delete || Number.isNaN(overall). exit 1
+  killed    scripts/scorecard-gate.mjs:33  compare: !== becomes ===. exit 1
+  killed    scripts/scorecard-gate.mjs:33  logic: || becomes &&. exit 1
+  killed    scripts/scorecard-gate.mjs:34  condition: overall < floors.minOverall becomes true. exit 1
+  killed    scripts/scorecard-gate.mjs:34  condition: overall < floors.minOverall becomes false. exit 1
+  killed    scripts/scorecard-gate.mjs:34  compare: < becomes <=. exit 1
+  killed    scripts/scorecard-gate.mjs:37  condition: times(name) > 1 becomes true. exit 1
+  killed    scripts/scorecard-gate.mjs:37  condition: times(name) > 1 becomes false. exit 1
+  killed    scripts/scorecard-gate.mjs:37  compare: > becomes >=. exit 1
+  killed    scripts/scorecard-gate.mjs:37  number: 1 becomes 0. exit 1
+  killed    scripts/scorecard-gate.mjs:38  condition: typeof score !== 'number' || Number.isNaN(score) becomes true. exit 1
+  killed    scripts/scorecard-gate.mjs:38  condition: typeof score !== 'number' || Number.isNaN(score) becomes false. exit 1
+  killed    scripts/scorecard-gate.mjs:38  operand: delete typeof score !== 'number' ||. exit 1
+  killed    scripts/scorecard-gate.mjs:38  operand: delete || Number.isNaN(score). exit 1
+  killed    scripts/scorecard-gate.mjs:38  compare: !== becomes ===. exit 1
+  killed    scripts/scorecard-gate.mjs:38  logic: || becomes &&. exit 1
+  killed    scripts/scorecard-gate.mjs:39  condition: score < 0 becomes true. exit 1
+  survived  scripts/scorecard-gate.mjs:39  condition: score < 0 becomes false
+  survived  scripts/scorecard-gate.mjs:39  compare: < becomes <=
+  survived  scripts/scorecard-gate.mjs:39  number: 0 becomes 1
+  killed    scripts/scorecard-gate.mjs:40  condition: score < floor becomes true. exit 1
+  killed    scripts/scorecard-gate.mjs:40  condition: score < floor becomes false. exit 1
+  killed    scripts/scorecard-gate.mjs:40  compare: < becomes <=. exit 1
+  survived  scripts/scorecard-gate.mjs:41  condition: score > floor becomes true
+  survived  scripts/scorecard-gate.mjs:41  condition: score > floor becomes false
+  survived  scripts/scorecard-gate.mjs:41  compare: > becomes >=
+  killed    scripts/scorecard-gate.mjs:43  compare: === becomes !==. exit 1
+  killed    scripts/scorecard-gate.mjs:43  number: 0 becomes 1. exit 1
+  survived  scripts/scorecard-gate.mjs:43  compare: === becomes !==

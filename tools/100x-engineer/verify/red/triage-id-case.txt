@@ -1,0 +1,35 @@
+Seeded defect in a throwaway copy of HEAD: the finding id of a triage line keeps the case it was written in, so f2 is not F2.
+FAIL a triage line that names the finding in lowercase counts for that finding (1.822458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 499.364875
+
+FAIL failing tests:
+
+test at test/review.test.mjs:71:1
+FAIL a triage line that names the finding in lowercase counts for that finding (1.822458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'f2',
+      'F2'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/red/test/review.test.mjs:73:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'f2', 'F2' ],
+    expected: [ 'F2' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

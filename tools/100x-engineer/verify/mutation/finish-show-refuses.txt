@@ -1,0 +1,29 @@
+$ X100_FAST=1 node --test --test-name-pattern="finish --show has nothing to say" test/finish.test.mjs
+mutate finish-show-refuses
+files lib/commands/finish.mjs (lines 35 to 56)
+planted 14 of 25 possible edits (sampled, seed 1, at most 14).
+killed    14. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     14 of 14 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/commands/finish.mjs:38  condition: !marker || !run?.id || marker.runId !== run.id becomes false. exit 1
+  killed    lib/commands/finish.mjs:38  operand: delete !marker ||. exit 1
+  killed    lib/commands/finish.mjs:38  operand: delete || !run?.id. exit 1
+  killed    lib/commands/finish.mjs:38  operand: delete || marker.runId !== run.id. exit 1
+  killed    lib/commands/finish.mjs:38  throw: delete throw new CliError('This run is not finished, so there is no final message to show. `100x finish.... exit 1
+  killed    lib/commands/finish.mjs:38  throw: throw new CliError('This run is not finished, so there is no final message to show. `100x finish... becomes return root;. exit 1
+  killed    lib/commands/finish.mjs:45  word: 'finish' becomes 'boolean'. exit 1
+  killed    lib/commands/finish.mjs:49  word: 'boolean' becomes 'finish'. exit 1
+  killed    lib/commands/finish.mjs:51  condition: values.show becomes true. exit 1
+  killed    lib/commands/finish.mjs:52  condition: values.check || values.json becomes true. exit 1
+  killed    lib/commands/finish.mjs:52  condition: values.check || values.json becomes false. exit 1
+  killed    lib/commands/finish.mjs:52  operand: delete values.check ||. exit 1
+  killed    lib/commands/finish.mjs:52  operand: delete || values.json. exit 1
+  killed    lib/commands/finish.mjs:55  condition: values.check becomes true. exit 1

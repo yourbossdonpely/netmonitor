@@ -1,0 +1,12 @@
+[2026-11-16T10:00:00.000Z] subagentStart
+INPUT:
+{
+  "hook_event_name": "subagentStart",
+  "subagent_id": "a1",
+  "tool_call_id": "t1",
+  "subagent_model": "muse-wonder-1.0",
+  "subagent_type": "generalPurpose",
+  "task": "Review the diff"
+}
+OUTPUT:
+{}

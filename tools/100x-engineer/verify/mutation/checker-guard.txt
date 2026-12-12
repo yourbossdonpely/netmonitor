@@ -1,0 +1,65 @@
+$ X100_FAST=1 node --test --test-name-pattern="issue 26: deleting|a refusal that quietly|refuses unchanged fails|the search counts a state once|a step the model allows and the code refuses|an apply that changes the state it was given|values and pinned ask about the states|liveness follows a step back" test/property-checker-strength.test.mjs
+mutate checker-guard
+files skills/100x/assets/property-checker.mjs (lines 283 to 348)
+planted 40 of 92 possible edits (sampled, seed 1, at most 40).
+killed    34. The check failed on a planted defect.
+survived  6. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     34 of 40 caught of the defects that ran, 85%.
+
+survivors. Each is a defect the check did not notice.
+  skills/100x/assets/property-checker.mjs:290  operand: delete action.params &&
+  skills/100x/assets/property-checker.mjs:310  arithmetic: + becomes -
+  skills/100x/assets/property-checker.mjs:343  condition: target !== -1 becomes false
+  skills/100x/assets/property-checker.mjs:343  number: 1 becomes 0
+  skills/100x/assets/property-checker.mjs:348  word: 'deadlock' becomes 'unchanged'
+  skills/100x/assets/property-checker.mjs:348  word: 'deadlock' becomes 'throw'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    skills/100x/assets/property-checker.mjs:290  condition: action.params && !off[i] becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:290  operand: delete action.params &&
+  killed    skills/100x/assets/property-checker.mjs:290  operand: delete && !off[i]. exit 1
+  killed    skills/100x/assets/property-checker.mjs:291  condition: allowed becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:297  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:301  condition: canon(state) !== keys[i] becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:301  condition: canon(state) !== keys[i] becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:301  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:302  word: 'pure' becomes 'throw'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:308  number: 1 becomes 0. exit 1
+  killed    skills/100x/assets/property-checker.mjs:310  condition: bad becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:310  arithmetic: + becomes -
+  killed    skills/100x/assets/property-checker.mjs:313  condition: target !== -1 becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:313  number: 1 becomes 0. exit 1
+  killed    skills/100x/assets/property-checker.mjs:314  condition: !off[i] becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:315  condition: action.refuses !== false becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:315  boolean: false becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:323  boolean: true becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:330  condition: raised becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:331  condition: style === 'unchanged' becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:331  condition: style === 'unchanged' becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:331  word: 'unchanged' becomes 'pure'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:331  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:335  condition: canon(applied) === keys[i] becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:335  condition: canon(applied) === keys[i] becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:335  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:336  condition: style === 'throw' becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:336  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:336  word: 'throw' becomes 'unchanged'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:336  word: 'throw' becomes 'deadlock'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:336  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:339  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:339  arithmetic: + becomes -. exit 1
+  survived  skills/100x/assets/property-checker.mjs:343  condition: target !== -1 becomes false
+  survived  skills/100x/assets/property-checker.mjs:343  number: 1 becomes 0
+  killed    skills/100x/assets/property-checker.mjs:348  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:348  logic: && becomes ||. exit 1
+  survived  skills/100x/assets/property-checker.mjs:348  word: 'deadlock' becomes 'unchanged'
+  survived  skills/100x/assets/property-checker.mjs:348  word: 'deadlock' becomes 'throw'

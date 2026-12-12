@@ -1,0 +1,61 @@
+$ X100_FAST=1 node --test --test-name-pattern="it plants every edit it can make|a defect that never ends is stopped|a list of edits for any file runs each one|a run that is interrupted|a measure that cannot be made" test/mutate.test.mjs
+mutate mutate-measures
+files lib/mutate.mjs (lines 520 to 541)
+planted 30 edits, every one this command can make here.
+killed    18. The check failed on a planted defect.
+survived  12. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     18 of 30 caught of the defects that ran, 60%.
+
+survivors. Each is a defect the check did not notice.
+  lib/mutate.mjs:533  arithmetic: + becomes -
+  lib/mutate.mjs:534  arithmetic: + becomes -
+  lib/mutate.mjs:534  arithmetic: + becomes -
+  lib/mutate.mjs:538  word: 'SIGINT' becomes 'killed'
+  lib/mutate.mjs:538  word: 'SIGINT' becomes 'survived'
+  lib/mutate.mjs:538  word: 'SIGINT' becomes 'invalid'
+  lib/mutate.mjs:538  word: 'SIGINT' becomes 'SIGTERM'
+  lib/mutate.mjs:539  word: 'SIGTERM' becomes 'killed'
+  lib/mutate.mjs:539  word: 'SIGTERM' becomes 'survived'
+  lib/mutate.mjs:539  word: 'SIGTERM' becomes 'invalid'
+  lib/mutate.mjs:539  word: 'SIGTERM' becomes 'SIGINT'
+  lib/mutate.mjs:540  condition: !keep becomes true
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/mutate.mjs:523  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:524  word: 'killed' becomes 'survived'. exit 1
+  killed    lib/mutate.mjs:524  word: 'killed' becomes 'invalid'. exit 1
+  killed    lib/mutate.mjs:524  word: 'killed' becomes 'SIGINT'. exit 1
+  killed    lib/mutate.mjs:524  word: 'killed' becomes 'SIGTERM'. exit 1
+  killed    lib/mutate.mjs:525  word: 'survived' becomes 'killed'. exit 1
+  killed    lib/mutate.mjs:525  word: 'survived' becomes 'invalid'. exit 1
+  killed    lib/mutate.mjs:525  word: 'survived' becomes 'SIGINT'. exit 1
+  killed    lib/mutate.mjs:525  word: 'survived' becomes 'SIGTERM'. exit 1
+  killed    lib/mutate.mjs:526  word: 'invalid' becomes 'killed'. exit 1
+  killed    lib/mutate.mjs:526  word: 'invalid' becomes 'survived'. exit 1
+  killed    lib/mutate.mjs:526  word: 'invalid' becomes 'SIGINT'. exit 1
+  killed    lib/mutate.mjs:526  word: 'invalid' becomes 'SIGTERM'. exit 1
+  survived  lib/mutate.mjs:533  arithmetic: + becomes -
+  killed    lib/mutate.mjs:533  arithmetic: / becomes *. exit 1
+  killed    lib/mutate.mjs:533  arithmetic: + becomes -. exit 1
+  survived  lib/mutate.mjs:534  arithmetic: + becomes -
+  killed    lib/mutate.mjs:534  arithmetic: - becomes +. exit 1
+  killed    lib/mutate.mjs:534  arithmetic: / becomes *. exit 1
+  survived  lib/mutate.mjs:534  arithmetic: + becomes -
+  survived  lib/mutate.mjs:538  word: 'SIGINT' becomes 'killed'
+  survived  lib/mutate.mjs:538  word: 'SIGINT' becomes 'survived'
+  survived  lib/mutate.mjs:538  word: 'SIGINT' becomes 'invalid'
+  survived  lib/mutate.mjs:538  word: 'SIGINT' becomes 'SIGTERM'
+  survived  lib/mutate.mjs:539  word: 'SIGTERM' becomes 'killed'
+  survived  lib/mutate.mjs:539  word: 'SIGTERM' becomes 'survived'
+  survived  lib/mutate.mjs:539  word: 'SIGTERM' becomes 'invalid'
+  survived  lib/mutate.mjs:539  word: 'SIGTERM' becomes 'SIGINT'
+  survived  lib/mutate.mjs:540  condition: !keep becomes true
+  killed    lib/mutate.mjs:540  condition: !keep becomes false. exit 1

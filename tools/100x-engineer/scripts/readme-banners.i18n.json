@@ -1,0 +1,515 @@
+{
+  "es": {
+    "built": {
+      "label": "PROYECTOS",
+      "title": "¿Has hecho algo con 100x?",
+      "line": "Envíalo a theory@deadinternet.com"
+    },
+    "install": {
+      "label": "INSTALACIÓN",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ISSUES",
+      "title": "¿Falló una ejecución?",
+      "line": "Cuéntanos qué escribiste y qué pasó"
+    },
+    "contribute": {
+      "label": "CONTRIBUIR",
+      "title": "Ayuda a mejorar 100x",
+      "line": "Arreglos, comprobaciones, docs, traducciones"
+    },
+    "sponsors": {
+      "label": "PATROCINADORES",
+      "title": "Buscamos patrocinadores",
+      "line": "El banner de tu empresa en todas mis skills"
+    }
+  },
+  "zh": {
+    "built": {
+      "label": "项目",
+      "title": "用 100x 做了东西？",
+      "line": "发到 theory@deadinternet.com"
+    },
+    "install": {
+      "label": "安装",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "问题反馈",
+      "title": "运行出问题了？",
+      "line": "告诉我们你输入了什么、发生了什么"
+    },
+    "contribute": {
+      "label": "参与贡献",
+      "title": "让 100x 变得更好",
+      "line": "修复、检查、文档、翻译"
+    },
+    "sponsors": {
+      "label": "赞助",
+      "title": "寻找赞助商",
+      "line": "您公司的横幅将出现在我所有 skill 上"
+    }
+  },
+  "pt": {
+    "built": {
+      "label": "PROJETOS",
+      "title": "Fez algo com o 100x?",
+      "line": "Mande para theory@deadinternet.com"
+    },
+    "install": {
+      "label": "INSTALAÇÃO",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ISSUES",
+      "title": "Uma execução deu errado?",
+      "line": "Conte o que você digitou e o que aconteceu"
+    },
+    "contribute": {
+      "label": "CONTRIBUIR",
+      "title": "Ajude a melhorar o 100x",
+      "line": "Correções, verificações, docs, traduções"
+    },
+    "sponsors": {
+      "label": "PATROCINADORES",
+      "title": "Procuramos patrocinadores",
+      "line": "O banner da sua empresa em todas as skills"
+    }
+  },
+  "ru": {
+    "built": {
+      "label": "ПРОЕКТЫ",
+      "title": "Сделали что-то с 100x?",
+      "line": "Пришлите на theory@deadinternet.com"
+    },
+    "install": {
+      "label": "УСТАНОВКА",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ПРОБЛЕМЫ",
+      "title": "Запуск пошёл не так?",
+      "line": "Напишите, что вы ввели и что случилось"
+    },
+    "contribute": {
+      "label": "УЧАСТИЕ",
+      "title": "Помогите улучшить 100x",
+      "line": "Исправления, проверки, документация, переводы"
+    },
+    "sponsors": {
+      "label": "СПОНСОРЫ",
+      "title": "Ищем спонсоров",
+      "line": "Баннер вашей компании на всех моих skills"
+    }
+  },
+  "ja": {
+    "built": {
+      "label": "プロジェクト",
+      "title": "100x で何か作った？",
+      "line": "theory@deadinternet.com に送ってください"
+    },
+    "install": {
+      "label": "インストール",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "問題報告",
+      "title": "実行がうまくいかない？",
+      "line": "入力した内容と起きたことを教えてください"
+    },
+    "contribute": {
+      "label": "コントリビュート",
+      "title": "100x をもっと良くしよう",
+      "line": "修正、チェック、ドキュメント、翻訳"
+    },
+    "sponsors": {
+      "label": "スポンサー",
+      "title": "スポンサー募集",
+      "line": "御社のバナーを、私のすべての skill に掲載"
+    }
+  },
+  "fr": {
+    "built": {
+      "label": "PROJETS",
+      "title": "Un projet fait avec 100x ?",
+      "line": "Envoyez-le à theory@deadinternet.com"
+    },
+    "install": {
+      "label": "INSTALLATION",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ISSUES",
+      "title": "Un run a mal tourné ?",
+      "line": "Ce que vous avez tapé, ce qui s'est passé"
+    },
+    "contribute": {
+      "label": "CONTRIBUER",
+      "title": "Aidez à améliorer 100x",
+      "line": "Corrections, vérifications, docs, traductions"
+    },
+    "sponsors": {
+      "label": "SPONSORS",
+      "title": "Nous cherchons des sponsors",
+      "line": "Votre bannière sur toutes mes skills"
+    }
+  },
+  "de": {
+    "built": {
+      "label": "PROJEKTE",
+      "title": "Mit 100x etwas gebaut?",
+      "line": "Schick es an theory@deadinternet.com"
+    },
+    "install": {
+      "label": "INSTALLATION",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ISSUES",
+      "title": "Ging ein Lauf schief?",
+      "line": "Was du getippt hast und was passiert ist"
+    },
+    "contribute": {
+      "label": "MITWIRKEN",
+      "title": "Hilf, 100x besser zu machen",
+      "line": "Fixes, Prüfungen, Doku, Übersetzungen"
+    },
+    "sponsors": {
+      "label": "SPONSOREN",
+      "title": "Sponsoren gesucht",
+      "line": "Ihr Firmenbanner auf allen meinen Skills"
+    }
+  },
+  "ar": {
+    "built": {
+      "label": "المشاريع",
+      "title": "بنيت شيئًا بـ 100x؟",
+      "line": "أرسله إلى theory@deadinternet.com"
+    },
+    "install": {
+      "label": "التثبيت",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "المشكلات",
+      "title": "هل ساء تشغيلٌ ما؟",
+      "line": "أخبرنا بما كتبته وبما حدث"
+    },
+    "contribute": {
+      "label": "المساهمة",
+      "title": "ساعدنا في تحسين 100x",
+      "line": "إصلاحات، فحوص، توثيق، ترجمات"
+    },
+    "sponsors": {
+      "label": "الرعاة",
+      "title": "نبحث عن رعاة",
+      "line": "بانر شركتك على جميع skills الخاصة بي"
+    }
+  },
+  "hi": {
+    "built": {
+      "label": "प्रोजेक्ट",
+      "title": "100x से कुछ बनाया?",
+      "line": "उसे theory@deadinternet.com पर भेजें"
+    },
+    "install": {
+      "label": "इंस्टॉल",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "इशू",
+      "title": "कोई रन गड़बड़ हुआ?",
+      "line": "बताएँ कि आपने क्या लिखा और क्या हुआ"
+    },
+    "contribute": {
+      "label": "योगदान",
+      "title": "100x को बेहतर बनाएँ",
+      "line": "फ़िक्स, जाँचें, डॉक्स, अनुवाद"
+    },
+    "sponsors": {
+      "label": "प्रायोजक",
+      "title": "प्रायोजकों की तलाश",
+      "line": "मेरी सभी skills पर आपकी कंपनी का बैनर"
+    }
+  },
+  "ko": {
+    "built": {
+      "label": "프로젝트",
+      "title": "100x로 뭔가 만들었나요?",
+      "line": "theory@deadinternet.com으로 보내 주세요"
+    },
+    "install": {
+      "label": "설치",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "이슈",
+      "title": "실행이 잘못됐나요?",
+      "line": "무엇을 입력했고 무슨 일이 있었는지 알려 주세요"
+    },
+    "contribute": {
+      "label": "기여하기",
+      "title": "100x를 더 좋게",
+      "line": "수정, 검사, 문서, 번역"
+    },
+    "sponsors": {
+      "label": "스폰서",
+      "title": "스폰서를 모집합니다",
+      "line": "내 모든 skill에 귀사의 배너를 게시합니다"
+    }
+  },
+  "id": {
+    "built": {
+      "label": "PROYEK",
+      "title": "Membuat sesuatu dengan 100x?",
+      "line": "Kirimkan ke theory@deadinternet.com"
+    },
+    "install": {
+      "label": "INSTALASI",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ISSUE",
+      "title": "Ada run yang bermasalah?",
+      "line": "Apa yang Anda ketik dan apa yang terjadi"
+    },
+    "contribute": {
+      "label": "KONTRIBUSI",
+      "title": "Bantu buat 100x lebih baik",
+      "line": "Perbaikan, cek, dokumentasi, terjemahan"
+    },
+    "sponsors": {
+      "label": "SPONSOR",
+      "title": "Mencari sponsor",
+      "line": "Banner perusahaan Anda di semua skill saya"
+    }
+  },
+  "tr": {
+    "built": {
+      "label": "PROJELER",
+      "title": "100x ile bir şey mi yaptınız?",
+      "line": "theory@deadinternet.com adresine gönderin"
+    },
+    "install": {
+      "label": "KURULUM",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ISSUE'LAR",
+      "title": "Bir çalışma ters mi gitti?",
+      "line": "Ne yazdığınızı ve ne olduğunu anlatın"
+    },
+    "contribute": {
+      "label": "KATKI",
+      "title": "100x'i geliştirmeye yardım edin",
+      "line": "Düzeltmeler, kontroller, belgeler, çeviriler"
+    },
+    "sponsors": {
+      "label": "SPONSORLAR",
+      "title": "Sponsor arıyoruz",
+      "line": "Şirketinizin banner'ı tüm skill'lerimde"
+    }
+  },
+  "vi": {
+    "built": {
+      "label": "DỰ ÁN",
+      "title": "Bạn đã làm gì bằng 100x?",
+      "line": "Gửi về theory@deadinternet.com"
+    },
+    "install": {
+      "label": "CÀI ĐẶT",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ISSUE",
+      "title": "Lần chạy gặp trục trặc?",
+      "line": "Bạn đã gõ gì và chuyện gì xảy ra"
+    },
+    "contribute": {
+      "label": "ĐÓNG GÓP",
+      "title": "Giúp 100x tốt hơn",
+      "line": "Bản sửa, kiểm tra, tài liệu, bản dịch"
+    },
+    "sponsors": {
+      "label": "NHÀ TÀI TRỢ",
+      "title": "Tìm nhà tài trợ",
+      "line": "Banner công ty bạn trên mọi skill của tôi"
+    }
+  },
+  "bn": {
+    "built": {
+      "label": "প্রজেক্ট",
+      "title": "100x দিয়ে কিছু বানিয়েছেন?",
+      "line": "theory@deadinternet.com-এ পাঠান"
+    },
+    "install": {
+      "label": "ইনস্টল",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ইস্যু",
+      "title": "কোনো রান গড়বড় হয়েছে?",
+      "line": "কী লিখেছিলেন আর কী হলো, জানান"
+    },
+    "contribute": {
+      "label": "অবদান",
+      "title": "100x-কে আরও ভালো করুন",
+      "line": "ফিক্স, যাচাই, ডকস, অনুবাদ"
+    },
+    "sponsors": {
+      "label": "স্পনসর",
+      "title": "স্পনসর খুঁজছি",
+      "line": "আমার সব skill-এ আপনার কোম্পানির ব্যানার"
+    }
+  },
+  "it": {
+    "built": {
+      "label": "PROGETTI",
+      "title": "Hai creato qualcosa con 100x?",
+      "line": "Mandalo a theory@deadinternet.com"
+    },
+    "install": {
+      "label": "INSTALLAZIONE",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ISSUE",
+      "title": "Un run è andato storto?",
+      "line": "Raccontaci cosa hai scritto e cosa è successo"
+    },
+    "contribute": {
+      "label": "CONTRIBUIRE",
+      "title": "Aiutaci a migliorare 100x",
+      "line": "Correzioni, controlli, docs, traduzioni"
+    },
+    "sponsors": {
+      "label": "SPONSOR",
+      "title": "Cerchiamo sponsor",
+      "line": "Il tuo banner su tutte le mie skill"
+    }
+  },
+  "pl": {
+    "built": {
+      "label": "PROJEKTY",
+      "title": "Zbudowałeś coś z 100x?",
+      "line": "Wyślij to na theory@deadinternet.com"
+    },
+    "install": {
+      "label": "INSTALACJA",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ZGŁOSZENIA",
+      "title": "Coś poszło nie tak?",
+      "line": "Napisz, co wpisałeś i co się stało"
+    },
+    "contribute": {
+      "label": "WSPÓŁTWORZENIE",
+      "title": "Pomóż ulepszyć 100x",
+      "line": "Poprawki, kontrole, dokumentacja, tłumaczenia"
+    },
+    "sponsors": {
+      "label": "SPONSORZY",
+      "title": "Szukamy sponsorów",
+      "line": "Baner Twojej firmy na wszystkich skillach"
+    }
+  },
+  "th": {
+    "built": {
+      "label": "โปรเจกต์",
+      "title": "สร้างอะไรด้วย 100x ไหม?",
+      "line": "ส่งมาที่ theory@deadinternet.com"
+    },
+    "install": {
+      "label": "ติดตั้ง",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "แจ้งปัญหา",
+      "title": "การรันมีปัญหาไหม?",
+      "line": "บอกเราว่าคุณพิมพ์อะไรและเกิดอะไรขึ้น"
+    },
+    "contribute": {
+      "label": "ร่วมพัฒนา",
+      "title": "ช่วยให้ 100x ดีขึ้น",
+      "line": "แก้ไข ตรวจสอบ เอกสาร คำแปล"
+    },
+    "sponsors": {
+      "label": "ผู้สนับสนุน",
+      "title": "ต้องการผู้สนับสนุน",
+      "line": "แบนเนอร์บริษัทของคุณบน skill ทั้งหมดของฉัน"
+    }
+  },
+  "uk": {
+    "built": {
+      "label": "ПРОЄКТИ",
+      "title": "Створив щось у 100x?",
+      "line": "Надішли на theory@deadinternet.com"
+    },
+    "install": {
+      "label": "ВСТАНОВЛЕННЯ",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ISSUES",
+      "title": "Запуск пішов не так?",
+      "line": "Розкажи, що ти ввів і що сталося"
+    },
+    "contribute": {
+      "label": "ДОЛУЧИТИСЯ",
+      "title": "Допоможи покращити 100x",
+      "line": "Правки, перевірки, документація, переклади"
+    },
+    "sponsors": {
+      "label": "СПОНСОРИ",
+      "title": "Шукаємо спонсорів",
+      "line": "Банер вашої компанії на всіх моїх skills"
+    }
+  },
+  "nl": {
+    "built": {
+      "label": "PROJECTEN",
+      "title": "Iets gebouwd met 100x?",
+      "line": "Stuur het naar theory@deadinternet.com"
+    },
+    "install": {
+      "label": "INSTALLEREN",
+      "title": "/100x-setup · Pi: /skill:100x-setup",
+      "line": "Claude, Cursor, Codex, Grok or Pi · Node 22+"
+    },
+    "issue": {
+      "label": "ISSUES",
+      "title": "Ging een run mis?",
+      "line": "Vertel ons wat je typte en wat er gebeurde"
+    },
+    "contribute": {
+      "label": "BIJDRAGEN",
+      "title": "Help 100x beter te maken",
+      "line": "Fixes, controles, documentatie, vertalingen"
+    },
+    "sponsors": {
+      "label": "SPONSORS",
+      "title": "Op zoek naar sponsors",
+      "line": "De banner van je bedrijf op al mijn skills"
+    }
+  }
+}

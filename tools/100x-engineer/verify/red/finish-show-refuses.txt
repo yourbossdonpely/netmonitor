@@ -1,0 +1,36 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="finish --show has nothing to say" test/finish.test.mjs
+# defect: lib/commands/finish.mjs:38 condition: !marker || !run?.id || marker.runId !== run.id becomes false
+# exit: 1
+# digest: 2786242be9c44767
+FAIL  finish-show-refuses. a planted defect made the check fail at lib/commands/finish.mjs:38: condition: !marker || !run?.id || marker.runId !== run.id becomes false (exit 1)
+✖ finish --show has nothing to say about a run that is not finished, and takes no other flag (5509.22ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6453.92525
+
+✖ failing tests:
+
+test at test/finish.test.mjs:358:1
+✖ finish --show has nothing to say about a run that is not finished, and takes no other flag (5509.22ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /This run is not finished, so there is no final message to show\. `100x finish --check` says what is left\./. Input:
+  
+  "100x: Cannot read properties of undefined (reading 'total')\n"
+  
+      at TestContext.<anonymous> (file://<project>/test/finish.test.mjs:366:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "100x: Cannot read properties of undefined (reading 'total')\n",
+    expected: /This run is not finished, so there is no final message to show\. `100x finish --check` says what is left\./,
+    operator: 'match',
+    diff: 'simple'
+  }

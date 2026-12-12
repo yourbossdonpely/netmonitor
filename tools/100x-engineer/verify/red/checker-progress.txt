@@ -1,0 +1,57 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="a long run says on stderr|a long run says it is alive once a second" test/property-checker-strength.test.mjs
+# defect: skills/100x/assets/property-checker.mjs:153 condition: !PROGRESS_SECONDS becomes true
+# exit: 1
+# digest: f3fb779a13d07440
+FAIL  checker-progress. a planted defect made the check fail at skills/100x/assets/property-checker.mjs:153: condition: !PROGRESS_SECONDS becomes true (exit 1)
+✖ a long run says on stderr that it is still going, and the answer on stdout is the same with or without those lines (842.430208ms)
+✖ a long run says it is alive once a second and not at every look at the clock (2759.88425ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4897.973084
+
+✖ failing tests:
+
+test at test/property-checker-strength.test.mjs:85:1
+✖ a long run says on stderr that it is still going, and the answer on stdout is the same with or without those lines (842.430208ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^still going after \d+ s: visited \d+ of the \d+ states found so far, \d+ transitions$/m. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file://<project>/test/property-checker-strength.test.mjs:89:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /^still going after \d+ s: visited \d+ of the \d+ states found so far, \d+ transitions$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/property-checker-strength.test.mjs:371:1
+✖ a long run says it is alive once a second and not at every look at the clock (2759.88425ms)
+  AssertionError [ERR_ASSERTION]: the first line comes at the first look at the clock after the long step
+      at TestContext.<anonymous> (file://<project>/test/property-checker-strength.test.mjs:385:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:158:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:226:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:155:8) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /^still going after \d+ s: visited 16 of the 17 states found so far, 16 transitions$/,
+    operator: 'match',
+    diff: 'simple'
+  }

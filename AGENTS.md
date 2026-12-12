@@ -3,17 +3,22 @@
 Read this file first, every session. It points at the two knowledge
 bases that govern all work in this repo. Do not improvise around them.
 
-## 1. Design system — `team-design/`
+## 1. Design system — `theme-design/`
 
 The UI has one design language: light frosted-glass macOS Control
 Center style. Before touching any UI code, read:
 
-- `team-design/README.md` — how to use the folder
-- `team-design/DESIGN-SYSTEM.md` — tokens, layout modes, components,
+- `theme-design/README.md` — how to use the folder
+- `theme-design/DESIGN-SYSTEM.md` — tokens, layout modes, components,
   charts, platform pitfalls, pre-flight checklist
-- `team-design/tokens.css` — copy-paste tokens + core components
-- `team-design/screenshots/` — the visual targets (compact, panel,
+- `theme-design/tokens.css` — copy-paste tokens + core components
+- `theme-design/screenshots/` — the visual targets (compact, panel,
   dashboard, settings)
+
+The full 100x Engineer tooling also lives in this repo at
+`tools/100x-engineer/` (vendored upstream checkout, MIT). The CLI is
+installed globally on this machine (`100x doctor`: 25 ok, 1 warn —
+no judge chosen, by design for solo runs).
 
 Rules that bite hardest: panel positioned with `inset:4px` (never
 `100vh` + margins — square bottom corners); no visible scrollbars;
@@ -44,7 +49,7 @@ Non-negotiables distilled from the skill, applied to every change:
   `tests/`), `cargo test --manifest-path src-tauri/Cargo.toml`.
   Run the *whole* suite before claiming done; report failures by name.
 - **Verify by rendering.** Screenshot every affected mode, compare
-  against `team-design/screenshots/`, fix visible differences, repeat.
+  against `theme-design/screenshots/`, fix visible differences, repeat.
   Never claim a visual match from code inspection alone.
 - **Claims are labeled** measured / inferred / guess. A short message
   never hides a failure.

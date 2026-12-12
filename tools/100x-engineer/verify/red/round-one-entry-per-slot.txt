@@ -1,0 +1,130 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test test/rounds-closed.test.mjs
+# defect: lib/rounds.mjs:128 logic: && becomes ||
+# exit: 1
+# digest: 7375f34056d8ed0a
+FAIL  round-one-entry-per-slot. a planted defect made the check fail at lib/rounds.mjs:128: logic: && becomes || (exit 1)
+✖ findings written to after the round closed are still that round, so it holds one entry (223.871ms)
+✖ an edit to the open findings of a round that closed early does not mint the next round (35.69125ms)
+✖ a brief after the close starts the next round, and what the judge writes then is that round (232.612416ms)
+✖ editedAfterClose names the rounds whose findings changed, in the archive or in the open copy of the last one (100.384834ms)
+✖ finish counts a round once when its findings were written to after the close, and says so (5428.825166ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7327.82525
+
+✖ failing tests:
+
+test at test/rounds-closed.test.mjs:28:1
+✖ findings written to after the round closed are still that round, so it holds one entry (223.871ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   1,
+  -   2,
+  -   3
+  - ]
+  
+      at TestContext.<anonymous> (file://<project>/test/rounds-closed.test.mjs:32:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 1, 2, 3 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/rounds-closed.test.mjs:43:1
+✖ an edit to the open findings of a round that closed early does not mint the next round (35.69125ms)
+  AssertionError [ERR_ASSERTION]: round 2 is still to come
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file://<project>/test/rounds-closed.test.mjs:50:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/rounds-closed.test.mjs:57:1
+✖ a brief after the close starts the next round, and what the judge writes then is that round (232.612416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file://<project>/test/rounds-closed.test.mjs:64:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/rounds-closed.test.mjs:74:1
+✖ editedAfterClose names the rounds whose findings changed, in the archive or in the open copy of the last one (100.384834ms)
+  Error: ENOENT: no such file or directory, open '<tmp>/100x-test-LK0j1C/project/.100x/review/round-1/findings.md'
+      at Object.writeFileSync (node:fs:3028:20)
+      at Object.appendFileSync (node:fs:3127:6)
+      at proof (file://<project>/test/rounds-closed.test.mjs:26:28)
+      at TestContext.<anonymous> (file://<project>/test/rounds-closed.test.mjs:80:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<tmp>/100x-test-LK0j1C/project/.100x/review/round-1/findings.md'
+  }
+
+test at test/rounds-closed.test.mjs:90:1
+✖ finish counts a round once when its findings were written to after the close, and says so (5428.825166ms)
+  AssertionError [ERR_ASSERTION]: 100x: Cannot finish. 1 problem.
+  - review. the judge held 0 of 1 rounds. Round 1 (whether it is ready to ship) is next. Run `100x brief`, start the judge, triage, fix, and ask again
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<project>/test/rounds-closed.test.mjs:96:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

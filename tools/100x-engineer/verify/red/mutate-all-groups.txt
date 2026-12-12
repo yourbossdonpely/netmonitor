@@ -1,0 +1,53 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="properties with the same command" test/mutate-all.test.mjs
+# defect: lib/mutate-all.mjs:24 condition: row.kind === 'waived' || !String(row.command ?? '').trim() becomes true
+# exit: 1
+# digest: cc45e16e66d31a74
+FAIL  mutate-all-groups. a planted defect made the check fail at lib/mutate-all.mjs:24: condition: row.kind === 'waived' || !String(row.command ?? '').trim() becomes true (exit 1)
+✖ properties with the same command, the same covered code and the same level are one run, whatever order the code is listed in, and a waived property or one with no command is left out (1.432834ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5537.866416
+
+✖ failing tests:
+
+test at test/mutate-all.test.mjs:52:1
+✖ properties with the same command, the same covered code and the same level are one run, whatever order the code is listed in, and a waived property or one with no command is left out (1.432834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     'a',
+  -     'b'
+  -   ],
+  -   [
+  -     'c'
+  -   ],
+  -   [
+  -     'd'
+  -   ],
+  -   [
+  -     'g',
+  -     'h'
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (file://<project>/test/mutate-all.test.mjs:65:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'a', 'b' ], [ 'c' ], [ 'd' ], [ 'g', 'h' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

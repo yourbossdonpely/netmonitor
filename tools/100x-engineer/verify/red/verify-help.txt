@@ -1,0 +1,39 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="the help of 100x verify shows its examples|it refuses to measure when the check is red" test/mutate.test.mjs
+# defect: lib/commands/verify.mjs:108 word: 'boolean' becomes 'replace-red'
+# exit: 1
+# digest: a0a7a71627dc1b46
+FAIL  verify-help. a planted defect made the check fail at lib/commands/verify.mjs:108: word: 'boolean' becomes 'replace-red' (exit 1)
+✖ it refuses to measure when the check is red as it is, and when it is asked for what it cannot do, and writes nothing (1882.483958ms)
+✔ the help of 100x verify shows its examples on the first screen, and each one uses only a command and options that the usage lines name (1561.641958ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6639.854166
+
+✖ failing tests:
+
+test at test/mutate.test.mjs:362:1
+✖ it refuses to measure when the check is red as it is, and when it is asked for what it cannot do, and writes nothing (1882.483958ms)
+  AssertionError [ERR_ASSERTION]: 100x: The "options.replace-red.type" property must be ('string|boolean'). Received type string ('replace-red')
+  
+  
+  1 !== 0
+  
+      at toy (file://<project>/test/fixtures/toy-pay.mjs:43:10)
+      at TestContext.<anonymous> (file://<project>/test/mutate.test.mjs:363:27)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

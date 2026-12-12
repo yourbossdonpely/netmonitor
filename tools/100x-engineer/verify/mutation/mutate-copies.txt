@@ -1,0 +1,64 @@
+$ X100_FAST=1 node --test --test-name-pattern="a check that is green in the project and red in the copy|--keep names the folder" test/mutate.test.mjs
+mutate mutate-copies
+files lib/mutate.mjs (lines 392 to 403)
+planted 40 of 68 possible edits (sampled, seed 1, at most 40).
+killed    35. The check failed on a planted defect.
+survived  5. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     35 of 40 caught of the defects that ran, 87.5%.
+
+survivors. Each is a defect the check did not notice.
+  lib/mutate.mjs:395  number: 64 becomes 65
+  lib/mutate.mjs:395  number: 1024 becomes 1025
+  lib/mutate.mjs:396  condition: listed.status !== 0 becomes false
+  lib/mutate.mjs:400  compare: > becomes >=
+  lib/mutate.mjs:400  number: 5 becomes 6
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/mutate.mjs:395  word: 'git' becomes '--others'. exit 1
+  killed    lib/mutate.mjs:395  word: 'git' becomes '--exclude-standard'. exit 1
+  killed    lib/mutate.mjs:395  word: 'git' becomes '--directory'. exit 1
+  killed    lib/mutate.mjs:395  word: 'ls-files' becomes 'git'. exit 1
+  killed    lib/mutate.mjs:395  word: 'ls-files' becomes '--ignored'. exit 1
+  killed    lib/mutate.mjs:395  word: 'ls-files' becomes '--exclude-standard'. exit 1
+  killed    lib/mutate.mjs:395  word: 'ls-files' becomes '--directory'. exit 1
+  killed    lib/mutate.mjs:395  word: '-z' becomes '--others'. exit 1
+  killed    lib/mutate.mjs:395  word: '-z' becomes '--ignored'. exit 1
+  killed    lib/mutate.mjs:395  word: '-z' becomes '--exclude-standard'. exit 1
+  killed    lib/mutate.mjs:395  word: '--others' becomes 'git'. exit 1
+  killed    lib/mutate.mjs:395  word: '--others' becomes '-z'. exit 1
+  killed    lib/mutate.mjs:395  word: '--others' becomes '--ignored'. exit 1
+  killed    lib/mutate.mjs:395  word: '--others' becomes '--directory'. exit 1
+  killed    lib/mutate.mjs:395  word: '--ignored' becomes 'git'. exit 1
+  killed    lib/mutate.mjs:395  word: '--ignored' becomes '--exclude-standard'. exit 1
+  killed    lib/mutate.mjs:395  word: '--ignored' becomes '--directory'. exit 1
+  killed    lib/mutate.mjs:395  word: '--exclude-standard' becomes 'git'. exit 1
+  killed    lib/mutate.mjs:395  word: '--exclude-standard' becomes 'ls-files'. exit 1
+  killed    lib/mutate.mjs:395  word: '--exclude-standard' becomes '-z'. exit 1
+  killed    lib/mutate.mjs:395  word: '--exclude-standard' becomes '--others'. exit 1
+  killed    lib/mutate.mjs:395  word: '--exclude-standard' becomes '--directory'. exit 1
+  killed    lib/mutate.mjs:395  word: '--directory' becomes 'git'. exit 1
+  killed    lib/mutate.mjs:395  word: '--directory' becomes '-z'. exit 1
+  killed    lib/mutate.mjs:395  word: '--directory' becomes '--others'. exit 1
+  killed    lib/mutate.mjs:395  word: '--directory' becomes '--ignored'. exit 1
+  killed    lib/mutate.mjs:395  word: '--directory' becomes '--exclude-standard'. exit 1
+  killed    lib/mutate.mjs:395  word: 'utf8' becomes '-z'. exit 1
+  killed    lib/mutate.mjs:395  word: 'utf8' becomes '--others'. exit 1
+  killed    lib/mutate.mjs:395  word: 'utf8' becomes '--exclude-standard'. exit 1
+  survived  lib/mutate.mjs:395  number: 64 becomes 65
+  survived  lib/mutate.mjs:395  number: 1024 becomes 1025
+  survived  lib/mutate.mjs:396  condition: listed.status !== 0 becomes false
+  killed    lib/mutate.mjs:396  compare: !== becomes ===. exit 1
+  killed    lib/mutate.mjs:396  number: 0 becomes 1. exit 1
+  killed    lib/mutate.mjs:397  logic: && becomes ||. exit 1
+  killed    lib/mutate.mjs:398  condition: !names.length becomes false. exit 1
+  killed    lib/mutate.mjs:399  number: 1 becomes 0. exit 1
+  survived  lib/mutate.mjs:400  compare: > becomes >=
+  survived  lib/mutate.mjs:400  number: 5 becomes 6

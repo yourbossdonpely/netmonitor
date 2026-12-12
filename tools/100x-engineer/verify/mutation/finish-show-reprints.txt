@@ -1,0 +1,42 @@
+$ X100_FAST=1 node --test --test-name-pattern="finish --show says the final message again|finish --show leaves out the reminders|finish --show points at the report" test/finish.test.mjs
+mutate finish-show-reprints
+files lib/commands/finish.mjs (lines 26 to 56)
+planted 14 of 25 possible edits (sampled, seed 1, at most 14).
+killed    5. The check failed on a planted defect.
+survived  9. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     5 of 14 caught of the defects that ran, 35.7%.
+
+survivors. Each is a defect the check did not notice.
+  lib/commands/finish.mjs:38  condition: !marker || !run?.id || marker.runId !== run.id becomes false
+  lib/commands/finish.mjs:38  operand: delete !marker ||
+  lib/commands/finish.mjs:38  operand: delete || !run?.id
+  lib/commands/finish.mjs:38  operand: delete || marker.runId !== run.id
+  lib/commands/finish.mjs:38  throw: delete throw new CliError('This run is not finished, so there is no final message to show. `100x finish...
+  lib/commands/finish.mjs:38  throw: throw new CliError('This run is not finished, so there is no final message to show. `100x finish... becomes return root;
+  lib/commands/finish.mjs:52  condition: values.check || values.json becomes false
+  lib/commands/finish.mjs:52  operand: delete values.check ||
+  lib/commands/finish.mjs:52  operand: delete || values.json
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  lib/commands/finish.mjs:38  condition: !marker || !run?.id || marker.runId !== run.id becomes false
+  survived  lib/commands/finish.mjs:38  operand: delete !marker ||
+  survived  lib/commands/finish.mjs:38  operand: delete || !run?.id
+  survived  lib/commands/finish.mjs:38  operand: delete || marker.runId !== run.id
+  survived  lib/commands/finish.mjs:38  throw: delete throw new CliError('This run is not finished, so there is no final message to show. `100x finish...
+  survived  lib/commands/finish.mjs:38  throw: throw new CliError('This run is not finished, so there is no final message to show. `100x finish... becomes return root;
+  killed    lib/commands/finish.mjs:45  word: 'finish' becomes 'boolean'. exit 1
+  killed    lib/commands/finish.mjs:49  word: 'boolean' becomes 'finish'. exit 1
+  killed    lib/commands/finish.mjs:51  condition: values.show becomes true. exit 1
+  killed    lib/commands/finish.mjs:52  condition: values.check || values.json becomes true. exit 1
+  survived  lib/commands/finish.mjs:52  condition: values.check || values.json becomes false
+  survived  lib/commands/finish.mjs:52  operand: delete values.check ||
+  survived  lib/commands/finish.mjs:52  operand: delete || values.json
+  killed    lib/commands/finish.mjs:55  condition: values.check becomes true. exit 1

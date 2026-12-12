@@ -1,0 +1,55 @@
+$ X100_FAST=1 node --test --test-name-pattern="a list of edits written by hand is read" test/mutate.test.mjs
+mutate mutate-edits-file
+files lib/mutate.mjs (lines 320 to 350)
+planted 40 of 78 possible edits (sampled, seed 1, at most 40).
+killed    40. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     40 of 40 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/mutate.mjs:327  word: 'utf8' becomes 'EISDIR'. exit 1
+  killed    lib/mutate.mjs:327  word: 'utf8' becomes 'string'. exit 1
+  killed    lib/mutate.mjs:329  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:329  word: 'ENOENT' becomes 'utf8'. exit 1
+  killed    lib/mutate.mjs:329  word: 'ENOENT' becomes 'EISDIR'. exit 1
+  killed    lib/mutate.mjs:329  word: 'ENOENT' becomes 'EACCES'. exit 1
+  killed    lib/mutate.mjs:330  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:330  word: 'EISDIR' becomes 'utf8'. exit 1
+  killed    lib/mutate.mjs:330  word: 'EISDIR' becomes 'ENOENT'. exit 1
+  killed    lib/mutate.mjs:330  word: 'EISDIR' becomes 'EACCES'. exit 1
+  killed    lib/mutate.mjs:331  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:331  word: 'EACCES' becomes 'utf8'. exit 1
+  killed    lib/mutate.mjs:331  word: 'EACCES' becomes 'ENOENT'. exit 1
+  killed    lib/mutate.mjs:331  word: 'EACCES' becomes 'string'. exit 1
+  killed    lib/mutate.mjs:331  word: 'EACCES' becomes 'edit'. exit 1
+  killed    lib/mutate.mjs:336  condition: !Array.isArray(list) || !list.length becomes false. exit 1
+  killed    lib/mutate.mjs:336  operand: delete !Array.isArray(list) ||. exit 1
+  killed    lib/mutate.mjs:336  logic: || becomes &&. exit 1
+  killed    lib/mutate.mjs:342  condition: !covered.includes(file) becomes true. exit 1
+  killed    lib/mutate.mjs:343  operand: delete || typeof edit.replace !== 'string'. exit 1
+  killed    lib/mutate.mjs:343  compare: !== becomes ===. exit 1
+  killed    lib/mutate.mjs:343  word: 'string' becomes 'ENOENT'. exit 1
+  killed    lib/mutate.mjs:343  word: 'string' becomes 'EISDIR'. exit 1
+  killed    lib/mutate.mjs:343  word: 'string' becomes 'EACCES'. exit 1
+  killed    lib/mutate.mjs:343  logic: || becomes &&. exit 1
+  killed    lib/mutate.mjs:343  compare: !== becomes ===. exit 1
+  killed    lib/mutate.mjs:343  word: 'string' becomes 'EISDIR'. exit 1
+  killed    lib/mutate.mjs:343  word: 'string' becomes 'EACCES'. exit 1
+  killed    lib/mutate.mjs:344  word: 'utf8' becomes 'ENOENT'. exit 1
+  killed    lib/mutate.mjs:346  condition: first === -1 becomes true. exit 1
+  killed    lib/mutate.mjs:346  condition: first === -1 becomes false. exit 1
+  killed    lib/mutate.mjs:346  number: 1 becomes 0. exit 1
+  killed    lib/mutate.mjs:347  arithmetic: + becomes -. exit 1
+  killed    lib/mutate.mjs:347  number: 1 becomes 0. exit 1
+  killed    lib/mutate.mjs:349  word: 'edit' becomes 'string'. exit 1
+  killed    lib/mutate.mjs:349  arithmetic: + becomes -. exit 1
+  killed    lib/mutate.mjs:349  word: 'string' becomes 'ENOENT'. exit 1
+  killed    lib/mutate.mjs:349  word: 'string' becomes 'EISDIR'. exit 1
+  killed    lib/mutate.mjs:349  word: 'string' becomes 'EACCES'. exit 1
+  killed    lib/mutate.mjs:349  word: 'string' becomes 'edit'. exit 1

@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+.100x/
+test/.tmp/
+*.log
+!test/fixtures/*.log
+docs/decisions.tsv
+verify/.cache/

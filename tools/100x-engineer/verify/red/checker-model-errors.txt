@@ -1,0 +1,42 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="a function of the model that throws|a limit that is not a whole number" test/property-checker-strength.test.mjs
+# defect: skills/100x/assets/property-checker.mjs:156 boolean: true becomes false
+# exit: 1
+# digest: b0df1b5aa3682162
+FAIL  checker-model-errors. a planted defect made the check fail at skills/100x/assets/property-checker.mjs:156: boolean: true becomes false (exit 1)
+✔ a function of the model that throws is not a crash: in a check it is that check failing, with the step that led there, and in the definition it is a model that cannot be read (3679.258083ms)
+✖ a limit that is not a whole number stops the run with its name and what was given, and a value that is allowed still works (1673.218291ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5879.505583
+
+✖ failing tests:
+
+test at test/property-checker-strength.test.mjs:735:1
+✖ a limit that is not a whole number stops the run with its name and what was given, and a value that is allowed still works (1673.218291ms)
+  AssertionError [ERR_ASSERTION]: {"MAX_PINS":"0"}
+  + actual - expected
+  
+  + 'The settings cannot be read.\n  MAX_PINS is a number from 1, and it is "0"\n'
+  - 'The settings cannot be read.\n' +
+  -   '  MAX_PINS is a whole number from 1, and it is "0"\n'
+  
+      at TestContext.<anonymous> (file://<project>/test/property-checker-strength.test.mjs:756:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'The settings cannot be read.\n  MAX_PINS is a number from 1, and it is "0"\n',
+    expected: 'The settings cannot be read.\n  MAX_PINS is a whole number from 1, and it is "0"\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

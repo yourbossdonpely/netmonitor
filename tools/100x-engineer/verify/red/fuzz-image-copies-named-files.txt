@@ -1,0 +1,13 @@
+Seeded defects in the Dockerfile of the fuzz image, each run against test/fuzz-targets.test.mjs. First the two policy files are no longer copied, then the whole repository is copied again.
+## defect 1: no COPY of .github/scorecard-policy.json and .github/skills-audit-policy.json
+FAIL every fuzz target runs from only the files the Dockerfile copies into the image (7524.101917ms)
+ℹ pass 9
+ℹ fail 1
+FAIL every fuzz target runs from only the files the Dockerfile copies into the image (7524.101917ms)
+  AssertionError [ERR_ASSERTION]: fuzz_trust_gates fails when it has only the files the Dockerfile copies:
+## defect 2: one line, COPY . $SRC/100x-engineer-skill, as the Dockerfile had before, on top of the named copies
+FAIL every fuzz target runs from only the files the Dockerfile copies into the image (13.101334ms)
+ℹ pass 9
+ℹ fail 1
+FAIL every fuzz target runs from only the files the Dockerfile copies into the image (13.101334ms)
+  AssertionError [ERR_ASSERTION]: the Dockerfile does not copy the whole repository

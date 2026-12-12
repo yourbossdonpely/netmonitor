@@ -1,0 +1,134 @@
+$ X100_FAST=1 node --test --test-name-pattern="the tokenizer leaves|every kind of edit is a defect|a line of code that an edit changes|apply replaces one span|edits are found at the edges|a comment that never ends" test/mutate.test.mjs
+mutate mutate-edits
+files lib/mutate.mjs (lines 50 to 151)
+planted 110 of 368 possible edits (sampled, seed 1, at most 110).
+killed    105 (4 by a timeout). The check failed on a planted defect.
+survived  5. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     105 of 110 caught of the defects that ran, 95.5%. Without the 4 that only ran out of time: 101 of 110, 91.8%.
+
+survivors. Each is a defect the check did not notice.
+  lib/mutate.mjs:89  compare: < becomes <=
+  lib/mutate.mjs:93  number: 1 becomes 0
+  lib/mutate.mjs:120  operand: delete tokens[k]?.text === 'await' &&
+  lib/mutate.mjs:120  operand: delete && tokens[k - 1]?.text === 'for'
+  lib/mutate.mjs:135  condition: found becomes true
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/mutate.mjs:50  word: '-' becomes 'ident'. exit 1
+  killed    lib/mutate.mjs:52  word: 'if' becomes 'ident'. exit 1
+  killed    lib/mutate.mjs:52  word: 'while' becomes 'await'. exit 1
+  killed    lib/mutate.mjs:52  word: 'for' becomes 'await'. exit 1
+  killed    lib/mutate.mjs:52  word: 'with' becomes '-'. exit 1
+  killed    lib/mutate.mjs:52  word: 'with' becomes 'for'. exit 1
+  killed    lib/mutate.mjs:52  word: 'with' becomes 'await'. exit 1
+  killed    lib/mutate.mjs:52  word: 'with' becomes 'ident'. exit 1
+  killed    lib/mutate.mjs:61  arithmetic: + becomes -. timed out after 60 s
+  killed    lib/mutate.mjs:62  operand: delete j < source.length &&. exit 1
+  killed    lib/mutate.mjs:62  logic: && becomes ||. timed out after 60 s
+  killed    lib/mutate.mjs:62  compare: !== becomes ===. exit 1
+  killed    lib/mutate.mjs:62  number: 2 becomes 3. exit 1
+  killed    lib/mutate.mjs:63  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:72  operand: delete c === "'" ||. exit 1
+  killed    lib/mutate.mjs:72  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:73  condition: c === '`' becomes true. exit 1
+  killed    lib/mutate.mjs:73  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:74  condition: c === '/' && source[j + 1] === '/' becomes false. exit 1
+  killed    lib/mutate.mjs:74  logic: && becomes ||. exit 1
+  killed    lib/mutate.mjs:75  condition: c === '/' && source[j + 1] === '*' becomes false. exit 1
+  killed    lib/mutate.mjs:75  arithmetic: + becomes -. exit 1
+  killed    lib/mutate.mjs:75  number: 2 becomes 3. exit 1
+  killed    lib/mutate.mjs:80  condition: c === '{' becomes false. exit 1
+  killed    lib/mutate.mjs:81  condition: c === '}' becomes false. exit 1
+  killed    lib/mutate.mjs:81  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:81  condition: depth === 0 becomes true. exit 1
+  killed    lib/mutate.mjs:81  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:82  condition: !SPACE.test(c) becomes false. exit 1
+  killed    lib/mutate.mjs:88  number: 1 becomes 0. exit 1
+  survived  lib/mutate.mjs:89  compare: < becomes <=
+  killed    lib/mutate.mjs:91  condition: c === '\\' becomes false. exit 1
+  killed    lib/mutate.mjs:92  condition: c === '`' becomes true. exit 1
+  killed    lib/mutate.mjs:92  condition: c === '`' becomes false. exit 1
+  killed    lib/mutate.mjs:93  condition: c === '$' && source[j + 1] === '{' becomes false. exit 1
+  killed    lib/mutate.mjs:93  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:93  logic: && becomes ||. exit 1
+  killed    lib/mutate.mjs:93  number: 1 becomes 0. exit 1
+  killed    lib/mutate.mjs:93  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:93  arithmetic: + becomes -. exit 1
+  survived  lib/mutate.mjs:93  number: 1 becomes 0
+  killed    lib/mutate.mjs:100  arithmetic: + becomes -. exit 1
+  killed    lib/mutate.mjs:100  number: 1 becomes 0. timed out after 60 s
+  killed    lib/mutate.mjs:103  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:103  number: 1 becomes 0. exit 1
+  killed    lib/mutate.mjs:104  condition: inClass becomes true. exit 1
+  killed    lib/mutate.mjs:104  condition: c === ']' becomes false. exit 1
+  killed    lib/mutate.mjs:104  boolean: false becomes true. exit 1
+  killed    lib/mutate.mjs:105  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:105  boolean: true becomes false. exit 1
+  killed    lib/mutate.mjs:106  condition: c === '/' becomes false. exit 1
+  killed    lib/mutate.mjs:106  arithmetic: + becomes -. exit 1
+  killed    lib/mutate.mjs:120  condition: tokens[k]?.text === 'await' && tokens[k - 1]?.text === 'for' becomes false. exit 1
+  survived  lib/mutate.mjs:120  operand: delete tokens[k]?.text === 'await' &&
+  survived  lib/mutate.mjs:120  operand: delete && tokens[k - 1]?.text === 'for'
+  killed    lib/mutate.mjs:120  word: 'await' becomes 'for'. exit 1
+  killed    lib/mutate.mjs:120  word: 'await' becomes 'with'. exit 1
+  killed    lib/mutate.mjs:120  arithmetic: - becomes +. exit 1
+  killed    lib/mutate.mjs:120  word: 'for' becomes 'if'. exit 1
+  killed    lib/mutate.mjs:120  word: 'for' becomes 'while'. exit 1
+  killed    lib/mutate.mjs:120  word: 'for' becomes 'await'. exit 1
+  killed    lib/mutate.mjs:121  word: 'ident' becomes '-'. exit 1
+  killed    lib/mutate.mjs:121  logic: && becomes ||. exit 1
+  killed    lib/mutate.mjs:121  arithmetic: - becomes +. exit 1
+  killed    lib/mutate.mjs:121  word: 'punct' becomes '-'. exit 1
+  killed    lib/mutate.mjs:121  number: 1 becomes 0. exit 1
+  killed    lib/mutate.mjs:121  logic: || becomes &&. exit 1
+  killed    lib/mutate.mjs:121  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:124  condition: i === -1 becomes true. exit 1
+  killed    lib/mutate.mjs:124  number: 1 becomes 0. exit 1
+  killed    lib/mutate.mjs:125  condition: i < source.length becomes false. exit 1
+  killed    lib/mutate.mjs:128  condition: c === '/' && source[i + 1] === '/' becomes false. exit 1
+  killed    lib/mutate.mjs:128  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:128  arithmetic: + becomes -. exit 1
+  killed    lib/mutate.mjs:128  number: 1 becomes 0. exit 1
+  killed    lib/mutate.mjs:128  compare: !== becomes ===. timed out after 60 s
+  killed    lib/mutate.mjs:129  operand: delete c === '/' &&. exit 1
+  killed    lib/mutate.mjs:129  operand: delete && source[i + 1] === '*'. exit 1
+  killed    lib/mutate.mjs:129  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:129  number: 2 becomes 3. exit 1
+  killed    lib/mutate.mjs:130  logic: || becomes &&. exit 1
+  killed    lib/mutate.mjs:130  word: 'string' becomes '-'. exit 1
+  killed    lib/mutate.mjs:130  word: 'string' becomes 'for'. exit 1
+  killed    lib/mutate.mjs:131  condition: c === '`' becomes true. exit 1
+  killed    lib/mutate.mjs:131  word: 'template' becomes 'if'. exit 1
+  killed    lib/mutate.mjs:131  word: 'template' becomes 'while'. exit 1
+  killed    lib/mutate.mjs:131  word: 'template' becomes 'await'. exit 1
+  killed    lib/mutate.mjs:132  operand: delete /[0-9]/.test(c) ||. exit 1
+  killed    lib/mutate.mjs:132  operand: delete || (c === '.' && /[0-9]/.test(source[i + 1] ?? '')). exit 1
+  killed    lib/mutate.mjs:132  logic: || becomes &&. exit 1
+  survived  lib/mutate.mjs:135  condition: found becomes true
+  killed    lib/mutate.mjs:135  word: 'number' becomes 'if'. exit 1
+  killed    lib/mutate.mjs:135  number: 0 becomes 1. exit 1
+  killed    lib/mutate.mjs:135  number: 0 becomes 1. exit 1
+  killed    lib/mutate.mjs:139  condition: word becomes false. exit 1
+  killed    lib/mutate.mjs:139  arithmetic: + becomes -. exit 1
+  killed    lib/mutate.mjs:140  condition: c === '/' becomes false. exit 1
+  killed    lib/mutate.mjs:141  arithmetic: - becomes +. exit 1
+  killed    lib/mutate.mjs:142  logic: || becomes &&. exit 1
+  killed    lib/mutate.mjs:142  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:142  word: 'punct' becomes 'with'. exit 1
+  killed    lib/mutate.mjs:142  word: 'punct' becomes 'await'. exit 1
+  killed    lib/mutate.mjs:142  compare: === becomes !==. exit 1
+  killed    lib/mutate.mjs:142  word: 'ident' becomes 'while'. exit 1
+  killed    lib/mutate.mjs:144  condition: end > i becomes false. exit 1
+  killed    lib/mutate.mjs:148  word: 'punct' becomes 'if'. exit 1
+  killed    lib/mutate.mjs:148  word: 'punct' becomes 'while'. exit 1
+  killed    lib/mutate.mjs:149  condition: text === '(' becomes false. exit 1
+  killed    lib/mutate.mjs:150  condition: text === ')' becomes true. exit 1
+  killed    lib/mutate.mjs:150  compare: === becomes !==. exit 1

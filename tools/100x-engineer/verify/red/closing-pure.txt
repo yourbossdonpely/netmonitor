@@ -1,0 +1,12 @@
+# made by 100x verify mutate
+# command: node verify/closing-line.check.mjs pure
+# defect: lib/closing-line.mjs:63 edit: sorts the helper list it was given, in place
+# exit: 1
+# digest: 5ab8e808c27a4702
+FAIL  closing-pure. a planted defect made the check fail at lib/closing-line.mjs:63: edit: sorts the helper list it was given, in place (exit 1)
+FAIL  pure. none ship judge none checks pass screen whole name short lineup undefined helpers two models {}: threw Cannot assign to read only property '0' of object '[object Array]'
+FAIL  pure. none ship judge none checks pass screen whole name short lineup undefined helpers two models {"overnight":true}: threw Cannot assign to read only property '0' of object '[object Array]'
+FAIL  pure. none ship judge none checks pass screen whole name short lineup undefined helpers two models {"grind":true}: threw Cannot assign to read only property '0' of object '[object Array]'
+FAIL  pure. none ship judge none checks pass screen whole name short lineup undefined helpers two models {"overnight":true,"grind":true}: threw Cannot assign to read only property '0' of object '[object Array]'
+FAIL  pure. none ship judge none checks pass screen whole name short lineup "80% Sonnet-med, 20% Son helpers two models {}: threw Cannot assign to read only property '0' of object '[object Array]'
+FAIL  pure. 195 more cases

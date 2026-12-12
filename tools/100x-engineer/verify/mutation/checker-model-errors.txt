@@ -1,0 +1,589 @@
+$ X100_FAST=1 node --test --test-name-pattern="a function of the model that throws|a limit that is not a whole number" test/property-checker-strength.test.mjs
+mutate checker-model-errors
+files skills/100x/assets/property-checker.mjs (lines 150 to 365)
+planted 377 edits, every one this command can make here.
+killed    184 (1 by a timeout). The check failed on a planted defect.
+survived  193. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     184 of 377 caught of the defects that ran, 48.8%. Without the 1 that only ran out of time: 183 of 377, 48.5%.
+
+survivors. Each is a defect the check did not notice.
+  skills/100x/assets/property-checker.mjs:152  number: 2 becomes 3
+  skills/100x/assets/property-checker.mjs:160  operand: delete text.trim() !== '' &&
+  skills/100x/assets/property-checker.mjs:160  operand: delete && (whole ? Number.isInteger(value) : Number.isFinite(value))
+  skills/100x/assets/property-checker.mjs:165  operand: delete process.env[name] !== undefined &&
+  skills/100x/assets/property-checker.mjs:167  number: 2000 becomes 2001
+  skills/100x/assets/property-checker.mjs:168  number: 2000 becomes 2001
+  skills/100x/assets/property-checker.mjs:169  number: 15 becomes 16
+  skills/100x/assets/property-checker.mjs:178  condition: !PROGRESS_SECONDS becomes true
+  skills/100x/assets/property-checker.mjs:178  condition: !PROGRESS_SECONDS becomes false
+  skills/100x/assets/property-checker.mjs:180  condition: now - lastSaid < PROGRESS_SECONDS * 1000 becomes true
+  skills/100x/assets/property-checker.mjs:180  compare: < becomes <=
+  skills/100x/assets/property-checker.mjs:180  number: 1000 becomes 1001
+  skills/100x/assets/property-checker.mjs:189  word: 'object' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:189  word: 'object' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:189  word: 'object' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:189  word: 'object' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:189  word: 'object' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:196  compare: > becomes >=
+  skills/100x/assets/property-checker.mjs:196  number: 150 becomes 151
+  skills/100x/assets/property-checker.mjs:198  compare: < becomes <=
+  skills/100x/assets/property-checker.mjs:198  number: 2 becomes 3
+  skills/100x/assets/property-checker.mjs:199  compare: === becomes !==
+  skills/100x/assets/property-checker.mjs:199  boolean: true becomes false
+  skills/100x/assets/property-checker.mjs:199  logic: || becomes &&
+  skills/100x/assets/property-checker.mjs:199  compare: === becomes !==
+  skills/100x/assets/property-checker.mjs:199  compare: === becomes !==
+  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'object'
+  skills/100x/assets/property-checker.mjs:208  condition: bad becomes true
+  skills/100x/assets/property-checker.mjs:213  logic: && becomes ||
+  skills/100x/assets/property-checker.mjs:213  compare: >= becomes >
+  skills/100x/assets/property-checker.mjs:213  number: 12 becomes 13
+  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'object'
+  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'object'
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'object'
+  skills/100x/assets/property-checker.mjs:217  compare: === becomes !==
+  skills/100x/assets/property-checker.mjs:217  boolean: true becomes false
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'object'
+  skills/100x/assets/property-checker.mjs:219  condition: model.refuses !== undefined && !REFUSALS.includes(model.refuses) becomes false
+  skills/100x/assets/property-checker.mjs:220  condition: model.pinned !== undefined && !reasoned(model.pinned) becomes false
+  skills/100x/assets/property-checker.mjs:220  operand: delete && !reasoned(model.pinned)
+  skills/100x/assets/property-checker.mjs:223  condition: ![undefined, true, false, ...REFUSALS].includes(action.refuses) becomes false
+  skills/100x/assets/property-checker.mjs:223  boolean: true becomes false
+  skills/100x/assets/property-checker.mjs:223  boolean: false becomes true
+  skills/100x/assets/property-checker.mjs:224  condition: action.leavesOut !== undefined && !reasoned(action.leavesOut) becomes false
+  skills/100x/assets/property-checker.mjs:225  condition: action.pinned !== undefined && !reasoned(action.pinned) becomes false
+  skills/100x/assets/property-checker.mjs:225  operand: delete && !reasoned(action.pinned)
+  skills/100x/assets/property-checker.mjs:226  condition: action.free !== undefined && (!action.free || typeof action.free !== 'object' ||... becomes false
+  skills/100x/assets/property-checker.mjs:226  operand: delete && (!action.free || typeof action.free !== 'object' || Array.isArray(action.free) ||...
+  skills/100x/assets/property-checker.mjs:226  logic: || becomes &&
+  skills/100x/assets/property-checker.mjs:226  compare: !== becomes ===
+  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'string'
+  skills/100x/assets/property-checker.mjs:226  logic: || becomes &&
+  skills/100x/assets/property-checker.mjs:226  logic: || becomes &&
+  skills/100x/assets/property-checker.mjs:228  condition: problems.length becomes false
+  skills/100x/assets/property-checker.mjs:230  number: 2 becomes 3
+  skills/100x/assets/property-checker.mjs:242  number: 0 becomes 1
+  skills/100x/assets/property-checker.mjs:243  number: 0 becomes 1
+  skills/100x/assets/property-checker.mjs:246  number: 0 becomes 1
+  skills/100x/assets/property-checker.mjs:256  number: 0 becomes 1
+  skills/100x/assets/property-checker.mjs:261  condition: known !== undefined becomes false
+  skills/100x/assets/property-checker.mjs:264  word: 'string' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:264  word: 'string' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:264  word: 'string' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:264  word: 'string' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:264  word: 'string' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:264  logic: || becomes &&
+  skills/100x/assets/property-checker.mjs:264  compare: !== becomes ===
+  skills/100x/assets/property-checker.mjs:264  logic: && becomes ||
+  skills/100x/assets/property-checker.mjs:265  condition: outside && offCount >= MAX_OFF_MODEL becomes false
+  skills/100x/assets/property-checker.mjs:265  operand: delete outside &&
+  skills/100x/assets/property-checker.mjs:265  compare: >= becomes >
+  skills/100x/assets/property-checker.mjs:265  boolean: true becomes false
+  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'object'
+  skills/100x/assets/property-checker.mjs:265  number: 1 becomes 0
+  skills/100x/assets/property-checker.mjs:266  compare: >= becomes >
+  skills/100x/assets/property-checker.mjs:266  number: 1 becomes 0
+  skills/100x/assets/property-checker.mjs:271  compare: === becomes !==
+  skills/100x/assets/property-checker.mjs:271  number: 0 becomes 1
+  skills/100x/assets/property-checker.mjs:271  arithmetic: + becomes -
+  skills/100x/assets/property-checker.mjs:271  number: 1 becomes 0
+  skills/100x/assets/property-checker.mjs:274  condition: outside becomes true
+  skills/100x/assets/property-checker.mjs:274  condition: outside becomes false
+  skills/100x/assets/property-checker.mjs:274  number: 1 becomes 0
+  skills/100x/assets/property-checker.mjs:284  logic: && becomes ||
+  skills/100x/assets/property-checker.mjs:291  condition: fielded becomes true
+  skills/100x/assets/property-checker.mjs:291  condition: fielded becomes false
+  skills/100x/assets/property-checker.mjs:292  condition: action.params becomes true
+  skills/100x/assets/property-checker.mjs:292  condition: action.params becomes false
+  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'object'
+  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'object'
+  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'object'
+  skills/100x/assets/property-checker.mjs:298  boolean: false becomes true
+  skills/100x/assets/property-checker.mjs:311  boolean: false becomes true
+  skills/100x/assets/property-checker.mjs:311  boolean: false becomes true
+  skills/100x/assets/property-checker.mjs:311  boolean: false becomes true
+  skills/100x/assets/property-checker.mjs:312  condition: allowed becomes true
+  skills/100x/assets/property-checker.mjs:312  condition: allowed becomes false
+  skills/100x/assets/property-checker.mjs:312  boolean: true becomes false
+  skills/100x/assets/property-checker.mjs:312  condition: live becomes true
+  skills/100x/assets/property-checker.mjs:312  condition: live becomes false
+  skills/100x/assets/property-checker.mjs:312  boolean: true becomes false
+  skills/100x/assets/property-checker.mjs:313  condition: live becomes true
+  skills/100x/assets/property-checker.mjs:313  condition: live becomes false
+  skills/100x/assets/property-checker.mjs:313  boolean: true becomes false
+  skills/100x/assets/property-checker.mjs:317  condition: !fielded becomes true
+  skills/100x/assets/property-checker.mjs:317  condition: !fielded becomes false
+  skills/100x/assets/property-checker.mjs:318  number: 0 becomes 1
+  skills/100x/assets/property-checker.mjs:320  number: 1 becomes 0
+  skills/100x/assets/property-checker.mjs:321  condition: book.list.length < MAX_PINS becomes true
+  skills/100x/assets/property-checker.mjs:321  condition: book.list.length < MAX_PINS becomes false
+  skills/100x/assets/property-checker.mjs:321  compare: < becomes <=
+  skills/100x/assets/property-checker.mjs:326  condition: (i & 15) === 0 becomes true
+  skills/100x/assets/property-checker.mjs:326  condition: (i & 15) === 0 becomes false
+  skills/100x/assets/property-checker.mjs:326  number: 15 becomes 16
+  skills/100x/assets/property-checker.mjs:326  compare: === becomes !==
+  skills/100x/assets/property-checker.mjs:326  number: 0 becomes 1
+  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  skills/100x/assets/property-checker.mjs:329  number: 1 becomes 0
+  skills/100x/assets/property-checker.mjs:331  condition: bad becomes true
+  skills/100x/assets/property-checker.mjs:333  condition: depths[i] >= MAX_DEPTH becomes false
+  skills/100x/assets/property-checker.mjs:333  compare: >= becomes >
+  skills/100x/assets/property-checker.mjs:333  boolean: true becomes false
+  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'MAX_STATES'
+  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'MAX_DEPTH'
+  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'MAX_PINS'
+  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'MAX_OFF_MODEL'
+  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'PROGRESS_SECONDS'
+  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'object'
+  skills/100x/assets/property-checker.mjs:353  condition: action.params && !off[i] becomes true
+  skills/100x/assets/property-checker.mjs:353  condition: action.params && !off[i] becomes false
+  skills/100x/assets/property-checker.mjs:353  operand: delete action.params &&
+  skills/100x/assets/property-checker.mjs:353  operand: delete && !off[i]
+  skills/100x/assets/property-checker.mjs:353  logic: && becomes ||
+  skills/100x/assets/property-checker.mjs:355  number: 1 becomes 0
+  skills/100x/assets/property-checker.mjs:360  arithmetic: + becomes -
+  skills/100x/assets/property-checker.mjs:360  arithmetic: + becomes -
+  skills/100x/assets/property-checker.mjs:360  arithmetic: + becomes -
+  skills/100x/assets/property-checker.mjs:360  arithmetic: + becomes -
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  skills/100x/assets/property-checker.mjs:152  number: 2 becomes 3
+  killed    skills/100x/assets/property-checker.mjs:156  boolean: true becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:158  condition: text === undefined becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:158  condition: text === undefined becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:158  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:160  condition: text.trim() !== '' && (whole ? Number.isInteger(value) : Number.isFinite(value)) && value >= least becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:160  condition: text.trim() !== '' && (whole ? Number.isInteger(value) : Number.isFinite(value)) && value >= least becomes false. exit 1
+  survived  skills/100x/assets/property-checker.mjs:160  operand: delete text.trim() !== '' &&
+  survived  skills/100x/assets/property-checker.mjs:160  operand: delete && (whole ? Number.isInteger(value) : Number.isFinite(value))
+  killed    skills/100x/assets/property-checker.mjs:160  operand: delete && value >= least. exit 1
+  killed    skills/100x/assets/property-checker.mjs:160  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:160  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:160  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:160  compare: >= becomes >. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_STATES' becomes 'MAX_DEPTH'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_STATES' becomes 'MAX_PINS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_STATES' becomes 'MAX_OFF_MODEL'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_STATES' becomes 'PROGRESS_SECONDS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_STATES' becomes 'object'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_STATES' becomes 'string'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  number: 1 becomes 0. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_DEPTH' becomes 'MAX_STATES'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_DEPTH' becomes 'MAX_PINS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_DEPTH' becomes 'MAX_OFF_MODEL'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_DEPTH' becomes 'PROGRESS_SECONDS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_DEPTH' becomes 'object'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  word: 'MAX_DEPTH' becomes 'string'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:164  number: 0 becomes 1. exit 1
+  killed    skills/100x/assets/property-checker.mjs:165  condition: process.env[name] !== undefined && value !== Infinity && !(Number.isInteger(value) && value >=... becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:165  condition: process.env[name] !== undefined && value !== Infinity && !(Number.isInteger(value) && value >=... becomes false. exit 1
+  survived  skills/100x/assets/property-checker.mjs:165  operand: delete process.env[name] !== undefined &&
+  killed    skills/100x/assets/property-checker.mjs:165  operand: delete && value !== Infinity. exit 1
+  killed    skills/100x/assets/property-checker.mjs:165  operand: delete && !(Number.isInteger(value) && value >= least). exit 1
+  killed    skills/100x/assets/property-checker.mjs:165  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:165  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:165  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:165  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:165  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:165  compare: >= becomes >. exit 1
+  killed    skills/100x/assets/property-checker.mjs:167  word: 'MAX_PINS' becomes 'MAX_STATES'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:167  word: 'MAX_PINS' becomes 'MAX_DEPTH'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:167  word: 'MAX_PINS' becomes 'MAX_OFF_MODEL'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:167  word: 'MAX_PINS' becomes 'PROGRESS_SECONDS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:167  word: 'MAX_PINS' becomes 'object'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:167  word: 'MAX_PINS' becomes 'string'. exit 1
+  survived  skills/100x/assets/property-checker.mjs:167  number: 2000 becomes 2001
+  killed    skills/100x/assets/property-checker.mjs:167  number: 1 becomes 0. exit 1
+  killed    skills/100x/assets/property-checker.mjs:168  word: 'MAX_OFF_MODEL' becomes 'MAX_STATES'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:168  word: 'MAX_OFF_MODEL' becomes 'MAX_DEPTH'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:168  word: 'MAX_OFF_MODEL' becomes 'MAX_PINS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:168  word: 'MAX_OFF_MODEL' becomes 'PROGRESS_SECONDS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:168  word: 'MAX_OFF_MODEL' becomes 'object'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:168  word: 'MAX_OFF_MODEL' becomes 'string'. exit 1
+  survived  skills/100x/assets/property-checker.mjs:168  number: 2000 becomes 2001
+  killed    skills/100x/assets/property-checker.mjs:168  number: 1 becomes 0. exit 1
+  killed    skills/100x/assets/property-checker.mjs:169  word: 'PROGRESS_SECONDS' becomes 'MAX_STATES'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:169  word: 'PROGRESS_SECONDS' becomes 'MAX_DEPTH'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:169  word: 'PROGRESS_SECONDS' becomes 'MAX_PINS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:169  word: 'PROGRESS_SECONDS' becomes 'MAX_OFF_MODEL'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:169  word: 'PROGRESS_SECONDS' becomes 'object'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:169  word: 'PROGRESS_SECONDS' becomes 'string'. exit 1
+  survived  skills/100x/assets/property-checker.mjs:169  number: 15 becomes 16
+  killed    skills/100x/assets/property-checker.mjs:169  number: 0 becomes 1. exit 1
+  killed    skills/100x/assets/property-checker.mjs:169  boolean: false becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:170  condition: settingProblems.length becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:170  condition: settingProblems.length becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:172  number: 2 becomes 3. exit 1
+  survived  skills/100x/assets/property-checker.mjs:178  condition: !PROGRESS_SECONDS becomes true
+  survived  skills/100x/assets/property-checker.mjs:178  condition: !PROGRESS_SECONDS becomes false
+  survived  skills/100x/assets/property-checker.mjs:180  condition: now - lastSaid < PROGRESS_SECONDS * 1000 becomes true
+  killed    skills/100x/assets/property-checker.mjs:180  condition: now - lastSaid < PROGRESS_SECONDS * 1000 becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:180  arithmetic: - becomes +. exit 1
+  survived  skills/100x/assets/property-checker.mjs:180  compare: < becomes <=
+  killed    skills/100x/assets/property-checker.mjs:180  arithmetic: * becomes /. exit 1
+  survived  skills/100x/assets/property-checker.mjs:180  number: 1000 becomes 1001
+  killed    skills/100x/assets/property-checker.mjs:185  number: 2 becomes 3. exit 1
+  killed    skills/100x/assets/property-checker.mjs:189  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:189  compare: === becomes !==. exit 1
+  survived  skills/100x/assets/property-checker.mjs:189  word: 'object' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:189  word: 'object' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:189  word: 'object' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:189  word: 'object' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:189  word: 'object' becomes 'PROGRESS_SECONDS'
+  killed    skills/100x/assets/property-checker.mjs:189  word: 'object' becomes 'string'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:189  logic: && becomes ||. exit 1
+  survived  skills/100x/assets/property-checker.mjs:196  compare: > becomes >=
+  survived  skills/100x/assets/property-checker.mjs:196  number: 150 becomes 151
+  killed    skills/100x/assets/property-checker.mjs:197  compare: === becomes !==. exit 1
+  survived  skills/100x/assets/property-checker.mjs:198  compare: < becomes <=
+  survived  skills/100x/assets/property-checker.mjs:198  number: 2 becomes 3
+  survived  skills/100x/assets/property-checker.mjs:199  compare: === becomes !==
+  survived  skills/100x/assets/property-checker.mjs:199  boolean: true becomes false
+  survived  skills/100x/assets/property-checker.mjs:199  logic: || becomes &&
+  survived  skills/100x/assets/property-checker.mjs:199  compare: === becomes !==
+  survived  skills/100x/assets/property-checker.mjs:199  compare: === becomes !==
+  survived  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'PROGRESS_SECONDS'
+  survived  skills/100x/assets/property-checker.mjs:199  word: 'string' becomes 'object'
+  survived  skills/100x/assets/property-checker.mjs:208  condition: bad becomes true
+  killed    skills/100x/assets/property-checker.mjs:208  condition: bad becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:213  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:213  word: 'string' becomes 'MAX_STATES'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:213  word: 'string' becomes 'MAX_DEPTH'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:213  word: 'string' becomes 'MAX_PINS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:213  word: 'string' becomes 'MAX_OFF_MODEL'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:213  word: 'string' becomes 'PROGRESS_SECONDS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:213  word: 'string' becomes 'object'. exit 1
+  survived  skills/100x/assets/property-checker.mjs:213  logic: && becomes ||
+  survived  skills/100x/assets/property-checker.mjs:213  compare: >= becomes >
+  survived  skills/100x/assets/property-checker.mjs:213  number: 12 becomes 13
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'PROGRESS_SECONDS'
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'either' becomes 'object'
+  killed    skills/100x/assets/property-checker.mjs:216  word: 'throw' becomes 'MAX_STATES'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:216  word: 'throw' becomes 'MAX_DEPTH'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:216  word: 'throw' becomes 'MAX_PINS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:216  word: 'throw' becomes 'MAX_OFF_MODEL'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:216  word: 'throw' becomes 'PROGRESS_SECONDS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:216  word: 'throw' becomes 'object'. exit 1
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'PROGRESS_SECONDS'
+  survived  skills/100x/assets/property-checker.mjs:216  word: 'unchanged' becomes 'object'
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'PROGRESS_SECONDS'
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'object'
+  survived  skills/100x/assets/property-checker.mjs:217  compare: === becomes !==
+  survived  skills/100x/assets/property-checker.mjs:217  boolean: true becomes false
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'PROGRESS_SECONDS'
+  survived  skills/100x/assets/property-checker.mjs:217  word: 'either' becomes 'object'
+  killed    skills/100x/assets/property-checker.mjs:219  condition: model.refuses !== undefined && !REFUSALS.includes(model.refuses) becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:219  condition: model.refuses !== undefined && !REFUSALS.includes(model.refuses) becomes false
+  killed    skills/100x/assets/property-checker.mjs:219  operand: delete model.refuses !== undefined &&. exit 1
+  killed    skills/100x/assets/property-checker.mjs:219  operand: delete && !REFUSALS.includes(model.refuses). exit 1
+  killed    skills/100x/assets/property-checker.mjs:219  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:219  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:220  condition: model.pinned !== undefined && !reasoned(model.pinned) becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:220  condition: model.pinned !== undefined && !reasoned(model.pinned) becomes false
+  killed    skills/100x/assets/property-checker.mjs:220  operand: delete model.pinned !== undefined &&. exit 1
+  survived  skills/100x/assets/property-checker.mjs:220  operand: delete && !reasoned(model.pinned)
+  killed    skills/100x/assets/property-checker.mjs:220  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:220  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:223  condition: ![undefined, true, false, ...REFUSALS].includes(action.refuses) becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:223  condition: ![undefined, true, false, ...REFUSALS].includes(action.refuses) becomes false
+  survived  skills/100x/assets/property-checker.mjs:223  boolean: true becomes false
+  survived  skills/100x/assets/property-checker.mjs:223  boolean: false becomes true
+  killed    skills/100x/assets/property-checker.mjs:224  condition: action.leavesOut !== undefined && !reasoned(action.leavesOut) becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:224  condition: action.leavesOut !== undefined && !reasoned(action.leavesOut) becomes false
+  killed    skills/100x/assets/property-checker.mjs:224  operand: delete action.leavesOut !== undefined &&. exit 1
+  killed    skills/100x/assets/property-checker.mjs:224  operand: delete && !reasoned(action.leavesOut). exit 1
+  killed    skills/100x/assets/property-checker.mjs:224  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:224  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:225  condition: action.pinned !== undefined && !reasoned(action.pinned) becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:225  condition: action.pinned !== undefined && !reasoned(action.pinned) becomes false
+  killed    skills/100x/assets/property-checker.mjs:225  operand: delete action.pinned !== undefined &&. exit 1
+  survived  skills/100x/assets/property-checker.mjs:225  operand: delete && !reasoned(action.pinned)
+  killed    skills/100x/assets/property-checker.mjs:225  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:225  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:226  condition: action.free !== undefined && (!action.free || typeof action.free !== 'object' ||... becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:226  condition: action.free !== undefined && (!action.free || typeof action.free !== 'object' ||... becomes false
+  killed    skills/100x/assets/property-checker.mjs:226  operand: delete action.free !== undefined &&. exit 1
+  survived  skills/100x/assets/property-checker.mjs:226  operand: delete && (!action.free || typeof action.free !== 'object' || Array.isArray(action.free) ||...
+  killed    skills/100x/assets/property-checker.mjs:226  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:226  logic: && becomes ||. exit 1
+  survived  skills/100x/assets/property-checker.mjs:226  logic: || becomes &&
+  survived  skills/100x/assets/property-checker.mjs:226  compare: !== becomes ===
+  survived  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'PROGRESS_SECONDS'
+  survived  skills/100x/assets/property-checker.mjs:226  word: 'object' becomes 'string'
+  survived  skills/100x/assets/property-checker.mjs:226  logic: || becomes &&
+  survived  skills/100x/assets/property-checker.mjs:226  logic: || becomes &&
+  killed    skills/100x/assets/property-checker.mjs:228  condition: problems.length becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:228  condition: problems.length becomes false
+  survived  skills/100x/assets/property-checker.mjs:230  number: 2 becomes 3
+  killed    skills/100x/assets/property-checker.mjs:240  boolean: false becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:242  number: 0 becomes 1
+  survived  skills/100x/assets/property-checker.mjs:243  number: 0 becomes 1
+  killed    skills/100x/assets/property-checker.mjs:246  condition: !results.has(name) becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:246  condition: !results.has(name) becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:246  boolean: true becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:246  number: 0 becomes 1. exit 1
+  survived  skills/100x/assets/property-checker.mjs:246  number: 0 becomes 1
+  killed    skills/100x/assets/property-checker.mjs:250  condition: !entry.ok becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:250  condition: !entry.ok becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:250  number: 1 becomes 0. exit 1
+  killed    skills/100x/assets/property-checker.mjs:251  boolean: false becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:253  compare: === becomes !==. exit 1
+  survived  skills/100x/assets/property-checker.mjs:256  number: 0 becomes 1
+  killed    skills/100x/assets/property-checker.mjs:256  number: 1 becomes 0. exit 1
+  killed    skills/100x/assets/property-checker.mjs:261  condition: known !== undefined becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:261  condition: known !== undefined becomes false
+  killed    skills/100x/assets/property-checker.mjs:261  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:264  compare: === becomes !==. exit 1
+  survived  skills/100x/assets/property-checker.mjs:264  word: 'string' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:264  word: 'string' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:264  word: 'string' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:264  word: 'string' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:264  word: 'string' becomes 'PROGRESS_SECONDS'
+  killed    skills/100x/assets/property-checker.mjs:264  word: 'string' becomes 'object'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:264  logic: && becomes ||. exit 1
+  survived  skills/100x/assets/property-checker.mjs:264  logic: || becomes &&
+  survived  skills/100x/assets/property-checker.mjs:264  compare: !== becomes ===
+  survived  skills/100x/assets/property-checker.mjs:264  logic: && becomes ||
+  killed    skills/100x/assets/property-checker.mjs:265  condition: outside && offCount >= MAX_OFF_MODEL becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:265  condition: outside && offCount >= MAX_OFF_MODEL becomes false
+  survived  skills/100x/assets/property-checker.mjs:265  operand: delete outside &&
+  killed    skills/100x/assets/property-checker.mjs:265  operand: delete && offCount >= MAX_OFF_MODEL. exit 1
+  killed    skills/100x/assets/property-checker.mjs:265  logic: && becomes ||. exit 1
+  survived  skills/100x/assets/property-checker.mjs:265  compare: >= becomes >
+  survived  skills/100x/assets/property-checker.mjs:265  boolean: true becomes false
+  survived  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'PROGRESS_SECONDS'
+  survived  skills/100x/assets/property-checker.mjs:265  word: 'off-model' becomes 'object'
+  survived  skills/100x/assets/property-checker.mjs:265  number: 1 becomes 0
+  killed    skills/100x/assets/property-checker.mjs:266  condition: states.length >= MAX_STATES becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:266  condition: states.length >= MAX_STATES becomes false. exit 1
+  survived  skills/100x/assets/property-checker.mjs:266  compare: >= becomes >
+  killed    skills/100x/assets/property-checker.mjs:266  boolean: true becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:266  word: 'states' becomes 'MAX_STATES'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:266  word: 'states' becomes 'MAX_DEPTH'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:266  word: 'states' becomes 'MAX_PINS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:266  word: 'states' becomes 'MAX_OFF_MODEL'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:266  word: 'states' becomes 'PROGRESS_SECONDS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:266  word: 'states' becomes 'object'. exit 1
+  survived  skills/100x/assets/property-checker.mjs:266  number: 1 becomes 0
+  survived  skills/100x/assets/property-checker.mjs:271  compare: === becomes !==
+  survived  skills/100x/assets/property-checker.mjs:271  number: 0 becomes 1
+  survived  skills/100x/assets/property-checker.mjs:271  arithmetic: + becomes -
+  survived  skills/100x/assets/property-checker.mjs:271  number: 1 becomes 0
+  survived  skills/100x/assets/property-checker.mjs:274  condition: outside becomes true
+  survived  skills/100x/assets/property-checker.mjs:274  condition: outside becomes false
+  survived  skills/100x/assets/property-checker.mjs:274  number: 1 becomes 0
+  killed    skills/100x/assets/property-checker.mjs:275  compare: === becomes !==. exit 1
+  survived  skills/100x/assets/property-checker.mjs:284  logic: && becomes ||
+  killed    skills/100x/assets/property-checker.mjs:284  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:284  word: 'object' becomes 'MAX_STATES'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:284  word: 'object' becomes 'MAX_DEPTH'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:284  word: 'object' becomes 'MAX_PINS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:284  word: 'object' becomes 'MAX_OFF_MODEL'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:284  word: 'object' becomes 'PROGRESS_SECONDS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:284  word: 'object' becomes 'string'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:284  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  logic: || becomes &&. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  word: 'object' becomes 'MAX_STATES'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  word: 'object' becomes 'MAX_DEPTH'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  word: 'object' becomes 'MAX_PINS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  word: 'object' becomes 'MAX_OFF_MODEL'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  word: 'object' becomes 'PROGRESS_SECONDS'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  word: 'object' becomes 'string'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:286  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:287  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:289  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:290  arithmetic: + becomes -. exit 1
+  survived  skills/100x/assets/property-checker.mjs:291  condition: fielded becomes true
+  survived  skills/100x/assets/property-checker.mjs:291  condition: fielded becomes false
+  killed    skills/100x/assets/property-checker.mjs:291  arithmetic: + becomes -. exit 1
+  survived  skills/100x/assets/property-checker.mjs:292  condition: action.params becomes true
+  survived  skills/100x/assets/property-checker.mjs:292  condition: action.params becomes false
+  killed    skills/100x/assets/property-checker.mjs:292  arithmetic: + becomes -. exit 1
+  survived  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'PROGRESS_SECONDS'
+  survived  skills/100x/assets/property-checker.mjs:294  word: 'pure' becomes 'object'
+  survived  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'PROGRESS_SECONDS'
+  survived  skills/100x/assets/property-checker.mjs:295  word: 'deadlock' becomes 'object'
+  survived  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'PROGRESS_SECONDS'
+  survived  skills/100x/assets/property-checker.mjs:296  word: 'coverage' becomes 'object'
+  survived  skills/100x/assets/property-checker.mjs:298  boolean: false becomes true
+  survived  skills/100x/assets/property-checker.mjs:311  boolean: false becomes true
+  survived  skills/100x/assets/property-checker.mjs:311  boolean: false becomes true
+  survived  skills/100x/assets/property-checker.mjs:311  boolean: false becomes true
+  survived  skills/100x/assets/property-checker.mjs:312  condition: allowed becomes true
+  survived  skills/100x/assets/property-checker.mjs:312  condition: allowed becomes false
+  survived  skills/100x/assets/property-checker.mjs:312  boolean: true becomes false
+  survived  skills/100x/assets/property-checker.mjs:312  condition: live becomes true
+  survived  skills/100x/assets/property-checker.mjs:312  condition: live becomes false
+  survived  skills/100x/assets/property-checker.mjs:312  boolean: true becomes false
+  survived  skills/100x/assets/property-checker.mjs:313  condition: live becomes true
+  survived  skills/100x/assets/property-checker.mjs:313  condition: live becomes false
+  survived  skills/100x/assets/property-checker.mjs:313  boolean: true becomes false
+  survived  skills/100x/assets/property-checker.mjs:317  condition: !fielded becomes true
+  survived  skills/100x/assets/property-checker.mjs:317  condition: !fielded becomes false
+  survived  skills/100x/assets/property-checker.mjs:318  number: 0 becomes 1
+  survived  skills/100x/assets/property-checker.mjs:320  number: 1 becomes 0
+  survived  skills/100x/assets/property-checker.mjs:321  condition: book.list.length < MAX_PINS becomes true
+  survived  skills/100x/assets/property-checker.mjs:321  condition: book.list.length < MAX_PINS becomes false
+  survived  skills/100x/assets/property-checker.mjs:321  compare: < becomes <=
+  killed    skills/100x/assets/property-checker.mjs:324  number: 0 becomes 1. exit 1
+  killed    skills/100x/assets/property-checker.mjs:324  compare: < becomes <=. exit 1
+  killed    skills/100x/assets/property-checker.mjs:324  number: 1 becomes 0. timed out after 300 s
+  survived  skills/100x/assets/property-checker.mjs:326  condition: (i & 15) === 0 becomes true
+  survived  skills/100x/assets/property-checker.mjs:326  condition: (i & 15) === 0 becomes false
+  survived  skills/100x/assets/property-checker.mjs:326  number: 15 becomes 16
+  survived  skills/100x/assets/property-checker.mjs:326  compare: === becomes !==
+  survived  skills/100x/assets/property-checker.mjs:326  number: 0 becomes 1
+  survived  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  survived  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  survived  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  survived  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  survived  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  survived  skills/100x/assets/property-checker.mjs:326  arithmetic: + becomes -
+  killed    skills/100x/assets/property-checker.mjs:328  arithmetic: + becomes -. exit 1
+  survived  skills/100x/assets/property-checker.mjs:329  number: 1 becomes 0
+  survived  skills/100x/assets/property-checker.mjs:331  condition: bad becomes true
+  killed    skills/100x/assets/property-checker.mjs:331  condition: bad becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:331  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:333  condition: depths[i] >= MAX_DEPTH becomes true. exit 1
+  survived  skills/100x/assets/property-checker.mjs:333  condition: depths[i] >= MAX_DEPTH becomes false
+  survived  skills/100x/assets/property-checker.mjs:333  compare: >= becomes >
+  survived  skills/100x/assets/property-checker.mjs:333  boolean: true becomes false
+  survived  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'MAX_STATES'
+  survived  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'MAX_DEPTH'
+  survived  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'MAX_PINS'
+  survived  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'MAX_OFF_MODEL'
+  survived  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'PROGRESS_SECONDS'
+  survived  skills/100x/assets/property-checker.mjs:333  word: 'depth' becomes 'object'
+  killed    skills/100x/assets/property-checker.mjs:334  number: 0 becomes 1. exit 1
+  killed    skills/100x/assets/property-checker.mjs:336  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:338  condition: action.params becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:338  condition: action.params becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:340  condition: !Array.isArray(list) becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:340  condition: !Array.isArray(list) becomes false. exit 1
+  survived  skills/100x/assets/property-checker.mjs:353  condition: action.params && !off[i] becomes true
+  survived  skills/100x/assets/property-checker.mjs:353  condition: action.params && !off[i] becomes false
+  survived  skills/100x/assets/property-checker.mjs:353  operand: delete action.params &&
+  survived  skills/100x/assets/property-checker.mjs:353  operand: delete && !off[i]
+  survived  skills/100x/assets/property-checker.mjs:353  logic: && becomes ||
+  killed    skills/100x/assets/property-checker.mjs:354  condition: allowed becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:354  condition: allowed becomes false. exit 1
+  survived  skills/100x/assets/property-checker.mjs:355  number: 1 becomes 0
+  survived  skills/100x/assets/property-checker.mjs:360  arithmetic: + becomes -
+  survived  skills/100x/assets/property-checker.mjs:360  arithmetic: + becomes -
+  survived  skills/100x/assets/property-checker.mjs:360  arithmetic: + becomes -
+  survived  skills/100x/assets/property-checker.mjs:360  arithmetic: + becomes -
+  killed    skills/100x/assets/property-checker.mjs:364  condition: !isState(next) becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:364  condition: !isState(next) becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:365  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:365  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:365  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:365  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:365  arithmetic: + becomes -. exit 1

@@ -1,0 +1,49 @@
+name: fuzz
+
+# Runs the fuzz targets in fuzz/ with ClusterFuzzLite (https://google.github.io/clusterfuzzlite/), which drives them with Jazzer.js.
+# Each target feeds one parser that reads text this repository did not write (a SKILL.md, a reviewer's findings, a skills.sh answer, a deadline
+# typed by the owner) with whatever bytes the fuzzer makes, and fails on a throw or on an answer that breaks what the tool relies on.
+# A pull request gets a short run on the code it changes, and the week gets a longer one. This is not one of the jobs ci-green waits for:
+# the build image comes from gcr.io and moves, so a red run says look at it, and it does not stop a merge.
+on:
+  pull_request:
+    paths:
+      - 'lib/**'
+      - 'scripts/**'
+      - 'fuzz/**'
+      - '.clusterfuzzlite/**'
+      - '.github/workflows/fuzz.yml'
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: fuzz-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      # JavaScript has no native sanitizer, and the two ClusterFuzzLite steps disagree about what to call that. The build image refuses every
+      # sanitizer for JavaScript except coverage, so the build says coverage. A run step that says coverage only writes a coverage report and
+      # fuzzes nothing (the first run of this workflow passed in seconds for that reason), so the run step says address. The built targets are
+      # the same either way: build.sh does not look at the sanitizer.
+      - id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: javascript
+          sanitizer: coverage
+      - uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          language: javascript
+          sanitizer: address
+          mode: ${{ github.event_name == 'pull_request' && 'code-change' || 'batch' }}
+          fuzz-seconds: ${{ github.event_name == 'pull_request' && 120 || 600 }}

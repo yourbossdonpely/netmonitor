@@ -1,0 +1,51 @@
+$ X100_FAST=1 node --test --test-name-pattern="issue 26 the literal way|the search counts a state once|a step the model forbids and the code accepts opens states" test/property-checker-strength.test.mjs
+mutate checker-endless
+files skills/100x/assets/property-checker.mjs (lines 213 to 232)
+planted 30 of 35 possible edits (sampled, seed 1, at most 30).
+killed    28. The check failed on a planted defect.
+survived  2. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     28 of 30 caught of the defects that ran, 93.3%.
+
+survivors. Each is a defect the check did not notice.
+  skills/100x/assets/property-checker.mjs:220  number: 1 becomes 0
+  skills/100x/assets/property-checker.mjs:221  number: 1 becomes 0
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    skills/100x/assets/property-checker.mjs:216  condition: known !== undefined becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:216  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:219  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:219  word: 'string' becomes 'off-model'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:219  word: 'string' becomes 'states'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:219  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:219  logic: || becomes &&. exit 1
+  killed    skills/100x/assets/property-checker.mjs:219  compare: !== becomes ===. exit 1
+  killed    skills/100x/assets/property-checker.mjs:219  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:220  condition: outside && offCount >= MAX_OFF_MODEL becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:220  condition: outside && offCount >= MAX_OFF_MODEL becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:220  operand: delete outside &&. exit 1
+  killed    skills/100x/assets/property-checker.mjs:220  operand: delete && offCount >= MAX_OFF_MODEL. exit 1
+  killed    skills/100x/assets/property-checker.mjs:220  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:220  compare: >= becomes >. exit 1
+  killed    skills/100x/assets/property-checker.mjs:220  boolean: true becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:220  word: 'off-model' becomes 'states'. exit 1
+  survived  skills/100x/assets/property-checker.mjs:220  number: 1 becomes 0
+  killed    skills/100x/assets/property-checker.mjs:221  condition: states.length >= MAX_STATES becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:221  compare: >= becomes >. exit 1
+  killed    skills/100x/assets/property-checker.mjs:221  boolean: true becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:221  word: 'states' becomes 'string'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:221  word: 'states' becomes 'off-model'. exit 1
+  survived  skills/100x/assets/property-checker.mjs:221  number: 1 becomes 0
+  killed    skills/100x/assets/property-checker.mjs:226  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:226  number: 0 becomes 1. exit 1
+  killed    skills/100x/assets/property-checker.mjs:226  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:229  condition: outside becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:229  number: 1 becomes 0. exit 1
+  killed    skills/100x/assets/property-checker.mjs:230  compare: === becomes !==. exit 1

@@ -1,0 +1,255 @@
+$ node verify/closing-line.check.mjs words
+mutate closing-words
+files lib/closing-line.mjs (lines 17 to 66)
+planted 175 edits, every one this command can make here.
+killed    114. The check failed on a planted defect.
+survived  61. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     114 of 175 caught of the defects that ran, 65.1%.
+
+survivors. Each is a defect the check did not notice.
+  lib/closing-line.mjs:50  compare: === becomes !==
+  lib/closing-line.mjs:50  word: 'reviewed' becomes '100x-solo'
+  lib/closing-line.mjs:50  word: 'reviewed' becomes '100x-mockup'
+  lib/closing-line.mjs:50  word: 'reviewed' becomes '100x-overnight'
+  lib/closing-line.mjs:50  word: 'reviewed' becomes '100x-grind'
+  lib/closing-line.mjs:50  word: 'reviewed' becomes 'solo'
+  lib/closing-line.mjs:50  word: 'reviewed' becomes 'mockup'
+  lib/closing-line.mjs:50  logic: && becomes ||
+  lib/closing-line.mjs:50  logic: || becomes &&
+  lib/closing-line.mjs:50  compare: === becomes !==
+  lib/closing-line.mjs:50  word: 'solo' becomes '100x-solo'
+  lib/closing-line.mjs:50  word: 'solo' becomes '100x-mockup'
+  lib/closing-line.mjs:50  word: 'solo' becomes '100x-overnight'
+  lib/closing-line.mjs:50  word: 'solo' becomes '100x-grind'
+  lib/closing-line.mjs:50  word: 'solo' becomes 'mockup'
+  lib/closing-line.mjs:50  word: 'solo' becomes '100x'
+  lib/closing-line.mjs:52  logic: && becomes ||
+  lib/closing-line.mjs:52  compare: === becomes !==
+  lib/closing-line.mjs:52  word: 'bad' becomes '100x-solo'
+  lib/closing-line.mjs:52  word: 'bad' becomes '100x-mockup'
+  lib/closing-line.mjs:52  word: 'bad' becomes '100x-overnight'
+  lib/closing-line.mjs:52  word: 'bad' becomes '100x-grind'
+  lib/closing-line.mjs:52  word: 'bad' becomes 'solo'
+  lib/closing-line.mjs:52  word: 'bad' becomes 'mockup'
+  lib/closing-line.mjs:53  condition: entry.verdict === 'dud' becomes true
+  lib/closing-line.mjs:53  condition: entry.verdict === 'dud' becomes false
+  lib/closing-line.mjs:53  compare: === becomes !==
+  lib/closing-line.mjs:53  word: 'dud' becomes '100x-solo'
+  lib/closing-line.mjs:53  word: 'dud' becomes '100x-mockup'
+  lib/closing-line.mjs:53  word: 'dud' becomes '100x-overnight'
+  lib/closing-line.mjs:53  word: 'dud' becomes '100x-grind'
+  lib/closing-line.mjs:53  word: 'dud' becomes 'solo'
+  lib/closing-line.mjs:53  word: 'dud' becomes 'mockup'
+  lib/closing-line.mjs:54  condition: kind becomes false
+  lib/closing-line.mjs:55  condition: entry.mode === 'mockup' becomes true
+  lib/closing-line.mjs:55  condition: entry.mode === 'mockup' becomes false
+  lib/closing-line.mjs:55  compare: === becomes !==
+  lib/closing-line.mjs:55  word: 'mockup' becomes '100x-solo'
+  lib/closing-line.mjs:55  word: 'mockup' becomes '100x-mockup'
+  lib/closing-line.mjs:55  word: 'mockup' becomes '100x-overnight'
+  lib/closing-line.mjs:55  word: 'mockup' becomes '100x-grind'
+  lib/closing-line.mjs:55  word: 'mockup' becomes 'solo'
+  lib/closing-line.mjs:55  word: 'mockup' becomes '100x'
+  lib/closing-line.mjs:56  condition: entry.verdict === 'fine' becomes true
+  lib/closing-line.mjs:56  condition: entry.verdict === 'fine' becomes false
+  lib/closing-line.mjs:56  compare: === becomes !==
+  lib/closing-line.mjs:56  word: 'fine' becomes '100x-solo'
+  lib/closing-line.mjs:56  word: 'fine' becomes '100x-mockup'
+  lib/closing-line.mjs:56  word: 'fine' becomes '100x-overnight'
+  lib/closing-line.mjs:56  word: 'fine' becomes '100x-grind'
+  lib/closing-line.mjs:56  word: 'fine' becomes 'solo'
+  lib/closing-line.mjs:56  word: 'fine' becomes 'mockup'
+  lib/closing-line.mjs:57  condition: entry.verdict !== 'ship' becomes true
+  lib/closing-line.mjs:57  condition: entry.verdict !== 'ship' becomes false
+  lib/closing-line.mjs:57  compare: !== becomes ===
+  lib/closing-line.mjs:57  word: 'ship' becomes '100x-solo'
+  lib/closing-line.mjs:57  word: 'ship' becomes '100x-mockup'
+  lib/closing-line.mjs:57  word: 'ship' becomes '100x-overnight'
+  lib/closing-line.mjs:57  word: 'ship' becomes '100x-grind'
+  lib/closing-line.mjs:57  word: 'ship' becomes 'solo'
+  lib/closing-line.mjs:57  word: 'ship' becomes 'mockup'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/closing-line.mjs:17  word: '100x-solo' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-solo' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-solo' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-solo' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-solo' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-solo' becomes '100x'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-mockup' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-mockup' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-mockup' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-mockup' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-mockup' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-mockup' becomes '100x'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-overnight' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-overnight' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-overnight' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-overnight' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-overnight' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-overnight' becomes '100x'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-grind' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-grind' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-grind' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-grind' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-grind' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:17  word: '100x-grind' becomes '100x'. exit 1
+  killed    lib/closing-line.mjs:21  condition: entry?.mode === 'solo' || entry?.mode === 'mockup' becomes true. exit 1
+  killed    lib/closing-line.mjs:21  condition: entry?.mode === 'solo' || entry?.mode === 'mockup' becomes false. exit 1
+  killed    lib/closing-line.mjs:21  operand: delete entry?.mode === 'solo' ||. exit 1
+  killed    lib/closing-line.mjs:21  operand: delete || entry?.mode === 'mockup'. exit 1
+  killed    lib/closing-line.mjs:21  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:21  word: 'solo' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:21  word: 'solo' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:21  word: 'solo' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:21  word: 'solo' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:21  word: 'solo' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:21  word: 'solo' becomes '100x'. exit 1
+  killed    lib/closing-line.mjs:21  logic: || becomes &&. exit 1
+  killed    lib/closing-line.mjs:21  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:21  word: 'mockup' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:21  word: 'mockup' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:21  word: 'mockup' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:21  word: 'mockup' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:21  word: 'mockup' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:21  word: 'mockup' becomes '100x'. exit 1
+  killed    lib/closing-line.mjs:22  condition: overnight becomes true. exit 1
+  killed    lib/closing-line.mjs:22  condition: overnight becomes false. exit 1
+  killed    lib/closing-line.mjs:23  word: '100x' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:23  word: '100x' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:23  word: '100x' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:23  word: '100x' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:23  word: '100x' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:23  word: '100x' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:27  condition: entry?.mode === 'solo' becomes true. exit 1
+  killed    lib/closing-line.mjs:27  condition: entry?.mode === 'solo' becomes false. exit 1
+  killed    lib/closing-line.mjs:27  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:27  word: 'solo' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:27  word: 'solo' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:27  word: 'solo' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:27  word: 'solo' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:27  word: 'solo' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:27  word: 'solo' becomes '100x'. exit 1
+  killed    lib/closing-line.mjs:28  condition: entry?.mode === 'mockup' becomes true. exit 1
+  killed    lib/closing-line.mjs:28  condition: entry?.mode === 'mockup' becomes false. exit 1
+  killed    lib/closing-line.mjs:28  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:28  word: 'mockup' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:28  word: 'mockup' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:28  word: 'mockup' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:28  word: 'mockup' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:28  word: 'mockup' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:28  word: 'mockup' becomes '100x'. exit 1
+  killed    lib/closing-line.mjs:29  arithmetic: + becomes -. exit 1
+  killed    lib/closing-line.mjs:29  number: 0 becomes 1. exit 1
+  killed    lib/closing-line.mjs:36  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:36  word: 'reviewed' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:36  word: 'reviewed' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:36  word: 'reviewed' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:36  word: 'reviewed' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:36  word: 'reviewed' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:36  word: 'reviewed' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:36  logic: && becomes ||. exit 1
+  killed    lib/closing-line.mjs:36  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:36  word: 'string' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:36  word: 'string' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:36  word: 'string' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:36  word: 'string' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:36  word: 'string' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:36  word: 'string' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:37  condition: entry?.mode === 'solo' becomes true. exit 1
+  killed    lib/closing-line.mjs:37  condition: entry?.mode === 'solo' becomes false. exit 1
+  killed    lib/closing-line.mjs:37  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:37  word: 'solo' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:37  word: 'solo' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:37  word: 'solo' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:37  word: 'solo' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:37  word: 'solo' becomes 'mockup'. exit 1
+  killed    lib/closing-line.mjs:37  word: 'solo' becomes '100x'. exit 1
+  killed    lib/closing-line.mjs:38  condition: entry?.mode === 'mockup' becomes true. exit 1
+  killed    lib/closing-line.mjs:38  condition: entry?.mode === 'mockup' becomes false. exit 1
+  killed    lib/closing-line.mjs:38  compare: === becomes !==. exit 1
+  killed    lib/closing-line.mjs:38  word: 'mockup' becomes '100x-solo'. exit 1
+  killed    lib/closing-line.mjs:38  word: 'mockup' becomes '100x-mockup'. exit 1
+  killed    lib/closing-line.mjs:38  word: 'mockup' becomes '100x-overnight'. exit 1
+  killed    lib/closing-line.mjs:38  word: 'mockup' becomes '100x-grind'. exit 1
+  killed    lib/closing-line.mjs:38  word: 'mockup' becomes 'solo'. exit 1
+  killed    lib/closing-line.mjs:38  word: 'mockup' becomes '100x'. exit 1
+  killed    lib/closing-line.mjs:39  condition: judge becomes true. exit 1
+  killed    lib/closing-line.mjs:39  condition: judge becomes false. exit 1
+  killed    lib/closing-line.mjs:40  condition: helpers.length becomes true. exit 1
+  killed    lib/closing-line.mjs:40  condition: helpers.length becomes false. exit 1
+  killed    lib/closing-line.mjs:41  logic: || becomes &&. exit 1
+  survived  lib/closing-line.mjs:50  compare: === becomes !==
+  survived  lib/closing-line.mjs:50  word: 'reviewed' becomes '100x-solo'
+  survived  lib/closing-line.mjs:50  word: 'reviewed' becomes '100x-mockup'
+  survived  lib/closing-line.mjs:50  word: 'reviewed' becomes '100x-overnight'
+  survived  lib/closing-line.mjs:50  word: 'reviewed' becomes '100x-grind'
+  survived  lib/closing-line.mjs:50  word: 'reviewed' becomes 'solo'
+  survived  lib/closing-line.mjs:50  word: 'reviewed' becomes 'mockup'
+  survived  lib/closing-line.mjs:50  logic: && becomes ||
+  survived  lib/closing-line.mjs:50  logic: || becomes &&
+  survived  lib/closing-line.mjs:50  compare: === becomes !==
+  survived  lib/closing-line.mjs:50  word: 'solo' becomes '100x-solo'
+  survived  lib/closing-line.mjs:50  word: 'solo' becomes '100x-mockup'
+  survived  lib/closing-line.mjs:50  word: 'solo' becomes '100x-overnight'
+  survived  lib/closing-line.mjs:50  word: 'solo' becomes '100x-grind'
+  survived  lib/closing-line.mjs:50  word: 'solo' becomes 'mockup'
+  survived  lib/closing-line.mjs:50  word: 'solo' becomes '100x'
+  survived  lib/closing-line.mjs:52  logic: && becomes ||
+  survived  lib/closing-line.mjs:52  compare: === becomes !==
+  survived  lib/closing-line.mjs:52  word: 'bad' becomes '100x-solo'
+  survived  lib/closing-line.mjs:52  word: 'bad' becomes '100x-mockup'
+  survived  lib/closing-line.mjs:52  word: 'bad' becomes '100x-overnight'
+  survived  lib/closing-line.mjs:52  word: 'bad' becomes '100x-grind'
+  survived  lib/closing-line.mjs:52  word: 'bad' becomes 'solo'
+  survived  lib/closing-line.mjs:52  word: 'bad' becomes 'mockup'
+  survived  lib/closing-line.mjs:53  condition: entry.verdict === 'dud' becomes true
+  survived  lib/closing-line.mjs:53  condition: entry.verdict === 'dud' becomes false
+  survived  lib/closing-line.mjs:53  compare: === becomes !==
+  survived  lib/closing-line.mjs:53  word: 'dud' becomes '100x-solo'
+  survived  lib/closing-line.mjs:53  word: 'dud' becomes '100x-mockup'
+  survived  lib/closing-line.mjs:53  word: 'dud' becomes '100x-overnight'
+  survived  lib/closing-line.mjs:53  word: 'dud' becomes '100x-grind'
+  survived  lib/closing-line.mjs:53  word: 'dud' becomes 'solo'
+  survived  lib/closing-line.mjs:53  word: 'dud' becomes 'mockup'
+  killed    lib/closing-line.mjs:54  condition: kind becomes true. exit 1
+  survived  lib/closing-line.mjs:54  condition: kind becomes false
+  survived  lib/closing-line.mjs:55  condition: entry.mode === 'mockup' becomes true
+  survived  lib/closing-line.mjs:55  condition: entry.mode === 'mockup' becomes false
+  survived  lib/closing-line.mjs:55  compare: === becomes !==
+  survived  lib/closing-line.mjs:55  word: 'mockup' becomes '100x-solo'
+  survived  lib/closing-line.mjs:55  word: 'mockup' becomes '100x-mockup'
+  survived  lib/closing-line.mjs:55  word: 'mockup' becomes '100x-overnight'
+  survived  lib/closing-line.mjs:55  word: 'mockup' becomes '100x-grind'
+  survived  lib/closing-line.mjs:55  word: 'mockup' becomes 'solo'
+  survived  lib/closing-line.mjs:55  word: 'mockup' becomes '100x'
+  survived  lib/closing-line.mjs:56  condition: entry.verdict === 'fine' becomes true
+  survived  lib/closing-line.mjs:56  condition: entry.verdict === 'fine' becomes false
+  survived  lib/closing-line.mjs:56  compare: === becomes !==
+  survived  lib/closing-line.mjs:56  word: 'fine' becomes '100x-solo'
+  survived  lib/closing-line.mjs:56  word: 'fine' becomes '100x-mockup'
+  survived  lib/closing-line.mjs:56  word: 'fine' becomes '100x-overnight'
+  survived  lib/closing-line.mjs:56  word: 'fine' becomes '100x-grind'
+  survived  lib/closing-line.mjs:56  word: 'fine' becomes 'solo'
+  survived  lib/closing-line.mjs:56  word: 'fine' becomes 'mockup'
+  survived  lib/closing-line.mjs:57  condition: entry.verdict !== 'ship' becomes true
+  survived  lib/closing-line.mjs:57  condition: entry.verdict !== 'ship' becomes false
+  survived  lib/closing-line.mjs:57  compare: !== becomes ===
+  survived  lib/closing-line.mjs:57  word: 'ship' becomes '100x-solo'
+  survived  lib/closing-line.mjs:57  word: 'ship' becomes '100x-mockup'
+  survived  lib/closing-line.mjs:57  word: 'ship' becomes '100x-overnight'
+  survived  lib/closing-line.mjs:57  word: 'ship' becomes '100x-grind'
+  survived  lib/closing-line.mjs:57  word: 'ship' becomes 'solo'
+  survived  lib/closing-line.mjs:57  word: 'ship' becomes 'mockup'
+  killed    lib/closing-line.mjs:62  boolean: false becomes true. exit 1
+  killed    lib/closing-line.mjs:62  boolean: false becomes true. exit 1
+  killed    lib/closing-line.mjs:63  logic: || becomes &&. exit 1
+  killed    lib/closing-line.mjs:63  number: 100 becomes 101. exit 1

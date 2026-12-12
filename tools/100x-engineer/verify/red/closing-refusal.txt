@@ -1,0 +1,36 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="run set lineup keeps the text" test/closing-line.test.mjs
+# defect: lib/lineup.mjs:4 number: 100 becomes 101
+# exit: 1
+# digest: 4aa0ffb0828daf2e
+FAIL  closing-refusal. a planted defect made the check fail at lib/lineup.mjs:4: number: 100 becomes 101 (exit 1)
+✖ run set lineup keeps the text as typed and turns away what would break the line (6015.989875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7290.986084
+
+✖ failing tests:
+
+test at test/closing-line.test.mjs:68:1
+✖ run set lineup keeps the text as typed and turns away what would break the line (6015.989875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /101 characters, and 100 is the most/. Input:
+  
+  '100x: lineup is 102 characters, and 101 is the most. It is who worked and the rough split, in your own words and only as far as you know it, for example "<model> builds, <model> judges" with the real names.\n'
+  
+      at TestContext.<anonymous> (file://<project>/test/closing-line.test.mjs:80:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '100x: lineup is 102 characters, and 101 is the most. It is who worked and the rough split, in your own words and only as far as you know it, for example "<model> builds, <model> judges" with the real names.\n',
+    expected: /101 characters, and 100 is the most/,
+    operator: 'match',
+    diff: 'simple'
+  }

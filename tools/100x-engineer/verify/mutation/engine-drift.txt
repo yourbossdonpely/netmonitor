@@ -1,0 +1,60 @@
+$ X100_FAST=1 node --test test/engine-drift.test.mjs
+mutate engine-drift
+files lib/engine-drift.mjs
+planted 40 of 81 possible edits (sampled, seed 1, at most 40).
+killed    39. The check failed on a planted defect.
+survived  1. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     39 of 40 caught of the defects that ran, 97.5%.
+
+survivors. Each is a defect the check did not notice.
+  lib/engine-drift.mjs:48  condition: shipped === null becomes false
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/engine-drift.mjs:20  number: 2 becomes 3. exit 1
+  killed    lib/engine-drift.mjs:20  number: 1024 becomes 1025. exit 1
+  killed    lib/engine-drift.mjs:20  number: 1024 becomes 1025. exit 1
+  killed    lib/engine-drift.mjs:23  word: 'skills' becomes 'assets'. exit 1
+  killed    lib/engine-drift.mjs:23  word: 'skills' becomes '-'. exit 1
+  killed    lib/engine-drift.mjs:23  word: '100x' becomes 'assets'. exit 1
+  killed    lib/engine-drift.mjs:23  word: '100x' becomes 'utf8'. exit 1
+  killed    lib/engine-drift.mjs:23  word: '100x' becomes 'waived'. exit 1
+  killed    lib/engine-drift.mjs:23  word: 'assets' becomes '-'. exit 1
+  killed    lib/engine-drift.mjs:23  word: 'assets' becomes 'utf8'. exit 1
+  killed    lib/engine-drift.mjs:23  word: 'assets' becomes 'waived'. exit 1
+  killed    lib/engine-drift.mjs:28  condition: !mark becomes false. exit 1
+  killed    lib/engine-drift.mjs:30  number: 1 becomes 0. exit 1
+  killed    lib/engine-drift.mjs:38  condition: !SCRIPT.test(name) || name.startsWith('-') || /[$*?<>|;&]/.test(name) || path.isAbsolute(name)... becomes true. exit 1
+  killed    lib/engine-drift.mjs:38  condition: !SCRIPT.test(name) || name.startsWith('-') || /[$*?<>|;&]/.test(name) || path.isAbsolute(name)... becomes false. exit 1
+  killed    lib/engine-drift.mjs:38  operand: delete || /[$*?<>|;&]/.test(name). exit 1
+  killed    lib/engine-drift.mjs:38  operand: delete || path.isAbsolute(name). exit 1
+  killed    lib/engine-drift.mjs:38  word: '-' becomes 'waived'. exit 1
+  killed    lib/engine-drift.mjs:38  logic: || becomes &&. exit 1
+  killed    lib/engine-drift.mjs:38  logic: || becomes &&. exit 1
+  killed    lib/engine-drift.mjs:39  condition: fs.existsSync(path.join(root, name)) becomes false. exit 1
+  killed    lib/engine-drift.mjs:47  word: 'utf8' becomes 'skills'. exit 1
+  killed    lib/engine-drift.mjs:47  word: 'utf8' becomes '-'. exit 1
+  killed    lib/engine-drift.mjs:48  condition: shipped === null becomes true. exit 1
+  survived  lib/engine-drift.mjs:48  condition: shipped === null becomes false
+  killed    lib/engine-drift.mjs:51  condition: row.kind === 'waived' becomes true. exit 1
+  killed    lib/engine-drift.mjs:51  condition: row.kind === 'waived' becomes false. exit 1
+  killed    lib/engine-drift.mjs:51  word: 'waived' becomes '100x'. exit 1
+  killed    lib/engine-drift.mjs:51  word: 'waived' becomes '-'. exit 1
+  killed    lib/engine-drift.mjs:51  word: 'waived' becomes 'utf8'. exit 1
+  killed    lib/engine-drift.mjs:56  condition: !SCRIPT.test(file) becomes false. exit 1
+  killed    lib/engine-drift.mjs:57  condition: !seen.has(file) becomes true. exit 1
+  killed    lib/engine-drift.mjs:59  condition: fs.statSync(path.join(root, file)).size <= BIGGEST becomes true. exit 1
+  killed    lib/engine-drift.mjs:59  condition: fs.statSync(path.join(root, file)).size <= BIGGEST becomes false. exit 1
+  killed    lib/engine-drift.mjs:59  word: 'utf8' becomes '100x'. exit 1
+  killed    lib/engine-drift.mjs:59  word: 'utf8' becomes 'waived'. exit 1
+  killed    lib/engine-drift.mjs:65  compare: < becomes <=. exit 1
+  killed    lib/engine-drift.mjs:72  number: 6 becomes 7. exit 1
+  killed    lib/engine-drift.mjs:76  compare: > becomes >=. exit 1
+  killed    lib/engine-drift.mjs:76  number: 6 becomes 7. exit 1

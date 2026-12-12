@@ -1,0 +1,29 @@
+$ X100_FAST=1 node --test --test-name-pattern="--all takes no property" test/mutate-all.test.mjs
+mutate mutate-all-refusals
+files lib/mutate-all.mjs (lines 128 to 131)
+planted 14 edits, every one this command can make here.
+killed    14. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     14 of 14 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/mutate-all.mjs:129  condition: rest.length || values.file?.length || values.lines !== undefined || values.edits || values.keep becomes true. exit 1
+  killed    lib/mutate-all.mjs:129  condition: rest.length || values.file?.length || values.lines !== undefined || values.edits || values.keep becomes false. exit 1
+  killed    lib/mutate-all.mjs:129  operand: delete rest.length ||. exit 1
+  killed    lib/mutate-all.mjs:129  operand: delete || values.file?.length. exit 1
+  killed    lib/mutate-all.mjs:129  operand: delete || values.lines !== undefined. exit 1
+  killed    lib/mutate-all.mjs:129  operand: delete || values.edits. exit 1
+  killed    lib/mutate-all.mjs:129  operand: delete || values.keep. exit 1
+  killed    lib/mutate-all.mjs:129  logic: || becomes &&. exit 1
+  killed    lib/mutate-all.mjs:129  logic: || becomes &&. exit 1
+  killed    lib/mutate-all.mjs:129  compare: !== becomes ===. exit 1
+  killed    lib/mutate-all.mjs:129  logic: || becomes &&. exit 1
+  killed    lib/mutate-all.mjs:129  logic: || becomes &&. exit 1
+  killed    lib/mutate-all.mjs:129  throw: delete throw new CliError('--all measures every property as the ledger covers it, so it takes no.... exit 1
+  killed    lib/mutate-all.mjs:129  throw: throw new CliError('--all measures every property as the ledger covers it, so it takes no... becomes return root;. exit 1

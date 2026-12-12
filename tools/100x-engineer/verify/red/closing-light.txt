@@ -1,0 +1,12 @@
+# made by 100x verify mutate
+# command: node verify/closing-line.check.mjs light
+# defect: lib/closing-line.mjs:50 compare: === becomes !==
+# exit: 1
+# digest: d6dc01a00d8567ef
+FAIL  closing-light. a planted defect made the check fail at lib/closing-line.mjs:50: compare: === becomes !== (exit 1)
+FAIL  light. none ship judge ready, same model checks pass screen whole name short lineup undefined helpers none {}: "self-judged" is missing in "green light"
+FAIL  light. none ship judge ready, same model checks pass screen whole name short lineup "80% Sonnet-med, 20% Son helpers none {}: "self-judged" is missing in "green light"
+FAIL  light. none ship judge ready, same model checks pass screen whole name short lineup "Sonnet builds.  Muse ju helpers none {}: "self-judged" is missing in "green light"
+FAIL  light. none ship judge ready, same model checks pass screen whole name short lineup "a\n\tb" helpers none {}: "self-judged" is missing in "green light"
+FAIL  light. none ship judge ready, same model checks pass screen whole name short lineup "xxxxxxxxxxxxxxxxxxxxxxx helpers none {}: "self-judged" is missing in "green light"
+FAIL  light. 195 more cases

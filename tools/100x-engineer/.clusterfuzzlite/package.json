@@ -1,0 +1,12 @@
+{
+  "name": "100x-engineer-skill-fuzz-build",
+  "private": true,
+  "description": "Installed only by .clusterfuzzlite/build.sh, to run the targets in fuzz/. Not part of the release file.",
+  "license": "MIT",
+  "devDependencies": {
+    "@jazzer.js/core": "4.0.0"
+  },
+  "overrides": {
+    "tar": "8.0.5"
+  }
+}

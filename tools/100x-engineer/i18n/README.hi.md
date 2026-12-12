@@ -1,0 +1,466 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/img/brand/mask-dark.png">
+  <img src="../docs/img/brand/mask.png" alt="गाय फ़ॉक्स का मुखौटा" width="220">
+</picture>
+
+# 100x ENGINEER SKILL
+
+<p align="center">
+  <a href="https://upstar.dev/t/agent-skills/week/2026-11-23"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/DeadInternetStudios/100x-engineer-skill/award/agent-skills-dark.svg"><img alt="Upstar: #1 Riser Of The Week in Agent skills, November 23 to 29, 2026" src="https://upstar.dev/badge/DeadInternetStudios/100x-engineer-skill/award/agent-skills.svg" width="250" height="55"></picture></a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://gitnova.dev/badge/award/DeadInternetStudios/100x-engineer-skill.svg?award=seismic-peak&theme=dark&lang=en">
+    <source media="(prefers-color-scheme: light)" srcset="https://gitnova.dev/badge/award/DeadInternetStudios/100x-engineer-skill.svg?award=seismic-peak&theme=light&lang=en">
+    <img alt="GitNova: Seismic Peak, Mag 8.3" src="https://gitnova.dev/badge/award/DeadInternetStudios/100x-engineer-skill.svg?award=seismic-peak&theme=dark&lang=en" width="384">
+  </picture>
+</p>
+
+### एजेंटिक कोडिंग में अब "लगभग चलता है" नहीं
+
+[![ci](https://github.com/DeadInternetStudios/100x-engineer-skill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DeadInternetStudios/100x-engineer-skill/actions/workflows/ci.yml)
+[![release: 0.1.8](../docs/img/badges/release.svg)](https://github.com/DeadInternetStudios/100x-engineer-skill/releases)
+[![node: ≥ 22](../docs/img/badges/node.svg)](https://nodejs.org/)
+[![license: MIT](../docs/img/badges/license.svg)](../LICENSE)
+![status: beta](../docs/img/badges/status.svg)
+[![Stars](https://img.shields.io/github/stars/DeadInternetStudios/100x-engineer-skill?style=social)](https://github.com/DeadInternetStudios/100x-engineer-skill/stargazers)
+
+[![OpenSSF Best Practices](https://img.shields.io/badge/OpenSSF_Best_Practices-Passing_%C2%B7_Baseline_1-brightgreen)](https://www.bestpractices.dev/projects/17870)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DeadInternetStudios/100x-engineer-skill/badge)](https://scorecard.dev/viewer/?uri=github.com/DeadInternetStudios/100x-engineer-skill)
+[![SonarCloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=DeadInternetStudios_100x-engineer-skill&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DeadInternetStudios_100x-engineer-skill)
+[![CodeRabbit reviews](https://img.shields.io/coderabbit/prs/github/DeadInternetStudios/100x-engineer-skill?labelColor=171717&color=FF570A&label=CodeRabbit+reviews)](https://coderabbit.ai)
+[![Gen Agent Trust Hub](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FDeadInternetStudios%2F100x-engineer-skill%2Fbadges%2Fath.json)](https://www.skills.sh/deadinternetstudios/100x-engineer-skill/100x/security/agent-trust-hub)
+[![Socket Security](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FDeadInternetStudios%2F100x-engineer-skill%2Fbadges%2Fsocket.json)](https://www.skills.sh/deadinternetstudios/100x-engineer-skill/100x/security/socket)
+
+*100x, Cursor के एक पूर्व इंजीनियर की एक स्किल है जो प्रॉम्प्ट को औपचारिक रूप से सत्यापित, प्रोडक्शन-रेडी कोड में बदल देती है।*
+
+<p align="center">
+  <a href="../README.md#sponsors-wanted"><img src="../docs/img/banners/hi/sponsors.png" width="760" alt="प्रायोजकों की तलाश। मेरी सभी skills पर आपकी कंपनी का बैनर।"></a>
+</p>
+
+<sub><a href="../README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.zh.md">中文</a> · <a href="README.pt.md">Português</a> · <a href="README.ru.md">Русский</a> · <a href="README.ja.md">日本語</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.ar.md">العربية</a> · <b>हिन्दी</b> · <a href="README.ko.md">한국어</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.bn.md">বাংলা</a> · <a href="README.it.md">Italiano</a> · <a href="README.pl.md">Polski</a> · <a href="README.th.md">ไทย</a> · <a href="README.uk.md">Українська</a> · <a href="README.nl.md">Nederlands</a></sub>
+
+</div>
+
+आपका एजेंट कहता है कि काम हो गया। आप खोलकर देखते हैं, तो वह *कुछ-कुछ* चलता है। देखने में हमेशा ठीक लगता है, पर शिप करने लायक कभी पूरा नहीं होता।
+
+**100x आपके कोडिंग एजेंट से डेवलपमेंट का आख़िरी 10% पूरा करवाता है।**
+
+**यह काम को छोटे ब्लॉकों में बाँटती है, हर ब्लॉक को औपचारिक रूप से सत्यापित करती है, और फिर जाँचती है कि ब्लॉक साथ मिलकर काम करते हैं।**
+
+यह Claude Code, Cursor और Codex के लिए एक ओपन-सोर्स स्किल है। इसे एक काम दें, जैसे आपके ऐप में कोई फ़ीचर जोड़ना या शुरू से एक छोटा ऐप बनाना। यह काम की योजना बनाता है, उसे बनाता है, निखारता है और सबसे ज़रूरी हिस्से को टेस्ट करता है। एक दूसरा AI मॉडल उसकी समीक्षा करता है। आपको एक रिपोर्ट मिलती है, जिसमें स्क्रीनशॉट, टेस्ट के नतीजे और जो कुछ अभी बाकी है, सब होता है।
+
+<p align="center">
+  <a href="#इंस्टॉल"><img src="../docs/img/banners/hi/install.png" width="760" alt="इंस्टॉल: /100x-setup · Codex: $100x-setup · Pi: /skill:100x-setup। Claude Code, Cursor, Codex, Grok या Pi, Node 22 या नया।"></a>
+</p>
+
+<!-- Benchmark headline goes here: one line and one picture, the same agent with and without 100x, with a link to the method. -->
+
+## औपचारिक सत्यापन, एक बार में एक छोटा ब्लॉक
+
+कोई भी पूरे ऐप को एक बार में औपचारिक रूप से सत्यापित नहीं करता। लेकिन लगभग हर अच्छी तरह डिज़ाइन किया गया सॉफ़्टवेयर छोटे ब्लॉकों से बना होता है, और एक छोटे ब्लॉक में ऐसी बातें होती हैं जिन्हें ठीक-ठीक कहा जा सकता है और पूरी तरह जाँचा जा सकता है। 100x उन्हें लिखता है, हर एक को जाँचता है, फिर जाँचता है कि ब्लॉक साथ मिलकर काम करते हैं। यह डिफ़ॉल्ट रूप से होता है।
+
+### हर ब्लॉक के लिए छह सवाल
+
+| सवाल | क्या लिखा जाता है |
+|---|---|
+| स्टेट | क्या मौजूद हो सकता है |
+| ट्रांज़िशन | यह कैसे बदल सकता है |
+| प्रीकंडीशन | कोई कदम कब अनुमत है |
+| पोस्टकंडीशन | एक कदम के बाद क्या सच है |
+| इन्वेरिएंट | क्या हमेशा सच रहता है |
+| लाइवनेस | अंत में क्या होना ही चाहिए, और उसके लिए क्या मान लिया गया है |
+
+प्रॉम्प्ट छहों का जवाब सीधे वाक्यों में देता है। फिर 100x एक छोटा मॉडल बनाता है जो आपके असली फ़ंक्शन चलाता है, और एक चेकर मॉडल की पहुँच वाली हर स्थिति को देखता है। जब कुछ टूटता है, तो वह वहाँ तक पहुँचाने वाले कदमों की सबसे छोटी सूची छापता है।
+
+### छोटे ब्लॉक मिलकर बड़ा सिस्टम बनाते हैं
+
+<p align="center">
+  <img src="../docs/img/diagrams/verified-blocks.svg" width="520" alt="सत्यापित छोटे ब्लॉक। हर ब्लॉक छह गुण बताता है और अकेले जाँचा जाता है: बिल बाँटना, ऑर्डर, रिफ़ंड। ब्लॉकों के बीच के जोड़ भी जाँचे जाते हैं। फिर असली ब्लॉक एक सिस्टम मॉडल में साथ चलते हैं। नीचे का कोड बदलने पर लेजर किसी प्रमाण को पुराना चिह्नित कर देता है।">
+</p>
+
+हर ब्लॉक अकेले जाँचा जाता है, इसलिए कोई विफलता एक छोटी चीज़ की ओर इशारा करती है। जोड़ भी जाँचे जाते हैं: एक ब्लॉक जो सौंपता है, उसे अगले ब्लॉक के नियम पूरे करने होते हैं। फिर असली ब्लॉक एक मॉडल में साथ चलते हैं, और चेकर पूरे की हर स्थिति देखता है। जाँचे हुए ब्लॉक और जाँचे हुए जोड़ मिलकर ऐसा सॉफ़्टवेयर बनाते हैं जिस पर आप भरोसा कर सकते हैं। जोड़ ब्लॉकों से मुफ़्त में सिद्ध नहीं होते, इसलिए 100x दोनों जाँचता है।
+
+### यह सच बना रहता है
+
+लेजर `verify/ledger.tsv` है, आपके रिपॉज़िटरी में, इसलिए यह हर ब्रांच के साथ चलता है। हर पंक्ति अपने कवर किए कोड का एक हैश रखती है। उस कोड को बदलिए और पंक्ति तब तक पुरानी रहती है जब तक कोई बदलाव पढ़कर जाँच चलाए और उसे सिंक न कर दे। हर गुण को गिना जाने से पहले जानबूझकर डाले गए बग पर एक बार फ़ेल होना पड़ता है। `100x finish` ऐसे गुण को ठुकरा देता है जो पुराना, टूटा हुआ या कभी फ़ेल न हुआ हो। जब कोई एजेंट ऐसे कोड को छूने वाला होता है जिसे कोई नियम कवर नहीं करता, तो `100x verify cover` `NO RULE` कहता है, और इससे प्रक्रिया शुरू होती है।
+
+```text
+$ 100x verify run
+pass  split-keeps-every-cent. invariant, exhaustive, exit 0
+
+# someone swaps Math.floor for Math.round in the split
+$ 100x verify status
+stale   split-keeps-every-cent  the covered code changed after the last sync
+
+$ 100x verify run
+FAIL  inv:shares-keep-every-cent. a cent was lost or made. Steps: set-bill(1), set-people(2), compute
+```
+
+<sub>एक छोटे टिप स्प्लिटर से, एक टेस्ट रिपॉज़िटरी में हाथ से चलाया गया</sub>
+
+### यहाँ सत्यापित का मतलब
+
+- **संपूर्ण** (`exhaustive`): मॉडल की हर स्थिति देखी गई, इसलिए गुण उस मॉडल और उसकी सीमाओं के लिए सही है
+- **सीमित** (`bounded`): खोज एक सीमा पर रुक गई और जो देखा उसमें कुछ नहीं मिला, जो कोई प्रमाण नहीं है, और लाइवनेस पर इससे कभी फ़ैसला नहीं होता
+- **नमूना** (`sampled`): चुने हुए या रैंडम मामले, बग ढूँढने में अच्छे और बाकी के बारे में चुप
+
+पास होना मॉडल और उन असली फ़ंक्शनों को कवर करता है जिन्हें जाँचें चलाती हैं। लेआउट और कॉपी में कहने को कुछ नहीं होता, इसलिए उन्हें कारण के साथ दर्ज छूट मिलती है, और `100x finish` बताता है कि हर छूट किस कोड को माफ़ करती है। यह सब छोड़ने के लिए अपने संदेश में `no verification` लिखें या `100x config set verify.enabled false` चलाएँ। तब रिपोर्ट कहती है कि कुछ भी सत्यापित नहीं हुआ। [विवरण](../docs/verification.md)।
+
+## एजेंट "लगभग चलता है" पर क्यों रुक जाते हैं
+
+तीन चीज़ें गड़बड़ होती हैं, और 100x के पास हर एक का जवाब है। नीचे के सभी उदाहरण एक ही अनुरोध पर हैं:
+
+> मेरे स्टॉक मार्केट रिसर्च ऐप में मुझे किसी भी स्टॉक की तुलना S&P 500 से करने दो
+
+### 1. किसी ने लिखा ही नहीं कि "चलता है" का असल मतलब क्या है
+
+अनुरोध एक लाइन का है। कुछ भी बनाने से पहले 100x वह प्रॉम्प्ट लिखता है, जो आप एक घंटे की फ़ुरसत होने पर लिखते। वह लक्ष्य, नियम, सबसे जोखिम भरा हिस्सा और हर माँग को जाँचने का तरीका तय करता है। यहाँ वह जाल पहले ही पकड़ लेता है: अगर चार्ट स्टॉक स्प्लिट को एडजस्ट न करे, तो स्प्लिट नुकसान जैसा दिखता है।
+
+<p align="center">
+  <img src="../docs/img/diagrams/prompt-step.svg" width="720" alt="आप लिखते हैं &quot;मेरे स्टॉक मार्केट रिसर्च ऐप में मुझे किसी भी स्टॉक की तुलना S&P 500 से करने दो&quot;, और 100x पहले लगभग 1000 शब्दों का पूरा प्रॉम्प्ट लिखता है। उसका एक अंश। लक्ष्य: पहले साझा दिन पर दोनों लाइनें 0% से शुरू हों। नियम: साझा शुरुआत से प्रतिशत बदलाव, कीमतें नहीं। जोखिम: स्टॉक स्प्लिट नकली नुकसान जैसा दिखता है। माँगें: 9, जिनमें से दो ऐसे टेस्ट हैं जिन्हें पहले फ़ेल होना है। कठिन टेस्ट: एक शेयर के दो शेयर बनने वाले स्प्लिट पर 0% बदलाव दिखे। न करें: साझा अक्ष पर कच्ची कीमतें दिखाना। पल: टिकर लिखें, दोनों लाइनें 0% से शुरू हों। जज: क्या स्प्लिट के पार हाथ से की गई गिनती मेल खाती है?">
+</p>
+
+<p align="center"><a href="../docs/examples/stock-comparison-prompt.md">पूरा प्रॉम्प्ट पढ़ें</a></p>
+
+### 2. एजेंट अपना काम ख़ुद जाँचता है
+
+जो मॉडल अपना काम ख़ुद जाँचता है, वह अपनी ही गलतियाँ नहीं पकड़ पाता। 100x एक दूसरे मॉडल से कोड और स्क्रीनों की समीक्षा कई राउंड में करवाता है। बिल्डर हर फ़ाइंडिंग ठीक करता है या लिख देता है कि वह असहमत क्यों है। यहाँ प्रॉम्प्ट में हाल ही में लिस्ट हुए स्टॉक का केस बताया गया था और समीक्षक से उस पर ख़ास ज़ोर देने को कहा गया था, पर बिल्डर के टेस्ट सिर्फ़ पुराने स्टॉक पर चले। समीक्षक ने इसी साल लिस्ट हुआ एक स्टॉक आज़माया और पाया कि इंडेक्स की लाइन पाँच महीने पहले से शुरू हो रही है।
+
+<p align="center">
+  <img src="../docs/img/diagrams/review-catch.svg" width="720" alt="स्टॉक तुलना चार्ट की एक काल्पनिक समीक्षा। पहले: S&P 500 की लाइन स्टॉक की लाइन से 5 महीने पहले शुरू होती है, इसलिए दोनों का शुरुआती बिंदु एक नहीं है। दूसरा मॉडल इसे पकड़ता है। बाद में: दोनों लाइनें उस पहले दिन 0% से शुरू होती हैं जब दोनों की कीमतें मौजूद हैं। अब शुरुआती तारीख़ें अलग होने पर एक टेस्ट फ़ेल होता है, और वह पास हो रहा है।">
+</p>
+
+यह उदाहरण काल्पनिक है। एक असली उदाहरण: यह README आपके पढ़ने से पहले 100x से होकर गुज़रा। इसके समीक्षक ने पहले राउंड में 9 समस्याएँ पकड़ीं, 20 टूटे भाषा लिंक से लेकर फ़ोन पर पढ़ने के लिए बहुत छोटे लेबल तक। 7 ठीक की गईं और 2 पब्लिक लॉन्च तक रोकी गईं। [देखें कि उसे क्या मिला](../docs/examples/readme-review.md)।
+
+### 3. सारांश याद्दाश्त से लिखा जाता है
+
+जब एजेंट कहता है "हो गया", तो वह वही बताता है जो उसे याद है। 100x काम के साथ-साथ सबूत सहेजता जाता है: स्क्रीनशॉट, टेस्ट आउटपुट, समीक्षक की फ़ाइंडिंग। आख़िर में कोड इन्हीं फ़ाइलों से सारांश लिखता है, और जब तक किसी माँग का सबूत न हो या कोई जाँच छूटी हो, `100x finish` उसे लिखने से मना कर देता है। स्टॉक चार्ट वाले रन के आख़िर में यही संदेश आता है। रिसर्च ऐप काल्पनिक है, इसलिए यह रन भी काल्पनिक है।
+
+<p align="center">
+  <img src="../docs/img/diagrams/final-message.svg" width="560" alt="काल्पनिक स्टॉक चार्ट रन का अंतिम संदेश, जिसे 100x finish ने सहेजे गए नतीजों से छापा। यही टेक्स्ट आगे सादे टेक्स्ट में दिया गया है।">
+</p>
+
+<details>
+<summary>यही संदेश सादे टेक्स्ट में</summary>
+
+```text
+Compare with the S&P 500: ready to ship.
+The split math matches a hand count and both lines start on the same day. Dividends are not counted yet.
+
+The moment: Type a ticker and both lines start at 0% on the same day, so the gap is the whole story
+Run: npm run dev
+Open: http://localhost:5173/compare
+Try first:
+1) Type a ticker you hold and read the gap to the index
+2) Pick a stock that split two for one and check the split day shows no drop
+3) Pick a stock listed this year and see where both lines start
+
+Must not break: numbers passed (Percent change across a two-for-one split matches a hand count on 40 split cases, 0 failing)
+Review (claude-opus-5-5): 9 flagged, 7 fixed, 1 rejected, 1 deferred
+Judge rounds: 5 of 5 done, and the last word was ready to ship
+Looked at: the code and how it behaves, the UI and UX and whether it is ready to ship
+Screen sizes: 0 broken, 2 weak, 15 sizes and 148 elements checked
+Asks: 9 of 9 closed
+
+Report: file:///Users/you/projects/research-app/.100x/REPORT.html
+Next likely asks: Count dividends in the comparison; Show the gap for several stocks in one table
+```
+
+</details>
+
+- **पल:** वह एक चीज़ जो आपको इसे चाहने पर मजबूर करे
+- **जो नहीं टूटना चाहिए:** कठिन टेस्ट, और क्या वह पास हुआ
+- **समीक्षा:** दूसरे मॉडल ने क्या पकड़ा, और बिल्डर ने उसका क्या किया
+- **माँगें:** प्रॉम्प्ट की ज़रूरतें, जिनमें से हर एक सिर्फ़ सबूत के साथ बंद होती है
+- **अगली संभावित माँगें:** जो आप शायद आगे माँगेंगे, पहले से बना हुआ या सूची में दर्ज
+
+## एक संदेश भेजें और निकल जाएँ
+
+वही अनुरोध, एक टाइमलाइन के रूप में। हाथ से करने पर आपको बार-बार लौटकर सवालों के जवाब देने पड़ते हैं और गलतियाँ पकड़नी पड़ती हैं। 100x के साथ आप एक संदेश भेजते हैं और लौटकर रिपोर्ट पढ़ लेते हैं। नीला रंग आप हैं और एम्बर दूसरा मॉडल। समय हमने अपने मन से रखे हैं।
+
+<p align="center">
+  <img src="../docs/img/diagrams/by-hand-feature.svg" width="720" alt="स्टॉक तुलना चार्ट जोड़ने का एक काल्पनिक रन। हाथ से आप पाँच संदेश भेजते हैं और लौटने पर छोटे प्राइस हिस्ट्री वाले स्टॉक के बारे में एक सवाल आपका इंतज़ार कर रहा होता है। 100x के साथ आप एक अनुरोध भेजते हैं। एजेंट टेस्ट करता है कि एक शेयर के दो शेयर बनने वाले स्प्लिट पर कोई नुकसान न दिखे, और दूसरा मॉडल चार्ट की शुरुआती तारीख़ों में गड़बड़ी पकड़ता है। रिपोर्ट में सुधरा हुआ चार्ट और टेस्ट के नतीजे दिखते हैं।">
+</p>
+
+<details>
+<summary>शुरू से बनाए गए एक छोटे ऐप पर भी यही</summary>
+
+<p align="center">
+  <img src="../docs/img/diagrams/by-hand-app.svg" width="720" alt="रात भर का एक काल्पनिक बिल्ड। हाथ से आप पाँच संदेश भेजते हैं और सुबह उठते ही डेटाबेस का एक सवाल सामने होता है। 100x के साथ आप एक ब्रीफ़ भेजते हैं, रिपोर्ट रात 2:15 बजे तैयार हो जाती है, और सुबह आप बजट ऐप आज़माते हैं।">
+</p>
+
+बजट ऐप का प्रॉम्प्ट, चार शब्दों से लिखा गया: [मेरे लिए बजट ऐप बनाओ](../docs/examples/budget-app-prompt.md)।
+
+</details>
+
+<details>
+<summary>एक रन के सभी आठ चरण</summary>
+
+| चरण | क्या होता है |
+|---|---|
+| 1. योजना | आपका एजेंट एक विस्तृत प्रॉम्प्ट लिखता है। उसमें साफ़ लिखा होता है कि क्या बनाना है और हर अनुरोध को कैसे जाँचना है। |
+| 2. कोर | वह सबसे जोखिम भरा हिस्सा पहले आज़माता है, जब तक योजना बदलने का समय बचा है। |
+| 3. बिल्ड | वह पहला वर्ज़न बनाता है, और साथ में वे अतिरिक्त चीज़ें भी जो आप शायद आगे माँगेंगे। |
+| 4. पॉलिश | वह लेआउट और बारीकियों पर काम करता है। हर पास के बाद एक दूसरा मॉडल स्क्रीनशॉट देखता है और कमज़ोर जगहें बताता है। |
+| 5. टेस्ट | एजेंट उस एक चीज़ को टेस्ट करता है जो टूटने पर पूरा काम बिगाड़ दे, जैसे चार्ट का स्प्लिट गलत गिनना। पहले वह दिखाता है कि टेस्ट गलती पकड़ सकता है। |
+| 6. समीक्षा | दूसरा मॉडल कोड और स्क्रीनों की समीक्षा करता है। बिल्डर हर समस्या ठीक करता है या लिखता है कि वह क्यों रुक सकती है या वह असहमत क्यों है। |
+| 7. फ़िनिश | `100x finish` कमांड रिपोर्ट लिखने से पहले सहेजे गए सबूत जाँचती है। |
+| 8. रिपोर्ट | आप नतीजा देख सकते हैं, उसे ख़ुद आज़मा सकते हैं, और पढ़ सकते हैं कि समीक्षक को क्या मिला। |
+
+अगर आप दूर हैं, तो एजेंट अपना हर फ़ैसला लिखता जाता है और काम जारी रखता है। [पूरा वर्कफ़्लो पढ़ें](../docs/pipeline.md)।
+
+</details>
+
+## आपको क्या मिलता है
+
+<div align="center">
+
+<img src="../docs/img/morning-gallery.jpg" alt="रिपोर्ट पेज: तीन पूरे हुए प्रोटोटाइप, हर एक के साथ एक तस्वीर, वह क्या है इस पर एक वाक्य, एक फ़ैसला, जज के मना करने पर उसकी वजहें, वह एक पल जो उसे देखने लायक बनाता है, और उसे चलाने का तरीका" width="900">
+
+<sub>रिपोर्ट पेज, तीन काल्पनिक रन से बना। असली रन हर कार्ड पर अपने स्क्रीनशॉट लगाता है।</sub>
+
+</div>
+
+- **फ़ीचर या ऐप**, और उसे ख़ुद आज़माने का तरीका
+- **कई स्क्रीन साइज़ पर स्क्रीनशॉट**, जिनमें बाहर निकलता टेक्स्ट, बहुत छोटे बटन, धुंधली तस्वीरें और ब्राउज़र एरर जाँचे जाते हैं
+- **एक रिपोर्ट पेज** (`.100x/REPORT.html`) और `~/.100x` में हर पूरे हुए रन की गैलरी
+- **सत्यापन लेजर** आपके रिपॉज़िटरी में: हर ब्लॉक के गुण, हर एक सही है या नहीं, और वह कौन-सा कोड कवर करता है
+- **फ़ैसलों का लॉग**: आपकी ग़ैरमौजूदगी में 100x ने जो भी चुनाव किया, और क्यों
+- **अंतिम संदेश**, जो ऊपर दिखाया गया है
+
+हर रन को एक फ़ैसला मिलता है: **शिप के लिए तैयार**, **ठीक है** या **और काम चाहिए**। जब कोई चीज़ फ़ैसले को रोकती है, तो कार्ड बताता है कि क्या रोक रहा है, लाल रंग में जब 100x को कोई समस्या मिली और एम्बर में जब कोई जाँच छूटी है।
+
+---
+
+<div align="center">
+
+## 100x से बने असली प्रोडक्ट
+
+<table align="left"><tr><td>
+<a href="https://dollarflow.com/"><img src="../docs/img/built/shot-dollarflow.jpg" alt="DollarFlow: Bloomberg Terminal जैसा, पर आम लोगों के लिए। Tesla अपनी उचित कीमत से 25% ऊपर ट्रेड हो रहा है, जिसे उसके अपने इतिहास, सबसे क़रीबी प्रतिस्पर्धियों और हर कंपनी के मुक़ाबले दिखाया गया है।" width="380"></a><br>
+<a href="https://dollarflow.com/"><b>DollarFlow</b></a><br>
+एक स्टॉक स्क्रीनर, 100x की<br>
+मदद से बना
+</td></tr></table>
+<table align="left"><tr><td>
+<a href="https://springtails.wiki/"><img src="../docs/img/built/shot-springtails.jpg" alt="Springtails Wiki: स्प्रिंगटेल, सबूतों के साथ। प्रजातियों के पेज, देखभाल कार्ड, एक आइडल गेम और एक 3D एनाटॉमी एक्सप्लोरर।" width="380"></a><br>
+<a href="https://springtails.wiki/"><b>Springtails Wiki</b></a><br>
+स्प्रिंगटेल पर एक विकी, पूरी<br>
+तरह 100x से बना
+</td></tr></table>
+<br clear="all">
+
+<table align="left"><tr><td>
+<a href="https://bubblewrapapp.com/"><img src="../docs/img/built/shot-bubblewrap.jpg" alt="BubbleWrap: पिक्सेल आर्ट बुलबुलों का एक ग्रिड, जो फोड़ने पर संगीत बजाते हैं, साथ में ट्रैक लिस्ट, इफ़ेक्ट और एक मिक्सर।" width="380"></a><br>
+<a href="https://bubblewrapapp.com/"><b>BubbleWrap</b></a><br>
+एक पिक्सेल आर्ट म्यूज़िक ऐप,<br>
+पूरी तरह 100x से बना
+</td></tr></table>
+<table align="left"><tr><td>
+<a href="https://goldtraderdesk.com/"><img src="../docs/img/built/shot-goldtraderdesk.jpg" alt="Gold Trader Desk: XAU/USD की लाइव कीमत का चार्ट, आने वाले इवेंट के साथ, और किसी ट्रेड को चुनौती देने के लिए एक पैनल।" width="380"></a><br>
+<a href="https://goldtraderdesk.com/"><b>Gold Trader Desk</b></a><br>
+सोने की ट्रेडिंग का एक ऐप, पूरी<br>
+तरह 100x से बना
+</td></tr></table>
+<br clear="all">
+
+<table align="left"><tr><td>
+<img src="../docs/img/built/shot-phantom.jpg" alt="Phantom: एक फ़ोटो पर ट्रेस किया गया हस्ताक्षर, जिसमें पेन के स्ट्रोक पर नंबर लगे हैं, बाईं ओर तस्वीरों की सूची और दाईं ओर स्ट्रोक।" width="380"><br>
+<b>Phantom</b><br>
+Swift में बना एक Mac ऐप, जिससे<br>
+फ़ोरेंसिक विशेषज्ञ लिखावट का<br>
+विश्लेषण करते हैं, 100x की<br>
+मदद से बना
+</td></tr></table>
+<table align="left"><tr><td>
+<img src="../docs/img/built/shot-optionsflow.jpg" alt="OptionsFlow: स्ट्राइक के हिसाब से कॉल और पुट की ऑप्शन चेन टेबल, बगल में मुनाफ़े और नुकसान का चार्ट।" width="380"><br>
+<b>OptionsFlow</b><br>
+React में बना रियल-टाइम ऑप्शन<br>
+चेन टूल, जिसे क्वांट फ़र्में इस्तेमाल<br>
+करती हैं, 100x की मदद से बना
+</td></tr></table>
+<br clear="all">
+
+<table align="left"><tr><td>
+<img src="../docs/img/built/shot-skynet.jpg" alt="Skynet: गहरे रंग की एक होम स्क्रीन, जिसमें ऊपर ऐप्स की सूची, ध्यान माँगता एक आइटम, एक नेटवर्क ग्राफ़, और इंसिडेंट, मशीनों, कमिटमेंट और रन की टाइलें हैं।" width="380"><br>
+<b>Skynet</b><br>
+Blueprint और Encore पर बना एक<br>
+प्रोजेक्ट मैनेजमेंट टूल, 100x की<br>
+मदद से
+</td></tr></table>
+<table align="left"><tr><td>
+<img src="../docs/img/built/shot-boneworks.jpg" alt="Boneworks: एक वाक्य के ब्रीफ़ से तस्वीर, 3D मॉडल, स्किन वाला कंकाल, एनिमेशन और गेम में किरदार तक छह चरण।" width="380"><br>
+<b>Boneworks</b><br>
+टेक्स्ट से 3D बनाने वाली पाइपलाइन, जो<br>
+किरदारों को मॉडल, स्किन, रिग और एनिमेट<br>
+करती है, 100x की मदद से बनी
+</td></tr></table>
+<br clear="all">
+
+<p align="center">
+  <a href="mailto:theory@deadinternet.com"><img src="../docs/img/banners/hi/built.png" width="760" alt="प्रोजेक्ट: 100x से कुछ बनाया है? उसे theory@deadinternet.com पर भेजें"></a>
+</p>
+
+</div>
+
+---
+
+## इसकी क़ीमत क्या है
+
+100x सबूत के बदले समय और यूसेज लेता है।
+
+- **एक आम रन में घंटों लगते हैं।** हर पॉलिश पास और हर समीक्षा राउंड में एक और मॉडल काम करता है, इसलिए एक रन आपके प्लान का अच्छा-ख़ासा हिस्सा ले लेता है।
+- **पहली झलक के लिए**, `/100x-mockup` में लगभग 15 मिनट लगते हैं। यह समीक्षा छोड़ देता है और यह बात बता भी देता है।
+- **छोटे प्लान पर**, `100x config preset lite --global` तीन और पाँच की जगह एक पॉलिश पास और दो समीक्षा राउंड करता है। सबूत की जाँचें बनी रहती हैं।
+- **छोटी चीज़ों के लिए नहीं।** एक लाइन के फ़िक्स या किसी सवाल के लिए सीधे अपने एजेंट से पूछें। 100x उस काम के लिए है जिसके लिए योजना, टेस्ट और समीक्षा बनती हो।
+
+## इंस्टॉल
+
+आपको Claude Code, Cursor, Codex, Pi, OpenCode या Grok, और Node.js 22 या नया चाहिए।
+
+**1. टूल और स्किल इंस्टॉल करें**
+
+टूल एक ऐसी रिलीज़ से आता है जो एक वर्ज़न और एक SHA-256 पर पिन है। जो कमांड उसे डाउनलोड करती हैं, चेकसम जाँचती हैं और उसके बाद ही इंस्टॉल करती हैं, वे macOS, Linux और Windows के लिए [Install a pinned release](../docs/install.md#install-a-pinned-release) में हैं। उन्हें चलाएँ। आख़िरी कमांड, `100x install`, स्किल को आपके एजेंट से लिंक करती है। OpenCode इस्तेमाल करते हैं तो `100x install --also opencode` भी चलाएँ।
+
+इस पेज में अपनी कोई इंस्टॉल कमांड नहीं है। यह रिलीज़ फ़ाइल का ही हिस्सा है, इसलिए उस फ़ाइल का चेकसम इसमें नहीं हो सकता, और यहाँ कमांड की कॉपी जाँच के बिना चलती।
+
+skills.sh से स्किल पाने के लिए पहले उन्हीं कमांड से टूल इंस्टॉल करें, फिर चलाएँ:
+
+```bash
+npx skills add DeadInternetStudios/100x-engineer-skill --skill '*' -g
+100x install
+```
+
+`skills` टूल सिर्फ़ स्किल कॉपी करता है, इसलिए `100x` टूल अब भी रिलीज़ से ही आता है। उसके बाद `100x install` कॉपियों को पहचानकर उन्हें जैसा है वैसा छोड़ देता है। अपडेट करने के लिए `npx skills update -g` चलाएँ।
+
+**2. अपने एजेंट में सेटअप करें**
+
+```text
+/100x-setup
+```
+
+यह पूछता है कि आप कौन-सा प्लान इस्तेमाल करते हैं (Claude Pro, Max या Ultra, या OpenAI Go, Plus या Pro) और तय करता है कि कौन-सा मॉडल बनाएगा और कौन-सा जज करेगा। छोटे प्लान पर हैं तो बता दें, यह lite प्रीसेट चालू कर देगा। और जानकारी: [docs/plans-and-setup.md](../docs/plans-and-setup.md)।
+
+**3. इसे एक काम दें**
+
+```text
+/100x मेरे स्टॉक मार्केट रिसर्च ऐप में मुझे किसी भी स्टॉक की तुलना S&P 500 से करने दो
+```
+
+Claude Code और Cursor में स्किल `/` से शुरू होती है। Codex `$` इस्तेमाल करता है, जैसे `$100x-setup` और `$100x`, और Pi `/skill:` इस्तेमाल करता है, जैसे `/skill:100x-setup` और `/skill:100x`। रात भर के लिए जा रहे हों तो `/100x-overnight` इस्तेमाल करें, या पहली झलक के लिए `/100x-mockup`। Pi पर `/skill:100x-overnight` और `/skill:100x-mockup`।
+
+### इंस्टॉल के दूसरे तरीके
+
+**क्लोन से** (हम इस रिपो को इसी तरह टेस्ट करते हैं)
+
+```bash
+./scripts/install.sh --dry-run   # preview
+./scripts/install.sh
+```
+
+100x के दो हिस्से हैं: स्किल, जिन्हें आपका एजेंट पढ़ता है, और `100x` कमांड लाइन टूल। टूल वह करता है जो मॉडल अकेले भरोसेमंद ढंग से नहीं कर पाता। वह घड़ी संभालता है, स्क्रीनशॉट लेता है, जज चलाता है, सबूत जाँचता है और रिपोर्ट लिखता है। स्क्रीनशॉट Playwright से लिए जाते हैं। अगर वह नहीं है, तो `100x browsers` उसे इंस्टॉल कर देता है।
+
+इंस्टॉलर सिर्फ़ शॉर्टकट (सिम्बॉलिक लिंक), कुछ छोटी फ़ाइलें और उनके फ़ोल्डर बनाता है। यह किसी असली फ़ाइल को कभी ओवरराइट नहीं करता। `100x doctor` नतीजा जाँचता है, और `./scripts/install.sh --uninstall` उसे हटा देता है। यह जिन-जिन फ़ाइलों को छूता है: [docs/cli.md](../docs/cli.md)।
+
+## मोड
+
+100x स्किल का एक सेट है, जिन्हें मोड कहते हैं। किसी मोड को इस्तेमाल करने के लिए उसका नाम लिखें। आपके संदेश के शब्द कभी मोड नहीं चुनते, इसलिए `/100x an overnight oats app` ओट्स का एक ऐप बनाता है।
+
+| यह लिखें | किसलिए | क्या करता है |
+|---|---|---|
+| `/100x` | बिल्ड | आम रन: बिल्ड, पॉलिश, टेस्ट, दूसरे मॉडल से समीक्षा। |
+| `/100x-mockup` | बिल्ड | लगभग 15 मिनट में तेज़ पहली झलक। सिर्फ़ मुख्य पल काम करता है। कोई समीक्षा नहीं, और यह बात बताई जाती है (UNREVIEWED)। |
+| `/100x-overnight` | बिल्ड | जब आप जा रहे हों। एक या कई आइडिया तय समय तक चलाता है, और एजेंट अटक जाए तो उसे आगे बढ़ाता है। |
+| `/100x-wrapup` | बिल्ड | डेडलाइन के लिए। मुख्य रास्ता चालू करता है और बाकी छिपा देता है। |
+| `/100x-solo` | बिल्ड | पूरा रन एक ही चैट में, बिना सबएजेंट, बिना सहायकों और बिना दूसरे मॉडल के। वह अपने काम को लिखकर, दूसरे नज़रिए से परखता है, और रिपोर्ट में साफ़ लिखा होता है कि किसी और ने नहीं देखा। |
+| `/100x-judge` | समीक्षा | पहले से बनी चीज़ की समीक्षा करता है। नया कुछ नहीं बनाता। |
+| `/100x-grind` | समीक्षा | समीक्षा, फ़िक्स, फिर समीक्षा, जब तक जज न कहे कि शिप के लिए तैयार है। लगातार तीन समीक्षाओं में कुछ बेहतर न मिले, 15 राउंड हो जाएँ या समय ख़त्म हो जाए, तो रुक जाता है। |
+| `/100x-status` | रन | रन कहाँ है, छह या उससे कम लाइनों में। |
+| `/100x-continue` | रन | रुका हुआ रन फिर से शुरू करता है, जैसे यूसेज लिमिट पर रुका रन। |
+| `/100x-report` | रन | जो कुछ पूरा हुआ, सब दिखाता है, सबसे अच्छा पहले। कुछ नहीं बनाता। |
+| `/100x-adhd` | योजना | छोटी-छोटी बातचीत, एक बार में एक सवाल, जो धुंधले आइडिया को योजना में बदल देती है। जब तक आप शुरू करने को न कहें, कुछ नहीं बनता। |
+| `/100x-setup` | सेटअप | आपके प्लान के बारे में एक सवाल पूछता है, फिर तय करता है कि कौन-सा मॉडल कौन-सा काम करेगा। |
+| `/100x-bakeoff` | 100x का टेस्ट | ख़ुद 100x को टेस्ट करता है: वही एजेंट वही आइडिया 100x के साथ और उसके बिना बनाता है, और एक ब्लाइंड जज दोनों की तुलना करता है। कुछ नहीं बनाता। |
+
+### संख्या वाले वाक्यांश
+
+रन बदलने के लिए इन्हें अपने संदेश में जोड़ें। ये `/100x` और `/100x-overnight` के साथ काम करते हैं। दूसरे शब्द, जैसे "तेज़" या "जल्दी", कुछ नहीं करते।
+
+| आप लिखें | क्या होता है |
+|---|---|
+| `3 versions` | आइडिया के 3 वर्ज़न बनाता है और सबसे अच्छे को पूरा करता है। कोई भी संख्या चलेगी। |
+| `for 10 hours`, `for 2 days`, `until 6am` | पूरा समय इस्तेमाल करता है। रन जल्दी ख़त्म नहीं होगा। |
+| `5 rounds of judging` | उतने ही समीक्षा राउंड चलाता है। |
+| `max 5 subagents` | एक साथ ज़्यादा से ज़्यादा 5 सबएजेंट। डिफ़ॉल्ट 1 है। |
+
+```text
+/100x-overnight 3 versions of a farming game, for 8 hours, max 3 subagents
+```
+
+हर रन शुरुआत में उन वाक्यांशों की सूची देता है जो उसने समझे, ताकि आप गलत समझी गई बात पकड़ सकें।
+
+इसे समय दें, और यह समय पूरा होने तक राउंड में काम करता रहता है। हर राउंड प्रोजेक्ट को नए ढंग से देखता है, बदलाव से फ़ायदा हो तो उसे रखता है, और न हो तो वापस ले लेता है। हर राउंड को एक नया दूसरा मॉडल जाँचता है।
+
+<p align="center">
+  <img src="../docs/img/diagrams/overnight.svg" width="720" alt="आप लिखते हैं: /100x-overnight a farming game, for 8 hours। पहले पूरे रन के बाद 100x घड़ी ख़त्म होने तक राउंड में काम करता है: नई नज़र, तोड़कर देखना, कठिन टेस्ट, फिर और। हर राउंड के अंत में एक नया दूसरा मॉडल उसे जाँचता है। घड़ी ख़त्म होने तक फ़िनिश मना करता है, फिर रिपोर्ट।">
+</p>
+
+## अक्सर पूछे जाने वाले सवाल
+
+**दूसरा मॉडल क्यों?** अलग-अलग मॉडल के ब्लाइंड स्पॉट अलग होते हैं। अगर कोई दूसरा मॉडल उपलब्ध न हो, तब भी रन पूरा होता है और UNREVIEWED बताता है। एक ही प्लान हो, तो उसी कंपनी का छोटा मॉडल जज कर सकता है, हालाँकि उससे दूसरी कंपनी के मॉडल जितना फ़ायदा नहीं होता।
+
+**क्या यह मेरा प्रोजेक्ट ऑनलाइन डाल देगा?** नहीं। यह प्रीव्यू तभी बनाता है जब प्रोजेक्ट में पहले से प्रीव्यू हो। लाइव करने के लिए आपको ख़ुद कहना होगा।
+
+**रन के बीच में यूसेज लिमिट आ जाए तो?** 100x प्रगति `.100x/STATE.md` में सहेजता है। लिमिट रीसेट होने पर उसी फ़ोल्डर में `/100x-continue` लिखें।
+
+**क्या यह मेरा मॉडल या सेटिंग बदलता है?** नहीं। यह कभी आपका मॉडल, effort लेवल या साइन-इन नहीं बदलता। `/100x-setup` सिर्फ़ 100x की अपनी सेटिंग लिखता है।
+
+**रन कहाँ रहते हैं?** हर प्रोजेक्ट के एक छिपे `.100x/` फ़ोल्डर में (git उसे अनदेखा करता है), और पूरे हुए रन की गैलरी `~/.100x` में।
+
+<p align="center">
+  <a href="https://github.com/DeadInternetStudios/100x-engineer-skill/issues/new"><img src="../docs/img/banners/hi/issue.png" width="760" alt="इशू: कोई रन गड़बड़ हुआ? हमें बताएँ कि आपने क्या लिखा और क्या हुआ।"></a>
+</p>
+
+## डॉक्स
+
+| पेज | इसमें क्या है |
+|---|---|
+| [इंस्टॉल, विस्तार से](../docs/install.md) | इंस्टॉल के सारे विकल्प, और हर वह फ़ाइल जिसे इंस्टॉलर छूता है |
+| [100x का इस्तेमाल](../docs/using.md) | एक रात की ग़ैरमौजूदगी, रिपोर्ट पेज, हेल्पर स्किल |
+| [औपचारिक सत्यापन](../docs/verification.md) | छह गुण, लेजर, सत्यापित का मतलब, और ब्लॉक कैसे मिलकर एक सिस्टम बनाते हैं |
+| [पाइपलाइन और अंतिम संदेश](../docs/pipeline.md) | हर चरण विस्तार से, और `100x finish` क्या जाँचता है |
+| [सेटअप और प्लान](../docs/plans-and-setup.md) | Claude Code का सुझाया गया सेटअप, lite प्रीसेट, हर प्लान के लिए सेटअप |
+| [सेटिंग](../docs/settings.md) | हर कॉन्फ़िग की |
+| [CLI और फ़ाइल लेआउट](../docs/cli.md) | हर `100x` कमांड, और फ़ाइलें कहाँ रहती हैं |
+| [स्किल के अंदर, जाँच](../docs/contributing.md) | रिपो कैसे व्यवस्थित है, और उसे कैसे टेस्ट करें |
+| [डिज़ाइन नोट्स](../docs/design.md) | 100x इस तरह क्यों काम करता है |
+
+## योगदान
+
+बग रिपोर्ट, फ़िक्स और आइडिया का स्वागत है। छोटे फ़िक्स सीधे पुल रिक्वेस्ट में भेजे जा सकते हैं। कुछ बड़ा हो, तो पहले इशू खोलें, ताकि हम उस पर सहमत हो सकें। [योगदान कैसे करें](../CONTRIBUTING.md)।
+
+<p align="center">
+  <a href="../CONTRIBUTING.md"><img src="../docs/img/banners/hi/contribute.png" width="760" alt="योगदान: 100x को बेहतर बनाने में मदद करें। फ़िक्स, जाँचें, डॉक्स, अनुवाद।"></a>
+</p>
+
+## श्रेय
+
+100x, Lauren Tan के [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT) के कामकाजी सिद्धांतों पर बना है, जिन्हें प्रोटोटाइप और आपके एजेंट के साथ एक ही बातचीत के लिए नए सिरे से ढाला गया है। क्या अलग है:
+
+- हर रन एक रिपोर्ट पेज पर ख़त्म होता है।
+- `100x finish` ऐसे दावे ठुकरा देता है जिन्हें वह जाँच नहीं सकता।
+- एक दूसरा मॉडल कई राउंड में काम की समीक्षा करता है।
+
+देखें [NOTICE.md](../NOTICE.md) और [UPSTREAM.md](../UPSTREAM.md)।
+
+MIT। देखें [LICENSE](../LICENSE)।
+
+<p align="center">
+  <a href="https://star-history.com/#DeadInternetStudios/100x-engineer-skill&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=deadinternetstudios/100x-engineer-skill&type=Date&theme=dark">
+      <img src="https://api.star-history.com/svg?repos=deadinternetstudios/100x-engineer-skill&type=Date" width="600" alt="Star history">
+    </picture>
+  </a>
+</p>

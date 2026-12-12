@@ -1,0 +1,36 @@
+$ X100_FAST=1 node --test --test-name-pattern="a property is unchecked until it runs|a change to covered code makes the property stale|a failing check is broken|amend needs evidence|code with no rule starts the procedure|a waiver is named in the report|a row that is wrong is refused|what a run means is the same everywhere" test/verify.test.mjs
+mutate ledger-states
+files lib/verify.mjs (lines 121 to 222)
+planted 16 of 334 possible edits (sampled, seed 1, at most 16).
+killed    15. The check failed on a planted defect.
+survived  1. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     15 of 16 caught of the defects that ran, 93.8%.
+
+survivors. Each is a defect the check did not notice.
+  lib/verify.mjs:181  number: 0 becomes 1
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    lib/verify.mjs:122  word: 'waived' becomes 'unchecked'. exit 1
+  killed    lib/verify.mjs:124  word: 'broken' becomes 'unproven'. exit 1
+  killed    lib/verify.mjs:126  word: 'stale' becomes 'unproven'. exit 1
+  killed    lib/verify.mjs:136  condition: !KINDS.includes(row.kind) becomes true. exit 1
+  killed    lib/verify.mjs:138  arithmetic: + becomes -. exit 1
+  killed    lib/verify.mjs:150  word: 'unchecked' becomes 'add'. exit 1
+  killed    lib/verify.mjs:168  word: 'waived-' becomes 'unchecked'. exit 1
+  survived  lib/verify.mjs:181  number: 0 becomes 1
+  killed    lib/verify.mjs:184  compare: === becomes !==. exit 1
+  killed    lib/verify.mjs:184  word: 'exhaustive' becomes 'broken'. exit 1
+  killed    lib/verify.mjs:184  word: 'exhaustive' becomes 'stale'. exit 1
+  killed    lib/verify.mjs:184  word: 'exhaustive' becomes 'unchecked'. exit 1
+  killed    lib/verify.mjs:208  word: 'broken' becomes 'waived'. exit 1
+  killed    lib/verify.mjs:215  word: 'waived' becomes 'add'. exit 1
+  killed    lib/verify.mjs:216  arithmetic: + becomes -. exit 1
+  killed    lib/verify.mjs:218  arithmetic: + becomes -. exit 1

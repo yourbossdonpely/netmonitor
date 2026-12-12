@@ -1,0 +1,76 @@
+$ X100_FAST=1 node --test --test-name-pattern="values:pay names|pinned:pay names|an opt-out with no reason|a model with every opt-out|MAX_PINS says|a part payment that cancels|tries one up and one down|lists three fields in full|says what it saw when the values|a model whose states are not objects|shows every step on the way|the pinned check says which step|pinned is a sample and says so|values counts a value only where|a value below the least that the step accepts|a value that is not a number leaves" test/property-checker-strength.test.mjs
+mutate checker-questions
+files skills/100x/assets/property-checker.mjs (lines 436 to 466)
+planted 56 edits, every one this command can make here.
+killed    55 (6 by a timeout). The check failed on a planted defect.
+survived  1. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     55 of 56 caught of the defects that ran, 98.2%. Without the 6 that only ran out of time: 49 of 56, 87.5%.
+
+survivors. Each is a defect the check did not notice.
+  skills/100x/assets/property-checker.mjs:454  condition: accepted.length becomes true
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    skills/100x/assets/property-checker.mjs:437  condition: live.length === 0 becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:437  condition: live.length === 0 becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:437  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:437  number: 0 becomes 1. exit 1
+  killed    skills/100x/assets/property-checker.mjs:437  arithmetic: + becomes -. timed out after 50 s
+  killed    skills/100x/assets/property-checker.mjs:437  arithmetic: + becomes -. timed out after 50 s
+  killed    skills/100x/assets/property-checker.mjs:442  condition: live.some((row) => row.allowed && typeof row.value !== 'number') becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:442  condition: live.some((row) => row.allowed && typeof row.value !== 'number') becomes false. timed out after 50 s
+  killed    skills/100x/assets/property-checker.mjs:442  logic: && becomes ||. timed out after 50 s
+  killed    skills/100x/assets/property-checker.mjs:442  compare: !== becomes ===. timed out after 50 s
+  killed    skills/100x/assets/property-checker.mjs:442  word: 'number' becomes 'zero'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:442  arithmetic: + becomes -. timed out after 50 s
+  killed    skills/100x/assets/property-checker.mjs:442  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:443  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:443  word: 'number' becomes 'zero'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:449  word: 'zero' becomes 'number'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:449  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:449  number: 0 becomes 1. exit 1
+  killed    skills/100x/assets/property-checker.mjs:449  compare: < becomes <=. exit 1
+  killed    skills/100x/assets/property-checker.mjs:449  number: 0 becomes 1. exit 1
+  killed    skills/100x/assets/property-checker.mjs:449  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:450  condition: values.some(is) becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:450  condition: values.some(is) becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:452  condition: rows.some((row) => !row.live && typeof row.value === 'number' && is(row.value)) becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:452  condition: rows.some((row) => !row.live && typeof row.value === 'number' && is(row.value)) becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:452  logic: && becomes ||. exit 1
+  killed    skills/100x/assets/property-checker.mjs:452  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:452  word: 'number' becomes 'zero'. exit 1
+  killed    skills/100x/assets/property-checker.mjs:452  logic: && becomes ||. exit 1
+  survived  skills/100x/assets/property-checker.mjs:454  condition: accepted.length becomes true
+  killed    skills/100x/assets/property-checker.mjs:454  condition: accepted.length becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:457  condition: !refused.some((value) => value > most) becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:457  condition: !refused.some((value) => value > most) becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:457  compare: > becomes >=. exit 1
+  killed    skills/100x/assets/property-checker.mjs:457  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:457  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:458  condition: !refused.some((value) => value < least) becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:458  condition: !refused.some((value) => value < least) becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:458  compare: < becomes <=. exit 1
+  killed    skills/100x/assets/property-checker.mjs:458  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:458  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:460  condition: missing.length becomes true. exit 1
+  killed    skills/100x/assets/property-checker.mjs:460  condition: missing.length becomes false. exit 1
+  killed    skills/100x/assets/property-checker.mjs:461  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:461  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:461  compare: === becomes !==. exit 1
+  killed    skills/100x/assets/property-checker.mjs:461  number: 1 becomes 0. exit 1
+  killed    skills/100x/assets/property-checker.mjs:461  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:462  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:462  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:462  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:462  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:462  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:462  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:462  arithmetic: + becomes -. exit 1
+  killed    skills/100x/assets/property-checker.mjs:465  arithmetic: + becomes -. exit 1

@@ -1,0 +1,33 @@
+# made by 100x verify mutate
+# command: X100_FAST=1 node --test --test-name-pattern="verify/history.tsv only grows" test/ledger-laws.test.mjs
+# defect: lib/verify.mjs:46 edit: a new line of verify/history.tsv replaces the file, so every earlier line is gone
+# exit: 1
+# digest: 845b7c134fe15815
+FAIL  ledger-history-grows. a planted defect made the check fail at lib/verify.mjs:46: edit: a new line of verify/history.tsv replaces the file, so every earlier line is gone (exit 1)
+✖ verify/history.tsv only grows: no command of 100x verify changes or removes a line it already held (1520.237625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2266.955708
+
+✖ failing tests:
+
+test at test/ledger-laws.test.mjs:28:1
+✖ verify/history.tsv only grows: no command of 100x verify changes or removes a line it already held (1520.237625ms)
+  AssertionError [ERR_ASSERTION]: the project starts with a header and the lines of add and run
+      at TestContext.<anonymous> (file://<project>/test/ledger-laws.test.mjs:41:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

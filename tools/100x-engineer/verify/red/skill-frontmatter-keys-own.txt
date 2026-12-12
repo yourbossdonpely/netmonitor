@@ -1,0 +1,28 @@
+Seeded defect in a throwaway copy of HEAD: the duplicate key check asks 'key in fields', which reads Object.prototype too, and stores a key named __proto__ by plain assignment.
+FAIL a front matter key named like something on Object.prototype is its own key, not a duplicate (1.335292ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 524.003667
+
+FAIL failing tests:
+
+test at test/skill-spec.test.mjs:23:1
+FAIL a front matter key named like something on Object.prototype is its own key, not a duplicate (1.335292ms)
+  AssertionError [ERR_ASSERTION]: constructor is not given twice
+      at TestContext.<anonymous> (file:///private/tmp/red/test/skill-spec.test.mjs:26:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

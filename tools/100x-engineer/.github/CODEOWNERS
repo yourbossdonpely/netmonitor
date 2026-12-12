@@ -1,0 +1,3 @@
+# Both maintainers own every path, so a pull request by either one needs the other's approval before a merge to main.
+# The shield ruleset requires a code owner review, and this file is what names the owners.
+* @DeadInternetStudios @UnlicensedTherapist
